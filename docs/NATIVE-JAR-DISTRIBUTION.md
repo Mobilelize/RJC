@@ -169,11 +169,11 @@ admission, admitted calls, and rejected calls.
 The build selects the JVM host's OS and architecture by default. Override with
 `-PrjcNativeTargets=<comma-separated-triples>`. Generated Rust, Java bindings,
 linker diagnostics, native libraries, and the final JAR live under `build/rjc/`.
-The compiler uses rustup's stable toolchain unless `rjcRustc` supplies an
-executable explicitly. Any stable release from the minimum in
-`definitions/toolchain.json` is accepted; pre-release channels are rejected. `-PrjcInstallRust=true` enables rustup
-provisioning of the compiler and requested standard libraries. Normal builds
-locate installed tools. The platform linker and SDK are still required. For
+The task chooses Rust as every command of RJC does: the executable of `rjcRustc`, else rustup's stable toolchain, else
+RJC's own from `rjc install-rust`, which needs no linker of Microsoft. `-PrjcOwnRust=true` takes RJC's own before rustup's. Any stable release from the minimum in
+`definitions/toolchain.json` is accepted; pre-release channels are rejected. `-PrjcInstallRust=true` downloads
+RJC's own Rust when there is none, and what the systems of `rjcNativeTargets` need (`all` names every one). Normal builds
+use what is installed. rustup's Rust needs the linker of the system for that system itself. For
 a custom linker, set `RJC_LINKER_<UPPERCASE_TRIPLE_WITH_UNDERSCORES>`.
 `RJC_CODEGEN_UNITS=1` compiles a library as one part: longer builds, some loops faster and some slower; measure it.
 Provisioning and Gradle offline mode are mutually exclusive.

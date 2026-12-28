@@ -91,7 +91,7 @@ Example: [notes](../examples/rust-crates/demo/notes/notes.rs), with `regex`, `se
 
 - The boundary for both JVM interfaces, Java 8 to 25: primitives, slices, Strings, records, arrays, faults and `throw`.
 - Rust compiled and packed for each platform, the library loaded from the JAR. **Who runs the JAR needs no Rust today.** Who builds it does.
-- `-PrjcInstallRust=true` lets rustup install the stable toolchain, where rustup is there.
+- `-PrjcInstallRust=true` downloads RJC's own Rust when there is none (D-2026-12-28-02).
 
 ## Steps, each useful alone
 

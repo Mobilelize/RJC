@@ -24,6 +24,8 @@ record TargetParts(String triple, List<String> arguments, boolean used) {
         String host = RustToolchain.host(rustcVersion);
         if (SystemParts.usedFor(target, host)) return SystemParts.of(target, RustToolchain.require(rustcVersion).release(), sysroot, host);
         String folder = System.getProperty(PROPERTY, "");
+        // A Rust of that target has the parts itself: RJC's own, also when it was named by its path.
+        if (folder.isBlank() && host.endsWith("-gnullvm")) folder = sysroot;
         if (folder.isBlank() || !target.triple().contains("-windows-")) return new TargetParts(target.triple(), List.of(), false);
         String triple = target.triple().replace("-msvc", "-gnullvm");
         Path parts = Path.of(folder).toAbsolutePath();

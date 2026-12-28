@@ -229,7 +229,7 @@ public final class RunCommand {
 
     /** The compiler that was named, that of rustup's stable toolchain, or RJC's own, which is offered when there is none. */
     static String rustc(String named) throws IOException, InterruptedException {
-        if (named.equals(OWN)) return own();
+        if (named.equals(OWN) || named.isEmpty() && Boolean.getBoolean("rjc.ownRust")) return own();
         if (!named.isEmpty()) return named;
         try {
             return said(List.of("rustup", "which", "--toolchain", "stable", "rustc")).strip();
@@ -242,6 +242,10 @@ public final class RunCommand {
     static void installMissing(PrintStream out) throws IOException, InterruptedException {
         var install = RustInstall.here();
         if (install.installed()) return;
+        if (Boolean.getBoolean("rjc.ownRust")) {
+            install.install(out);
+            return;
+        }
         try {
             said(List.of("rustup", "which", "--toolchain", "stable", "rustc"));
         } catch (IOException | IllegalStateException missing) {

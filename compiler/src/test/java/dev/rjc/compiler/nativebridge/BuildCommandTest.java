@@ -61,6 +61,39 @@ class BuildCommandTest {
         }
     }
 
+    /** The Gradle task packageNativeJar runs this. Here nothing of Rust can be found. */
+    private String packaged(String rustc) throws Exception {
+        Path source = write("Twice.java", "public final class Twice { public static int of(int x) { return 2 * x; } }\n");
+        var builder = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Drjc.home=" + directory.resolve("empty-home"),
+                "-cp", System.getProperty("java.class.path"), "dev.rjc.compiler.nativebridge.NativeJarPackager",
+                source.toString(), directory.resolve("out").toString(), rustc, "none", "host", "", "false").redirectErrorStream(true);
+        builder.environment().keySet().removeIf(name -> name.equalsIgnoreCase("PATH"));
+        builder.environment().put("PATH", directory.toString());
+        var process = builder.start();
+        process.getOutputStream().close();
+        String text = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertEquals(1, process.waitFor(), text);
+        return text;
+    }
+
+    @Test void theOlderCommandLooksForRustAsTheOthersDo() throws Exception {
+        String missing = packaged("");
+        assertTrue(missing.contains("rjc install-rust") && missing.contains("https://rustup.rs"), missing);
+        // A named compiler is that one or none.
+        String named = packaged(directory.resolve("no-such-rustc").toString());
+        assertTrue(named.contains("no-such-rustc") && !named.contains("install-rust"), named);
+    }
+
+    @Test void aMissingLinkerSaysForWhatAndWhatToDo() {
+        String said = "error: linker `link.exe` not found\n";
+        String windows = NativeJarPackager.linkerHelp(said, List.of("--target", "x86_64-pc-windows-msvc"));
+        assertTrue(windows.contains("no linker for x86_64-pc-windows-msvc") && windows.contains("rjc install-rust") && windows.contains("RJC_LINKER_X86_64_PC_WINDOWS_MSVC"), windows);
+        String own = NativeJarPackager.linkerHelp(said, List.of("--target", "aarch64-unknown-linux-gnu", "-C", "linker=link.exe"));
+        assertTrue(own.contains("named in RJC_LINKER_AARCH64_UNKNOWN_LINUX_GNU: correct it"), own);
+        assertTrue(NativeJarPackager.linkerHelp(said, List.of("--target", "aarch64-apple-darwin")).contains("xcode-select --install"));
+        assertEquals("", NativeJarPackager.linkerHelp("error: something else", List.of("--target", "x86_64-pc-windows-msvc")));
+    }
+
     /** The comments of fields and of an enum's values, each at its own member, and Java that javac takes. */
     @Test void theCommentsOfFieldsAreShownToo() throws Exception {
         write("in/tools/places.rs", """

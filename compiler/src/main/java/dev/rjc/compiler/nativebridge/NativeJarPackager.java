@@ -41,14 +41,17 @@ public final class NativeJarPackager {
             System.exit(2);
         }
         if (args.length < 7 || !args[3].equals("none") || !List.of("true", "false").contains(args[6])) {
-            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host main-class install-rust [--boundary=ffm|jni|both] [--java-release=8|11|17|21] [--config=rjc.toml] [--native-helper=helper.java] [--jar=other.jar] [--optional-jar=other.jar] [--runtime=own|separate] [--remarks=report.txt] [--profile-generate=dir|--profile-use=file.profdata] [jvm-source.java...]");
+            System.err.println("Usage: NativeJarPackager source.java build-dir rustc-or-empty none targets|host|all main-class install-rust [--boundary=ffm|jni|both] [--java-release=8|11|17|21] [--config=rjc.toml] [--native-helper=helper.java] [--jar=other.jar] [--optional-jar=other.jar] [--runtime=own|separate] [--remarks=report.txt] [--profile-generate=dir|--profile-use=file.profdata] [jvm-source.java...]");
             System.exit(2);
         }
         try {
-            var targets = args[4].equals("host")
-                    ? List.of(NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch"))
-                            .orElseThrow(() -> new IllegalArgumentException("host JVM architecture has no RJC native target")))
-                    : Arrays.stream(args[4].split(",", -1)).map(String::strip).map(NativeTarget::parse).distinct().toList();
+            var targets = new ArrayList<NativeTarget>();
+            for (String word : args[4].split(",", -1)) {
+                var named = BuildCommand.targets(word.strip());
+                if (named.isEmpty()) throw new IllegalArgumentException("unsupported RJC native target: " + word.strip() + ": use host, all or some of " + BuildCommand.triples());
+                named.stream().filter(target -> !targets.contains(target)).forEach(targets::add);
+                if (word.strip().equals("all")) System.setProperty(SystemParts.EVERYWHERE, "true");
+            }
             var helpers = new ArrayList<Path>();
             var additional = new ArrayList<Path>();
             var jars = new ArrayList<Path>();
@@ -259,8 +262,8 @@ public final class NativeJarPackager {
                 if (!RustFile.is(input) || classes.containsKey(input)) continue;
                 var file = RustFile.read(input, beside, linked.roots());
                 if (file.isCrate()) {
-                    if (installRust && !rustc.isBlank()) throw new IllegalArgumentException("automatic rustup provisioning requires no explicit rustc path");
-                    if (compiler == null) compiler = rustc.isBlank() ? stable(made, installRust) : rustc;
+                    if (installRust && !rustc.isBlank()) throw new IllegalArgumentException("rjcInstallRust downloads a Rust, and rjcRustc names one: use one of them");
+                    if (compiler == null) compiler = rustc.isBlank() ? compiler(targets, installRust) : rustc;
                     List<String> crateArguments = List.of();
                     if (file.usesCrates) {
                         if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
@@ -312,7 +315,7 @@ public final class NativeJarPackager {
         String called = open && !translation.packageName().isEmpty() ? translation.packageName() + "." + binding : binding;
         if (targets.isEmpty()) throw new IllegalArgumentException("at least one native target is required");
         if (installRust && !rustc.isBlank()) {
-            throw new IllegalArgumentException("automatic rustup provisioning requires no explicit rustc path");
+            throw new IllegalArgumentException("rjcInstallRust downloads a Rust, and rjcRustc names one: use one of them");
         }
         Path root = Files.createDirectories(output.toAbsolutePath());
         Path work = Files.createTempDirectory(root, "work-");
@@ -320,7 +323,7 @@ public final class NativeJarPackager {
         String whole = translation.rust() + (jni ? JniBoundary.rust(translation, binding) : "") + SmallBlocks.USE;
         Path rust = Files.writeString(work.resolve("kernels.rs"), inModules(whole));
         if (rustc.isBlank()) {
-            rustc = compiler != null ? compiler : stable(work, installRust);
+            rustc = compiler != null ? compiler : compiler(targets, installRust);
         }
         String rustcVersion = asked(work, "rustc-version", rustc, "-Vv");
         var toolchain = RustToolchain.require(rustcVersion);
@@ -344,13 +347,10 @@ public final class NativeJarPackager {
             windowsParts |= building.minGW();
             Path targetLibs = building.used() ? null : Path.of(asked(targetDir, "target-libdir", rustc,
                     "--print", "target-libdir", "--target", target.triple()).strip());
-            if (installRust && targetLibs != null && !hasTargetStd(targetLibs)) {
-                rustCommand(targetDir, "rustup-target", "rustup", "target", "add", "--toolchain", "stable", target.triple());
-            }
             if (targetLibs != null && !hasTargetStd(targetLibs)) {
                 throw new IllegalArgumentException("missing Rust std for " + target.triple()
                         + ". Install it with rustup target add --toolchain stable " + target.triple()
-                        + " and provide that target's linker and SDK");
+                        + (SystemParts.linker(target) == null ? "" : ", or unset " + SystemParts.variable(target) + " to build with RJC's own linking"));
             }
             Path library = targetDir.resolve(target.libraryName());
             var command = new ArrayList<>(List.of("--edition=2021", "--crate-type=cdylib", "--crate-name=rjc_kernel",
@@ -1430,10 +1430,12 @@ public final class NativeJarPackager {
         }
     }
 
-    /** The rustc of rustup's stable toolchain. */
-    private static String stable(Path logs, boolean installRust) throws IOException, InterruptedException {
-        if (installRust) rustCommand(logs, "rustup-install", "rustup", "toolchain", "install", "stable", "--profile", "minimal");
-        return rustCommand(logs, "rustup-which", "rustup", "which", "--toolchain", "stable", "rustc").strip();
+    /** The compiler where none was named, chosen as every command of RJC does, and with leave what a build for these systems misses. */
+    private static String compiler(List<NativeTarget> targets, boolean install) throws IOException, InterruptedException {
+        if (install) RunCommand.installMissing(System.out);
+        String compiler = RunCommand.rustc("");
+        if (install) RunCommand.installTargets(targets, compiler, System.out);
+        return compiler;
     }
 
     /**
@@ -1690,6 +1692,20 @@ public final class NativeJarPackager {
         System.out.println("RJC optimization report: " + Files.writeString(report, text).toAbsolutePath());
     }
 
+    /** What helps when rustc is there and the linker that it calls is not. */
+    static String linkerHelp(String said, List<String> arguments) {
+        var missing = java.util.regex.Pattern.compile("linker `([^`]+)` not found").matcher(said);
+        int named = arguments.indexOf("--target");
+        if (!missing.find() || named < 0) return "";
+        String target = arguments.get(named + 1).replace("-gnullvm", "-msvc"), variable = SystemParts.variable(target);
+        String start = "\nRust has no linker for " + target + " here: it looked for " + missing.group(1) + ". ";
+        if (arguments.contains("linker=" + missing.group(1))) return start + "That one is named in " + variable + ": correct it, or unset it for the usual one";
+        return start + (target.endsWith("-msvc")
+                ? "Install the C++ build tools of Visual Studio, or use RJC's own Rust, which needs none: run  rjc install-rust  and build with --own-rust (Gradle task: -PrjcOwnRust=true)"
+                : target.contains("-apple-") ? "Install Apple's command line tools:  xcode-select --install" : "Install a C compiler, such as gcc")
+                + ". Another linker can be named in " + variable;
+    }
+
     private static String rustCommand(Path logs, String name, String executable, String... arguments)
             throws IOException, InterruptedException {
         var command = new ArrayList<>(List.of(executable));
@@ -1700,7 +1716,7 @@ public final class NativeJarPackager {
         var process = builder.start();
         int status = process.waitFor();
         String text = Files.readString(log);
-        if (status != 0) throw new IllegalStateException("rustc " + name + " failed (" + log + "):\n" + PlaceNames.whole(text, List.of(arguments)));
+        if (status != 0) throw new IllegalStateException("rustc " + name + " failed (" + log + "):\n" + PlaceNames.whole(text, List.of(arguments)) + linkerHelp(text, List.of(arguments)));
         return text;
     }
 }

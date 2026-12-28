@@ -45,6 +45,11 @@ tasks.register('packageNativeJar', JavaExec) {
     workingDir rootProject.projectDir
     doFirst {
         def installRust = providers.gradleProperty('rjcInstallRust').getOrElse('false')
+        // Without rjcRustc: rustup's stable Rust, else that of 'rjc install-rust'. rjcOwnRust=true takes that one first.
+        if (providers.gradleProperty('rjcOwnRust').getOrElse('false') == 'true') {
+            if (providers.gradleProperty('rjcRustc').present) throw new GradleException('rjcOwnRust and rjcRustc name two compilers: use one of them')
+            systemProperty 'rjc.ownRust', 'true'
+        }
         if (installRust == 'true' && gradle.startParameter.offline) {
             throw new GradleException('Rust provisioning needs network access; omit --offline or disable rjcInstallRust')
         }

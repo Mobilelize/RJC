@@ -333,6 +333,14 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-28-02 — One way to find Rust
+
+- The Gradle task `packageNativeJar` looks for Rust as `rjc build` and the plugin do (`RunCommand.rustc`): the named one, rustup's stable one, RJC's own. `-PrjcOwnRust=true` takes RJC's own first. A named one that is not there is an error, never replaced by another.
+- `-PrjcInstallRust=true` fetches RJC's own Rust when there is none, and what other systems need. It no longer has rustup install or change toolchains. `-PrjcNativeTargets=all` builds for every system.
+- A Rust of the target `*-windows-gnullvm` that is named by its path has its own parts used.
+- A missing linker names the system, what was looked for, the remedy and the variable `RJC_LINKER_<TARGET>`.
+- **Tried by hand** (Windows, PATH with `System32` only): with RJC's own Rust the mixed example is built and runs; without any the message says how to get one.
+
 ### D-2026-12-28-01 — Comments of Rust fields in the IDE
 
 - The comments of a struct's fields are `@param` texts of the Java record, where IDEs show those of its components; those of an enum's values stand before the constants, or before the records of a sealed interface.
@@ -703,8 +711,8 @@ Step 4 of [RUST-FILES-PLAN](RUST-FILES-PLAN.md): a computer without Rust runs `r
   `System32` on the path: install in 7 s, then the examples of `rust-file` print what they print with rustup's Rust.
 - **Speed of this target:** level with MSVC, median ratio 1.00 over 46 rows, 34 within 5%. Largest differences: a tree map of a million keys 0.79,
   replacing in a text of 100,000 letters 1.37 with a wide spread ([values](../benchmarks/results/2026-12-26/windows-gnullvm-speed.txt)).
-- **Limits:** Linux, macOS and Windows on ARM are in the table and not tried; the first two need a `cc` to link. The Gradle task `packageNativeJar` does not
-  use this Rust by itself: name it with `-PrjcRustc` and `-PrjcWindowsParts`. The download is one connection.
+- **Limits:** Linux, macOS and Windows on ARM are in the table and not tried; the first two need a `cc` to link. The Gradle task `packageNativeJar` uses
+  this Rust since D-2026-12-28-02. The download is one connection.
 
 ### D-2026-12-26-02 — Windows libraries without Microsoft's linker: gnullvm
 

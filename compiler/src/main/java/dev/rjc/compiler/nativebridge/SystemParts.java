@@ -42,9 +42,13 @@ final class SystemParts {
 
     /** The linker that the user named for a target. */
     static String linker(NativeTarget target) {
-        String named = System.getenv("RJC_LINKER_" + target.triple().replace('-', '_').toUpperCase(java.util.Locale.ROOT));
+        String named = System.getenv(variable(target.triple()));
         return named == null || named.isBlank() ? null : named;
     }
+
+    static String variable(NativeTarget target) { return variable(target.triple()); }
+
+    static String variable(String triple) { return "RJC_LINKER_" + triple.replace('-', '_').toUpperCase(java.util.Locale.ROOT); }
 
     static TargetParts of(NativeTarget target, String release, String sysroot, String host) {
         String triple = triple(target);
