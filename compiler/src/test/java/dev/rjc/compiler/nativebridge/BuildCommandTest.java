@@ -61,6 +61,39 @@ class BuildCommandTest {
         }
     }
 
+    /** Who passes a native JAR on needs the notices of the code in it. */
+    @Test void aNativeJarHasTheLicensesOfRjcAndOfRust() throws Exception {
+        write("in/Twice.java", "public final class Twice { public static int of(int x) { return 2 * x; } }\n");
+        Path jar = directory.resolve("twice.jar");
+        build(0, "--out", jar.toString(), directory.resolve("in").toString());
+        String own, rust;
+        try (var file = new java.util.jar.JarFile(jar.toFile())) {
+            own = new String(file.getInputStream(file.getEntry("META-INF/licenses/RJC.txt")).readAllBytes(), StandardCharsets.UTF_8);
+            rust = new String(file.getInputStream(file.getEntry("META-INF/licenses/Rust-std.txt")).readAllBytes(), StandardCharsets.UTF_8);
+        }
+        // The text of the repository, whatever the length of its lines.
+        String license = Files.readString(Path.of(System.getProperty("rjc.projectRoot"), "LICENSE-MIT")).replaceAll("\\s+", " ").replace("MIT License ", "").strip();
+        assertTrue(own.replaceAll("\\s+", " ").contains(license), own);
+        assertTrue(rust.replaceAll("\\s+", " ").contains(license.substring(license.indexOf("Permission is"))), rust);
+
+        // Every part of Rust's std is named, so that a part that a newer Rust adds is not forgotten.
+        String rustc = System.getProperty("rjc.rustc", "");
+        if (rustc.isEmpty()) rustc = RunCommand.rustc("");
+        var parts = new java.util.TreeSet<String>();
+        try (var files = Files.list(Path.of(run(rustc, "--print", "target-libdir")))) {
+            for (Path file : files.toList()) {
+                var name = java.util.regex.Pattern.compile("lib(\\w+)-[0-9a-f]+\\.rlib").matcher(file.getFileName().toString());
+                if (name.matches()) parts.add(name.group(1));
+            }
+        }
+        assertTrue(parts.contains("std"), parts.toString());
+        // Rust's own, under its license, and what only its test programs and compiler plugins use.
+        parts.removeAll(List.of("alloc", "core", "std", "std_detect", "panic_abort", "panic_unwind", "unwind", "sysroot", "windows_targets", "windows_link", "rustc_std_workspace_alloc",
+                "rustc_std_workspace_core", "rustc_std_workspace_std", "test", "getopts", "proc_macro", "rustc_literal_escaper", "profiler_builtins"));
+        parts.removeIf(part -> rust.contains("\n" + part + " "));
+        assertEquals(java.util.Set.of(), parts);
+    }
+
     @Test void nativeCodeCallsEachClassOfAnotherJar() throws Exception {
         write("one/a/First.java", "package a;\npublic final class First { public static int twice(int x) { return 2 * x; } public static String name(int x) { return \"n\" + x; } }\n");
         write("one/b/Second.java", "package b;\npublic final class Second { public static long third(long x) { return x / 3; } public static String name(int x) { return \"m\" + x; } }\n");

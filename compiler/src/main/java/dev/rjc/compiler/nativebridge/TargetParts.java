@@ -1,7 +1,6 @@
 package dev.rjc.compiler.nativebridge;
 
 import dev.rjc.runtime.bridge.NativeTarget;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -19,7 +18,7 @@ import java.util.List;
 record TargetParts(String triple, List<String> arguments, boolean used) {
     static final String PROPERTY = "rjc.windowsParts";
     /** The notice that MinGW-w64 asks for beside a binary with its runtime in it. */
-    static final String NOTICE = "META-INF/licenses/MinGW-w64-runtime.txt";
+    static final String NOTICE = "MinGW-w64-runtime.txt";
 
     static TargetParts of(NativeTarget target, String sysroot, String rustcVersion) {
         String host = RustToolchain.host(rustcVersion);
@@ -57,11 +56,5 @@ record TargetParts(String triple, List<String> arguments, boolean used) {
         var arguments = new java.util.ArrayList<String>();
         for (String option : options) arguments.addAll(List.of("-C", "link-arg=" + (used ? "" : "-Wl,") + option));
         return arguments;
-    }
-
-    static String notice() throws IOException {
-        try (var text = TargetParts.class.getResourceAsStream("MinGW-w64-runtime.txt")) {
-            return new String(text.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        }
     }
 }

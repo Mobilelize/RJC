@@ -450,10 +450,14 @@ public final class NativeJarPackager {
         Path generated = Files.createDirectory(work.resolve("generated-java"));
         Path classes = Files.createDirectory(work.resolve("classes"));
         for (var used : licensed) RustCrates.license(used, classes);
-        if (windowsParts) {
-            Path notice = classes.resolve(TargetParts.NOTICE);
-            Files.createDirectories(notice.getParent());
-            Files.writeString(notice, TargetParts.notice());
+        // Whoever passes the JAR on needs these beside the code, and does not have to know it.
+        Path licenses = Files.createDirectories(classes.resolve("META-INF").resolve("licenses"));
+        var notices = new LinkedHashMap<>(NOTICES);
+        if (windowsParts) notices.put(TargetParts.NOTICE, "MinGW-w64-runtime.txt");
+        for (var notice : notices.entrySet()) {
+            try (var text = NativeJarPackager.class.getResourceAsStream(notice.getValue())) {
+                Files.writeString(licenses.resolve(notice.getKey()), new String(text.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n"));
+            }
         }
         Path support = stagedRuntime(jni);
         Path primary = Files.writeString(generated.resolve(translation.className() + ".java"), facade(translation, called));
@@ -1134,6 +1138,9 @@ public final class NativeJarPackager {
     private static final Map<Boolean, Path> STAGED = new java.util.concurrent.ConcurrentHashMap<>();
     /** The runtime classes of a boundary for a release, by JAR entry: read, and rewritten for an older release, once. */
     private static final Map<String, Map<String, byte[]>> RUNTIME = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The files in META-INF/licenses of every native JAR, and the resources with their texts. */
+    static final Map<String, String> NOTICES = Map.of("RJC.txt", "RJC-license.txt", "Rust-std.txt", "Rust-std-license.txt");
 
     private static Path stagedRuntime(boolean jni) throws IOException {
         try {

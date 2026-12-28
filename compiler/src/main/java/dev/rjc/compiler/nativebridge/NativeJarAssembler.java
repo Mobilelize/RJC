@@ -3,6 +3,7 @@ package dev.rjc.compiler.nativebridge;
 import dev.rjc.runtime.bridge.NativeTarget;
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -39,6 +40,8 @@ public final class NativeJarAssembler {
         var manifest = new Manifest();
         Map<String, byte[]> javaEntries = null;
         var nativeEntries = new LinkedHashMap<String, byte[]>();
+        // One system's library can have parts of others' work that another's has not.
+        var licenses = new java.util.TreeMap<String, byte[]>();
         var knownNative = Arrays.stream(NativeTarget.values())
                 .flatMap(target -> java.util.stream.Stream.of(target.resource(), target.advancedResource()))
                 .filter(java.util.Objects::nonNull).toList();
@@ -66,6 +69,15 @@ public final class NativeJarAssembler {
                     if (name.equals(JarFile.MANIFEST_NAME)) continue;
                     byte[] bytes;
                     try (var stream = jar.getInputStream(entry)) { bytes = stream.readAllBytes(); }
+                    if (name.startsWith("META-INF/licenses/")) {
+                        byte[] known = licenses.putIfAbsent(name, bytes);
+                        if (known == null || Arrays.equals(known, bytes)) continue;
+                        if (!name.endsWith("/crates.txt")) throw new IllegalArgumentException("different texts of the license " + name + " in " + input);
+                        var lines = new java.util.TreeSet<>(new String(known, StandardCharsets.UTF_8).lines().toList());
+                        lines.addAll(new String(bytes, StandardCharsets.UTF_8).lines().toList());
+                        licenses.put(name, (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8));
+                        continue;
+                    }
                     if (!name.startsWith("META-INF/rjc/native/")) {
                         currentJava.put(name, bytes);
                         continue;
@@ -98,6 +110,7 @@ public final class NativeJarAssembler {
         try {
             try (var jar = new JarOutputStream(Files.newOutputStream(staged), manifest)) {
                 write(jar, javaEntries);
+                write(jar, licenses);
                 write(jar, nativeEntries);
             }
             try {

@@ -9,4 +9,4 @@ RJC itself is licensed under MIT or Apache 2.0, at your option ([LICENSE-MIT](LI
 
 The compiler uses two libraries, which are downloaded and not part of this repository: ASM (BSD 3-Clause) and XZ for Java (0BSD).
 
-A program that RJC builds holds parts of Rust's standard library (MIT or Apache 2.0), and the crates that its Rust files name, under their own licenses.
+A program that RJC builds holds parts of Rust's standard library (MIT or Apache 2.0), and the crates that its Rust files name, under their own licenses. Each JAR that RJC makes has these notices in `META-INF/licenses`: `RJC.txt`, `Rust-std.txt` and, where they apply, those of the crates and of MinGW-w64.

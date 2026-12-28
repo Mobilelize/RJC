@@ -333,6 +333,14 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-27-12 — Notices in every native JAR
+
+- `META-INF/licenses/RJC.txt` has RJC's MIT text (one of the two licenses is enough) and the notice of the `expm1` from FreeBSD; `Rust-std.txt` has those of Rust's standard library and of the crates and Unicode tables in it. Both say that they are not about the program. Together 8 KB.
+- **Why:** MIT asks for its notice in copies, and a library that rustc makes has pieces of std in it. rustc adds no such text, and a user of RJC would have to know. No legal advice.
+- **Read at their source:** `COPYRIGHT-library.html` of Rust 1.94.1, the license files of `compiler-builtins` and its `libm`, those of the crates adler2 2.0.1, addr2line 0.25.1, memchr 2.7.6, miniz_oxide 0.8.9 and object 0.37.3 (the HTML file leaves these five out), and unicode.org.
+- `NativeJarAssembler` keeps the notices of all JARs that it combines. Before, it refused two JARs with different ones, such as those of a Windows library with MinGW's parts and a Linux library.
+- A test compares the text with `LICENSE-MIT` and fails when the std of a newer Rust has a crate that `Rust-std.txt` does not name.
+
 ### D-2026-12-27-11 — One JAR for every system
 
 - **Decided (owner):** a normal build makes a JAR that runs on Windows, Linux and macOS, on x86-64 and ARM64, whichever system builds it, with nothing to set up.
@@ -376,7 +384,7 @@ equivalent enough to support performance claims.
 - **A newer Rust builds again:** what `rustc -vV` says is an input of `rjcBuild` (0.07 s for each build).
 - **Tested:** what Gradle gives an IDE, not the IDEs themselves. IntelliJ must be new enough for Gradle 9.
 - **Limits:** `@param` text of Rust comments does not exist, so there is none. Fields and enum values have no comments yet. Completion inside `.rs` files needs rust-analyzer and a `rust-project.json`, which RJC does not write yet (C41). In an IDE a project does not see the native classes of another project's `rjc` folder as sources.
-  Native JARs do not carry RJC's own license text yet.
+  Native JARs have it since D-2026-12-27-12.
 
 ### D-2026-12-27-07 — The Gradle plugin, and builds in which every class is callable
 

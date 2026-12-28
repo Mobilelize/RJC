@@ -221,6 +221,11 @@ class NativeJarPackagingTest {
         Path output = dir.resolve("combined.jar");
         NativeJarAssembler.assemble(output, List.of(windows, linux));
         try (var combined = new JarFile(output.toFile())) {
+            // Each library's notices, also those that the other has not.
+            for (var notice : java.util.Map.of("RJC.txt", "RJC", "crates/one-1/LICENSE", "WINDOWS_X64", "crates/two-1/LICENSE", "LINUX_ARM64",
+                    "crates/crates.txt", "LINUX_ARM64\nWINDOWS_X64\nboth\n").entrySet()) {
+                assertEquals(notice.getValue(), new String(combined.getInputStream(combined.getJarEntry("META-INF/licenses/" + notice.getKey())).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+            }
             assertNotNull(combined.getJarEntry(NativeTarget.WINDOWS_X64.resource()));
             assertNotNull(combined.getJarEntry(NativeTarget.LINUX_ARM64.resource()));
             assertEquals(2, combined.getManifest().getEntries().size());
@@ -850,6 +855,12 @@ class NativeJarPackagingTest {
             output.putNextEntry(new JarEntry("Example.class"));
             output.write(classes.getBytes(StandardCharsets.UTF_8));
             output.closeEntry();
+            for (var notice : java.util.Map.of("RJC.txt", "RJC", target.name().startsWith("W") ? "crates/one-1/LICENSE" : "crates/two-1/LICENSE", target.name(),
+                    "crates/crates.txt", "both\n" + target.name() + "\n").entrySet()) {
+                output.putNextEntry(new JarEntry("META-INF/licenses/" + notice.getKey()));
+                output.write(notice.getValue().getBytes(StandardCharsets.UTF_8));
+                output.closeEntry();
+            }
             if (includeLibrary) {
                 output.putNextEntry(new JarEntry(target.resource()));
                 output.write(library);
