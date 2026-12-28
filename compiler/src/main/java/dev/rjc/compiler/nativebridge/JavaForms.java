@@ -1218,8 +1218,31 @@ final class JavaForms {
             return null;
         }
 
+        /** A sorted collection asks its elements for their order: a record among them gives its compareTo a static form. */
+        private void order(TypeMirror type) {
+            if (!(substitute(type, bound) instanceof DeclaredType declared)) return;
+            if (recordOf(declared) instanceof TypeElement record) {
+                for (var member : record.getEnclosedElements()) {
+                    if (member instanceof ExecutableElement method && method.getSimpleName().contentEquals("compareTo") && method.getParameters().size() == 1
+                            && types.isSameType(method.getParameters().getFirst().asType(), record.asType()) && implementation(record, method) != null) method(record, method);
+                }
+            }
+            for (var argument : declared.getTypeArguments()) order(argument);
+        }
+
+        private static final Set<String> SORTED = Set.of("java.util.TreeMap", "java.util.TreeSet", "java.util.PriorityQueue", "java.util.Collections", "java.util.Comparator");
+
+        /** The types of what a call is given and gives, when it is one that sorts. */
+        private void order(ExecutableElement target, ExpressionTree whole, List<? extends ExpressionTree> given) {
+            if (target == null || !SORTED.contains(target.getEnclosingElement().toString()) && !target.toString().startsWith("sort(java.util.Comparator")) return;
+            order(trees.getTypeMirror(getCurrentPath()));
+            if (whole != null) order(trees.getTypeMirror(new TreePath(getCurrentPath(), whole)));
+            for (var argument : given) order(trees.getTypeMirror(new TreePath(getCurrentPath(), argument)));
+        }
+
         @Override public Void visitNewClass(NewClassTree creation, Void ignored) {
             scan(creation.getIdentifier(), null);
+            order(trees.getElement(getCurrentPath()) instanceof ExecutableElement one ? one : null, null, creation.getArguments());
             var constructor = trees.getElement(getCurrentPath()) instanceof ExecutableElement one ? one : null;
             for (int index = 0; index < creation.getArguments().size(); index++) {
                 give(creation.getArguments().get(index), constructor != null && !constructor.isVarArgs() && index < constructor.getParameters().size() ? constructor.getParameters().get(index).asType() : null);
@@ -1386,6 +1409,7 @@ final class JavaForms {
             if (!(trees.getElement(getCurrentPath()) instanceof ExecutableElement target)) return super.visitMethodInvocation(call, ignored);
             var tree = authored.get(target);
             var receiver = chosen instanceof MemberSelectTree select ? select.getExpression() : null;
+            order(target, target.getModifiers().contains(Modifier.STATIC) ? null : receiver, call.getArguments());
             if (target.getModifiers().contains(Modifier.STATIC)) {
                 if (tree == null && enumOf(target.getEnclosingElement().asType()) instanceof TypeElement type) {
                     replace(chosen, target.getSimpleName().contentEquals("values") ? valuesOf(type) : valueOf(type));

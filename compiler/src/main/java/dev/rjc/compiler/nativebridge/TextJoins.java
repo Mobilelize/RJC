@@ -229,7 +229,7 @@ final class TextJoins {
             } else if (part instanceof Constant own) {
                 constant.append(own.type() == Primitive.U16 && own.value() instanceof Number unit ? String.valueOf((char) unit.intValue()) : String.valueOf(own.value()));
             } else {
-                if (!part.type().equals(Text.TYPE) && !(part.type() instanceof Primitive)) {
+                if (!part.type().equals(Text.TYPE) && !(part.type() instanceof Primitive) && !JavaCollections.boxed(part.type())) {
                     throw diagnostic.apply(leaf, NOT_JOINED.formatted(type));
                 }
                 constant(constant, parts, leaf, diagnostic);

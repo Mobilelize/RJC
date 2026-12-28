@@ -26,10 +26,13 @@ class JavaCollectionsTest {
     @TempDir Path directory;
 
     /** Of each class every public method of this JDK has a row or a reason. */
-    @Test void everyMethodOfAListHasARowOrAReason() {
+    @Test void everyMethodOfACollectionHasARowOrAReason() {
         var missing = new TreeSet<String>();
-        for (var type : List.of(ArrayList.class, List.class, java.util.Iterator.class, java.util.ListIterator.class)) {
-            String owner = JavaCollections.owner(type.getName());
+        for (var type : List.of(ArrayList.class, List.class, java.util.Iterator.class, java.util.ListIterator.class, java.util.HashMap.class, LinkedHashMap.class,
+                java.util.TreeMap.class, Map.class, java.util.SortedMap.class, java.util.NavigableMap.class, java.util.HashSet.class, java.util.LinkedHashSet.class, TreeSet.class,
+                java.util.Set.class, java.util.SortedSet.class, java.util.NavigableSet.class, java.util.ArrayDeque.class, java.util.Deque.class, java.util.Queue.class,
+                java.util.LinkedList.class, java.util.PriorityQueue.class, Map.Entry.class)) {
+            String owner = JavaCollections.owner(type.getCanonicalName());
             for (var method : type.getMethods()) {
                 // List.of takes any number of elements; Object's methods that no list changes are not collection methods.
                 if (method.isSynthetic() || method.getDeclaringClass() == Object.class || method.getName().equals("of")) continue;
@@ -38,7 +41,7 @@ class JavaCollectionsTest {
             }
             for (var constructor : type.getConstructors()) {
                 var parameters = Arrays.stream(constructor.getParameterTypes()).map(Class::getSimpleName).toList();
-                if (JavaCollections.find(owner, "<init>", parameters) == null) missing.add("new " + type.getSimpleName() + parameters);
+                if (JavaCollections.find(type.getSimpleName(), "<init>", parameters) == null) missing.add("new " + type.getSimpleName() + parameters);
             }
         }
         assertEquals(new TreeSet<>(), missing);
@@ -49,7 +52,7 @@ class JavaCollectionsTest {
         String rust = RustSources.text("java_list");
         for (var kind : Map.of("ILLEGAL_ARGUMENT", Thrown.ILLEGAL_ARGUMENT, "ILLEGAL_STATE", Thrown.ILLEGAL_STATE, "UNSUPPORTED", Thrown.UNSUPPORTED_OPERATION,
                 "BAD_INDEX", Thrown.INDEX_OUT_OF_BOUNDS, "BAD_ARRAY_INDEX", Thrown.ARRAY_INDEX_OUT_OF_BOUNDS, "NO_ELEMENT", Thrown.NO_SUCH_ELEMENT,
-                "CONCURRENT", Thrown.CONCURRENT_MODIFICATION).entrySet()) {
+                "CONCURRENT", Thrown.CONCURRENT_MODIFICATION, "NULL", Thrown.NULL_POINTER).entrySet()) {
             assertTrue(rust.contains("const RJC_" + kind.getKey() + ": u8 = " + kind.getValue().ordinal() + ";"), kind.getKey());
         }
     }
@@ -57,6 +60,24 @@ class JavaCollectionsTest {
     @Test void listsGiveTheResultsAndExceptionsOfJava() throws Exception {
         assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
         same("Lists", "ListsMain");
+    }
+
+    /** Maps, sets and queues of all kinds: contents, the order in which each gives its elements, exceptions and their messages. */
+    @Test void mapsSetsAndQueuesGiveTheResultsAndExceptionsOfJava() throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        same("Maps", "shapes.MapsMain");
+    }
+
+    /** Values that may be null, enums and records in collections, a record's own order, and collections in helper methods. */
+    @Test void nullsAndTheOrderOfRecordsGiveTheResultsOfJava() throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        same("Nulls", "shapes.NullsMain");
+    }
+
+    /** Collections as the fields of a native object. */
+    @Test void collectionsInANativeObjectGiveTheResultsOfJava() throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        same("Store", "shapes.StoreMain");
     }
 
     @Test void nestedTypesAndListsOfRecordsGiveTheResultsOfJava() throws Exception {
@@ -170,11 +191,23 @@ class JavaCollectionsTest {
         cases.put("List<Integer> a = List.of(300, 300); return a.get(0) == a.get(1) ? 1 : 0;", "native operators require primitive operands");
         cases.put("List<Integer> a = new ArrayList<>(); a.addAll(a); return 1;", "one list is given twice");
         cases.put("List<Integer> a = new ArrayList<>(); a.add(null); return 1;", "never null");
+        cases.put("Map<Integer, Integer> m = new TreeMap<>(); int n = 0; for (Map.Entry<Integer, Integer> e : m.entrySet()) { Map.Entry<Integer, Integer> k = e; n += k.getKey(); } return n;", "not kept or given away");
+        cases.put("TreeMap<Integer, Integer> m = new TreeMap<>(); return m.headMap(3).size();", "a second view of one collection");
+        cases.put("Map<Integer, Integer> m = new HashMap<>(); Set<Integer> k = m.keySet(); return k.size();", "a view of the map");
+        cases.put("PriorityQueue<Integer> q = new PriorityQueue<>((a, b) -> (a - b) * x); q.add(1); return q.size();", "keeps this comparator");
+        cases.put("Map<Integer, List<Integer>> m = new HashMap<>(); return m.size();", "numbers, booleans, chars, Strings and records");
+        cases.put("Deque<Integer> q = new ArrayDeque<>(); return q.stream().mapToInt(i -> i).sum();", "no streams in native code yet");
+        cases.put("Map<Integer, Integer> m = new LinkedHashMap<>(4, 0.75f, true); return m.size();", "put it again");
+        cases.put("Set<R> s = new TreeSet<>(); s.add(new R(x)); return s.size();", "no compareTo in native code");
         for (var entry : cases.entrySet()) {
-            Path source = Files.writeString(directory.resolve("Refused.java"), "import java.util.ArrayList;\nimport java.util.List;\n"
-                    + "public final class Refused { public static int run(int x) { " + entry.getKey() + " } }");
-            var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true), entry.getKey());
-            assertTrue(failure.getMessage().contains(entry.getValue()), failure.getMessage());
+            Path source = Files.writeString(directory.resolve("Refused.java"), "import java.util.*;\n"
+                    + "public final class Refused { record R(int a) {} public static int run(int x) { " + entry.getKey() + " } }");
+            var failure = assertThrows(IllegalArgumentException.class, () -> {
+                var nested = NestedTypes.of(source, List.of(), List.of(), directory);
+                var forms = JavaForms.of(nested.source(), nested.helpers(), nested.additional(), List.of(), List.of(), directory);
+                RustKernelEmitter.translate(forms.source(), true, forms.helpers(), forms.additional());
+            }, entry.getKey());
+            assertTrue(failure.getMessage().contains(entry.getValue()), entry.getKey() + ": " + failure.getMessage());
         }
     }
 

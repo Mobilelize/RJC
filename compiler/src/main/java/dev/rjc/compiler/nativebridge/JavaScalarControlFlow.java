@@ -117,6 +117,35 @@ final class JavaScalarControlFlow {
 
     private Function<javax.lang.model.type.TypeMirror, Type> elements = ignored -> null;
 
+    /** Values that may be null: see NullFlow. */
+    interface Boxes {
+        /** The box that a variable is, null for one that is never null. */
+        Type variable(Element variable);
+        boolean may(ExpressionTree value);
+        /** The value as this box, or as one of its own type when box is null. */
+        Expr boxed(ExpressionTree value, RustValue box, Map<Element, Local> names);
+        Expr shown(ExpressionTree part, Map<Element, Local> names);
+    }
+
+    private Boxes boxes;
+    /** The map of each loop over entrySet(), by the variable of the loop. */
+    private Map<Element, Local> loops = new java.util.HashMap<>();
+
+    JavaScalarControlFlow boxes(Boxes boxes, Map<Element, Local> loops) {
+        this.boxes = boxes;
+        this.loops = loops;
+        return this;
+    }
+
+    private boolean mayBeNull(ExpressionTree value) { return boxes != null && boxes.may(value); }
+
+    private Expr boxed(ExpressionTree value, Type box) {
+        effects(value);
+        return boxes.boxed(value, (RustValue) box, names);
+    }
+
+    private static final String NULL_KEPT = "null has no form here in native code yet: test for null first, and give another value";
+
     private java.util.Map<Tree, Expr> matched = new java.util.HashMap<>();
     private Function<Tree, javax.lang.model.type.TypeMirror> types;
 
@@ -581,7 +610,17 @@ final class JavaScalarControlFlow {
                 var symbol = element.apply(declaration);
                 // A second name for a shared array: see the declaration statement.
                 if (RustKernelEmitter.sharedArray(symbol.asType())) return null;
-                var type = ownsText.test(symbol) ? RustRegionSource.TEXT_RESULT : localType.apply(symbol.asType());
+                var box = boxes == null ? null : boxes.variable(symbol);
+                var type = box != null ? box : ownsText.test(symbol) ? RustRegionSource.TEXT_RESULT : localType.apply(symbol.asType());
+                if (rows.contains(symbol) && types != null && JavaCollections.view(over.get(symbol), types) instanceof JavaCollections.View view && view.owner().equals("EntrySet")) type = JavaCollections.AT;
+                // An iterator over a map, a set or a queue is another one than that of a list: the value says which.
+                if (type instanceof RustValue cursor && cursor.rust().startsWith("RjcCursor<") && declaration.getInitializer() != null) {
+                    try {
+                        type = expression(declaration.getInitializer()).type();
+                    } catch (IllegalArgumentException refused) {
+                        // The declaration statement reports it.
+                    }
+                }
                 ExpressionTree given = declaration.getInitializer();
                 while (given instanceof ParenthesizedTree grouped) given = grouped.getExpression();
                 if (type instanceof RustValue items && items.array() && given instanceof com.sun.source.tree.NewArrayTree) {
@@ -613,6 +652,11 @@ final class JavaScalarControlFlow {
                     }
                 }
                 if (type == null || !declaration.getModifiers().getAnnotations().isEmpty()) {
+                    var declared = symbol.asType();
+                    if (type == null && declared instanceof javax.lang.model.type.DeclaredType collection && collection.asElement() instanceof javax.lang.model.element.TypeElement named
+                            && JavaCollections.owner(named.getQualifiedName().toString()) != null) {
+                        throw diagnostic.apply(declaration, "the elements of a Java collection in native code are numbers, booleans, chars, Strings and records so far, and " + declared + " has others");
+                    }
                     throw diagnostic.apply(declaration,
                             "scalar control-flow locals require unannotated primitive or Rust library value types");
                 }
@@ -746,6 +790,7 @@ final class JavaScalarControlFlow {
      * rustc then refuses to read; a constant-length array becomes a Vec where a Vec is needed; a row is lent.
      */
     private Expr given(ExpressionTree expression, Type wanted) {
+        if (JavaCollections.boxed(wanted)) return boxed(expression, wanted);
         if (wanted instanceof OwnedArray array && !array.fixed() && arrayVariable(expression) instanceof Local source) {
             if (RustRegionSource.member(source)) {
                 throw diagnostic.apply(expression, "the array of a field has one name in native code: read and write its elements through the field, clone() it,"
@@ -1110,7 +1155,10 @@ final class JavaScalarControlFlow {
 
     /** The parts of a text that + joins. */
     private List<Expr> parts(ExpressionTree expression) {
-        return TextJoins.parts(expression, this::expression, this::named, types, diagnostic);
+        return TextJoins.parts(expression, part -> {
+            effects(part);
+            return mayBeNull(part) ? boxes.shown(part, names) : expression(part);
+        }, this::named, types, diagnostic);
     }
 
     private Local named(ExpressionTree expression) {
@@ -1146,7 +1194,9 @@ final class JavaScalarControlFlow {
             return;
         }
         // A call for its effect, such as Vec::push: the result goes to a local nothing reads.
-        var value = expression(call);
+        var value = mayBeNull(call) ? boxed(call, null) : expression(call);
+        // The String that nothing reads is dropped as it is.
+        if (RustRegionSource.unnamedText(value) instanceof Expr text) value = text;
         if (!(value instanceof StaticCall)) throw diagnostic.apply(statement, "expected a native call");
         var discarded = new Local(prefix + "discarded" + locals.size(), value.type());
         locals.add(discarded);
@@ -1159,6 +1209,11 @@ final class JavaScalarControlFlow {
     /** {@code return expression;}. An owned local is given away, as Rust's function or closure gives it. */
     private void returned(ExpressionTree expression, List<Statement> output) {
         while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+        if (JavaCollections.boxed(resultType)) {
+            output.add(new Return(boxed(expression, resultType)));
+            return;
+        }
+        if (!(resultType instanceof Primitive) && mayBeNull(expression)) throw diagnostic.apply(expression, NULL_KEPT);
         Expr value;
         if (resultType instanceof RustValue owned && owned.owned() && resultType != RustRegionSource.TEXT_RESULT) {     // RustString has an equal type
             if (expression instanceof com.sun.source.tree.ConditionalExpressionTree choice) {
@@ -1243,6 +1298,16 @@ final class JavaScalarControlFlow {
         while (source instanceof ParenthesizedTree grouped) source = grouped.getExpression();
         Local array = source instanceof IdentifierTree || thisField(source) ? names.get(element.apply(source)) : null;
         boolean named = array != null;
+        var view = types == null ? null : JavaCollections.view(source, types);
+        if (view != null) {
+            ExpressionTree map = view.map();
+            while (map instanceof ParenthesizedTree grouped) map = grouped.getExpression();
+            array = map instanceof IdentifierTree || thisField(map) ? names.get(element.apply(map)) : null;
+            named = array != null;
+            if (!named) array = keep(expression(map), output);
+            walk(label, repeat, array, named, view.owner(), output);
+            return;
+        }
         if (named) requireSameArray(array, element.apply(source), repeat.getStatement(), replacing, diagnostic);
         if (!named) {
             var value = expression(source);
@@ -1250,10 +1315,14 @@ final class JavaScalarControlFlow {
         }
         if (!named && array == null) {
             var value = expression(source);
-            if (JavaCollections.list(value.type())) array = keep(value, output);
+            if (JavaCollections.kind(value.type()) != null) array = keep(value, output);
         }
-        if (array != null && JavaCollections.list(array.type())) {
+        if (array != null && "RjcList".equals(JavaCollections.kind(array.type()))) {
             list(label, repeat, array, named, output);
+            return;
+        }
+        if (array != null && JavaCollections.kind(array.type()) != null) {
+            walk(label, repeat, array, named, "", output);
             return;
         }
         boolean references = array != null && array.type() instanceof RustValue held && (held.array()
@@ -1307,12 +1376,80 @@ final class JavaScalarControlFlow {
         var item = names.get(element.apply(repeat.getVariable()));
         var held = elements.apply(types.apply(repeat.getExpression()));
         Expr value = JavaCollections.call("RjcList::step", held, List.of(new Read(list), new Read(index), new Read(changes)), true, StaticCall.Moves.NONE);
-        if (item.type() instanceof Primitive primitive) value = PrimitiveSemantics.convert(value, primitive);
-        iteration.add(new Store(item, value));
+        element(item, value, iteration);
         iteration.add(new Store(index, PrimitiveSemantics.binary(PrimitiveOperator.ADD, new Read(index), new Constant(1))));
         if (target.continued) iteration.add(new Scope(target.next, statements));
         else iteration.addAll(statements);
         output.add(new Loop(target.exit, iteration, line(repeat)));
+    }
+
+    /** The variable of a loop over a collection gets the next element. */
+    private void element(Local item, Expr value, List<Statement> iteration) {
+        if (item.type() instanceof Primitive primitive) value = PrimitiveSemantics.convert(value, primitive);
+        // A String of the collection is copied, and the variable is a view of the copy.
+        if (value.type().equals(RustRegionSource.TEXT_RESULT) && item.type().equals(Text.TYPE)) value = RustRegionSource.textOf(new Read(keep(value, iteration)));
+        if (JavaCollections.boxed(item.type())) value = new StaticCall("__rjc_box", new Signature(item.type(), List.of(value.type())), List.of(value), false, StaticCall.Moves.ALL);
+        iteration.add(new Store(item, value));
+    }
+
+    /**
+     * {@code for (T item : collection)} over a map's view, a set or a queue, as its iterator does it: the place after the element is
+     * known before the body runs, and a collection that the body changed ends the loop with a ConcurrentModificationException.
+     */
+    private void walk(Name label, EnhancedForLoopTree repeat, Local on, boolean named, String view, List<Statement> output) {
+        String kind = JavaCollections.kind(on.type()) + "::";
+        var variable = element.apply(repeat.getVariable());
+        java.util.function.BiFunction<String, List<Expr>, StaticCall> call = (name, given) -> {
+            var arguments = new ArrayList<Expr>(List.of(new Read(on)));
+            arguments.addAll(given);
+            Type result = name.equals("changes") ? Primitive.I32 : name.equals("more") ? Primitive.BOOL : name.startsWith("step") ? view.equals("EntrySet") ? JavaCollections.AT
+                    : elements.apply(types.apply(repeat.getExpression())) : Primitive.I64;
+            return JavaCollections.call(kind + name, result, arguments, name.startsWith("step"), StaticCall.Moves.NONE);
+        };
+        var changes = keep(call.apply("changes", List.of()), output);
+        var place = keep(call.apply("start", List.of()), output);
+        if (view.equals("EntrySet")) {
+            loops.put(variable, on);
+            refuseKept(repeat, variable);
+        }
+        var target = new Target(label, labels++, labels++, true);
+        targets.add(target);
+        var statements = nested(repeat.getStatement());
+        targets.removeLast();
+        if (named && replaces(statements, on)) {
+            throw diagnostic.apply(repeat, "the body of a native for-each loop does not assign another collection to the one it goes over");
+        }
+        var iteration = new ArrayList<Statement>();
+        iteration.add(new If(call.apply("more", List.of(new Read(place))), List.of(), List.of(new Break(target.exit))));
+        String step = switch (view) {
+            case "EntrySet" -> "step_entry";
+            case "Values" -> "step_value";
+            default -> kind.equals("RjcMap::") ? "step_key" : "step";
+        };
+        element(names.get(variable), call.apply(step, List.of(new Read(place), new Read(changes))), iteration);
+        iteration.add(new Store(place, call.apply("after", List.of(new Read(place)))));
+        if (target.continued) iteration.add(new Scope(target.next, statements));
+        else iteration.addAll(statements);
+        output.add(new Loop(target.exit, iteration, line(repeat)));
+    }
+
+    /**
+     * The variable of a loop over entrySet() stands for a place in the map, so it is only asked for its key and value. After the body
+     * put a new key or removed one, the place may be another's: RjcMap::at ends the program's call with a message then.
+     */
+    private void refuseKept(EnhancedForLoopTree repeat, Element entry) {
+        new TreeScanner<Void, Void>() {
+            @Override public Void visitMemberSelect(com.sun.source.tree.MemberSelectTree select, Void ignored) {
+                return select.getExpression() instanceof IdentifierTree name && entry.equals(element.apply(name)) ? null : super.visitMemberSelect(select, ignored);
+            }
+
+            @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
+                if (entry.equals(element.apply(name))) {
+                    throw diagnostic.apply(name, "the entry of a loop is asked for its key and value in native code, and not kept or given away: keep the key and the value");
+                }
+                return null;
+            }
+        }.scan(repeat.getStatement(), null);
     }
 
     /**

@@ -163,8 +163,8 @@ class NativeJarPackagingTest {
         // A box is its number in native code; == on two of them asks in Java whether they are one object.
         cases.put("public static int boxed(int x, int y) { Integer one = x; Integer two = y; if (one == two) { return 1; } return 0; }",
                 "native operators require primitive operands");
-        cases.put("public static int unset(int x, int y) { Integer one = null; if (x > 0) { one = y; } return one; }",
-                "native expression requires a primitive type without boxing");
+        // Java could pass null; a null inside the method is taken (Nulls.unset in JavaCollectionsTest).
+        cases.put("public static int unbox(Integer x, int y) { return x + y; }", "a native method takes primitives");
         cases.put("public static dev.rjc.rust.core.cmp.Ordering exported(int x, int y) { return dev.rjc.rust.primitive.I32.cmp(x, y); }",
                 "only a private helper method returns another value");
         // A Java null is no Rust str.

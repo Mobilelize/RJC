@@ -4,35 +4,257 @@
 
 /** A value that a Java collection holds: a box of a primitive or a record, compared and hashed as its Java class does. */
 #[allow(dead_code)]
-trait RjcItem: Copy {
+trait RjcItem: Clone + 'static {
     /** Object.equals. */
     fn same(&self, other: &Self) -> bool;
     /** Object.hashCode. */
     fn hash_code(&self) -> i32;
+    /** Comparable.compareTo. The compiler refuses to ask a value without an order. */
+    fn natural(&self, _: &Self) -> std::cmp::Ordering {
+        unreachable!("a value without a natural order")
+    }
+    /** toString(), where a message needs it. */
+    fn said(&self) -> Option<String> {
+        None
+    }
+    /** How the message of Map.of and Set.of about this value, of a mapping, begins. */
+    const TWICE: &'static str = "duplicate key: ";
 }
 
-/** A value with a natural order: Comparable.compareTo. */
+/** A reference that may be null in Java. */
 #[allow(dead_code)]
-trait RjcOrdered: RjcItem {
-    fn order(&self, other: &Self) -> std::cmp::Ordering;
+type RjcBox<T> = Option<T>;
+
+/** intValue() and the others, or a use of the object: Java's NullPointerException when it is null. */
+#[allow(dead_code)]
+#[inline]
+fn __rjc_unbox<T>(value: RjcBox<T>) -> Result<T, JavaFault> {
+    value.ok_or_else(|| __rjc_thrown(RJC_NULL, None))
+}
+
+/** The object behind a variable that may be null, for a call of a method of it. */
+#[allow(dead_code)]
+fn __rjc_held<T>(value: &RjcBox<T>) -> Result<&T, JavaFault> {
+    value.as_ref().ok_or_else(|| __rjc_thrown(RJC_NULL, None))
+}
+
+#[allow(dead_code)]
+fn __rjc_held_text(value: &RjcBox<String>) -> Result<&str, JavaFault> {
+    __rjc_held(value).map(String::as_str)
+}
+
+#[allow(dead_code)]
+fn __rjc_copied<T: Clone>(value: &RjcBox<T>) -> RjcBox<T> {
+    value.clone()
+}
+
+/** The String that a call gave, as a part of a joined text. */
+#[allow(dead_code)]
+fn __rjc_shown(value: RjcBox<String>) -> String {
+    value.unwrap_or_else(|| String::from("null"))
+}
+
+/** A String that may be null, as a part of a joined text. */
+#[allow(dead_code)]
+fn __rjc_box_view(value: &RjcBox<String>) -> RjcBox<&str> {
+    value.as_deref()
+}
+
+#[allow(dead_code)]
+#[inline]
+fn __rjc_none<T: Copy>(value: RjcBox<T>) -> bool {
+    value.is_none()
+}
+
+#[allow(dead_code)]
+#[inline]
+fn __rjc_none_in<T>(value: &RjcBox<T>) -> bool {
+    value.is_none()
+}
+
+/** null for a collection that refuses it in Java too. */
+#[allow(dead_code)]
+#[inline]
+fn __rjc_box<T>(value: T) -> RjcBox<T> {
+    Some(value)
+}
+
+/** An element for a collection that holds null in Java, which these here do not. */
+#[allow(dead_code)]
+#[inline]
+fn __rjc_not_null<T>(value: RjcBox<T>) -> T {
+    value.expect("a null is given to a collection of native code, which holds none: ask for null before")
+}
+
+/** Any collection, where a function only reads it. */
+#[allow(dead_code)]
+trait RjcSource<T> {
+    fn count(&self) -> usize;
+    fn each(&self, work: impl FnMut(&T));
+    fn holds(&self, item: &T) -> bool;
+    /** Of a sorted set or a PriorityQueue its order, which a new PriorityQueue takes over. */
+    fn sorting(&self) -> Option<RjcOrder<T>> {
+        None
+    }
+}
+
+/** The order that a TreeMap or a PriorityQueue was given; without one its elements are Comparable. */
+type RjcOrder<T> = Option<std::sync::Arc<dyn Fn(T, T) -> i32 + Send + Sync>>;
+
+#[allow(dead_code)]
+#[inline]
+fn __rjc_order<T: RjcItem>(order: &RjcOrder<T>, one: &T, two: &T) -> std::cmp::Ordering {
+    match order {
+        None => one.natural(two),
+        Some(order) => order(one.clone(), two.clone()).cmp(&0),
+    }
+}
+
+/** Comparator.naturalOrder(), and the comparison of two keys. */
+#[allow(dead_code)]
+#[inline]
+fn __rjc_natural<T: RjcItem>(one: T, two: T) -> i32 {
+    one.natural(&two) as i32
+}
+
+/** Comparator.thenComparing: the second comparison is made only when the first finds no difference. */
+#[allow(dead_code)]
+#[inline]
+fn __rjc_then(first: i32, second: impl FnOnce() -> i32) -> Result<i32, JavaFault> {
+    Ok(if first != 0 { first } else { second() })
+}
+
+/** Comparator.comparing(key, order): the keys of both elements, compared by the order. */
+#[allow(dead_code)]
+#[inline]
+fn __rjc_by<T>(one: T, two: T, order: impl FnOnce(T, T) -> i32) -> Result<i32, JavaFault> {
+    Ok(order(one, two))
+}
+
+impl<T: RjcItem> RjcSource<T> for RjcList<T> {
+    fn count(&self) -> usize {
+        self.items.len()
+    }
+    fn each(&self, work: impl FnMut(&T)) {
+        self.items.iter().for_each(work);
+    }
+    fn holds(&self, item: &T) -> bool {
+        self.items.iter().any(|one| one.same(item))
+    }
+}
+
+/** What an Iterator over a map, a set or a queue needs of it. A place says where an element is; -1 is none. */
+#[allow(dead_code)]
+trait RjcWalk<T> {
+    fn first_place(&self) -> i64;
+    fn next_place(&self, place: i64) -> i64;
+    /** Removes the element there and gives the place of the next. An element that moved behind the iterator goes to later. */
+    fn drop_place(&mut self, place: i64, later: &mut Vec<T>) -> Result<i64, JavaFault>;
+    /** Removes an element that came from later. */
+    fn drop_later(&mut self, _: &T) {}
+}
+
+/** Iterator of a map, a set or a queue. It borrows the collection, so that nothing else can change it while it is used. */
+#[allow(dead_code)]
+struct RjcWalker<'a, T, C> {
+    on: &'a mut C,
+    next: i64,
+    last: i64,
+    read: fn(&C, i64) -> T,
+    later: Vec<T>,
+    gave: Option<T>,
+}
+
+#[allow(dead_code)]
+impl<'a, T: RjcItem, C: RjcWalk<T>> RjcWalker<'a, T, C> {
+    fn new(on: &'a mut C, read: fn(&C, i64) -> T) -> Self {
+        RjcWalker { next: on.first_place(), on, last: -1, read, later: Vec::new(), gave: None }
+    }
+
+    #[inline]
+    fn has_next(&self) -> bool {
+        self.next >= 0 || !self.later.is_empty()
+    }
+
+    #[inline]
+    fn next(&mut self) -> Result<T, JavaFault> {
+        if self.next < 0 {
+            if self.later.is_empty() {
+                return Err(__rjc_thrown(RJC_NO_ELEMENT, None));
+            }
+            self.last = -1;
+            let item = self.later.remove(0);
+            self.gave = Some(item.clone());
+            return Ok(item);
+        }
+        self.last = self.next;
+        self.next = self.on.next_place(self.next);
+        Ok((self.read)(self.on, self.last))
+    }
+
+    fn remove(&mut self) -> Result<(), JavaFault> {
+        if let Some(item) = self.gave.take() {
+            self.on.drop_later(&item);
+            return Ok(());
+        }
+        if self.last < 0 {
+            return Err(__rjc_thrown(RJC_ILLEGAL_STATE, None));
+        }
+        self.next = self.on.drop_place(self.last, &mut self.later)?;
+        self.last = -1;
+        Ok(())
+    }
+
+    fn rest(&mut self, mut work: impl FnMut(T)) -> Result<(), JavaFault> {
+        while self.has_next() {
+            work(self.next()?);
+        }
+        Ok(())
+    }
 }
 
 macro_rules! rjc_item {
-    ($($number:ty: $hash:expr),*) => {$(
+    ($($number:ty: $hash:expr, $said:expr);*) => {$(
         impl RjcItem for $number {
             #[inline]
             fn same(&self, other: &Self) -> bool { self == other }
             #[inline]
             fn hash_code(&self) -> i32 { let hash: fn($number) -> i32 = $hash; hash(*self) }
-        }
-        impl RjcOrdered for $number {
             #[inline]
-            fn order(&self, other: &Self) -> std::cmp::Ordering { self.cmp(other) }
+            fn natural(&self, other: &Self) -> std::cmp::Ordering { self.cmp(other) }
+            fn said(&self) -> Option<String> { let said: fn($number) -> String = $said; Some(said(*self)) }
         }
     )*};
 }
-rjc_item!(i8: i32::from, i16: i32::from, u16: i32::from, i32: |value| value,
-          i64: |value| (value ^ ((value as u64) >> 32) as i64) as i32, bool: |value| if value { 1231 } else { 1237 });
+rjc_item!(i8: i32::from, |value| value.to_string(); i16: i32::from, |value| value.to_string();
+          u16: i32::from, |value| String::from_utf16_lossy(&[value]); i32: |value| value, |value| value.to_string();
+          i64: |value| (value ^ ((value as u64) >> 32) as i64) as i32, |value| value.to_string();
+          bool: |value| if value { 1231 } else { 1237 }, |value| value.to_string());
+
+/** A String: its hash is of UTF-16 units, and so is its order. */
+impl RjcItem for String {
+    #[inline]
+    fn same(&self, other: &Self) -> bool {
+        self == other
+    }
+    fn hash_code(&self) -> i32 {
+        if self.is_ascii() {
+            self.bytes().fold(0_i32, |hash, unit| hash.wrapping_mul(31).wrapping_add(unit as i32))
+        } else {
+            self.encode_utf16().fold(0_i32, |hash, unit| hash.wrapping_mul(31).wrapping_add(unit as i32))
+        }
+    }
+    fn natural(&self, other: &Self) -> std::cmp::Ordering {
+        if self.is_ascii() && other.is_ascii() {
+            self.cmp(other)
+        } else {
+            self.encode_utf16().cmp(other.encode_utf16())
+        }
+    }
+    fn said(&self) -> Option<String> {
+        Some(self.clone())
+    }
+}
 
 /** Double and Float compare their bits, where every NaN is one value above all others, and -0.0 comes before 0.0. */
 macro_rules! rjc_item_float {
@@ -42,10 +264,8 @@ macro_rules! rjc_item_float {
             fn same(&self, other: &Self) -> bool { self.to_bits() == other.to_bits() || self.is_nan() && other.is_nan() }
             #[inline]
             fn hash_code(&self) -> i32 { let hash: fn($number) -> i32 = $hash; hash(if self.is_nan() { <$number>::NAN } else { *self }) }
-        }
-        impl RjcOrdered for $number {
             #[inline]
-            fn order(&self, other: &Self) -> std::cmp::Ordering {
+            fn natural(&self, other: &Self) -> std::cmp::Ordering {
                 match (self.is_nan(), other.is_nan()) {
                     (false, false) => self.total_cmp(other),
                     (left, right) => left.cmp(&right),
@@ -64,6 +284,7 @@ const RJC_BAD_INDEX: u8 = 4;
 const RJC_BAD_ARRAY_INDEX: u8 = 5;
 const RJC_NO_ELEMENT: u8 = 12;
 const RJC_CONCURRENT: u8 = 13;
+const RJC_NULL: u8 = 10;
 
 #[cold]
 #[inline(never)]
@@ -102,9 +323,9 @@ impl<T: RjcItem> RjcList<T> {
     }
 
     /** new ArrayList<>(other). */
-    fn copied(other: &Self) -> Result<Self, JavaFault> {
-        let mut list = Self::sized(other.size())?;
-        list.items.extend_from_slice(&other.items);
+    fn copied(other: &impl RjcSource<T>) -> Result<Self, JavaFault> {
+        let mut list = Self::sized(other.count() as i32)?;
+        other.each(|item| list.items.push(item.clone()));
         Ok(list)
     }
 
@@ -120,7 +341,7 @@ impl<T: RjcItem> RjcList<T> {
         self
     }
 
-    fn copy_of(other: &Self) -> Result<Self, JavaFault> {
+    fn copy_of(other: &impl RjcSource<T>) -> Result<Self, JavaFault> {
         Ok(Self::copied(other)?.fixed())
     }
 
@@ -212,7 +433,7 @@ impl<T: RjcItem> RjcList<T> {
     #[inline]
     fn get(&self, index: i32) -> Result<T, JavaFault> {
         match self.items.get(index as usize) {
-            Some(item) => Ok(*item),
+            Some(item) => Ok(item.clone()),
             None => Err(self.outside(index)),
         }
     }
@@ -249,21 +470,23 @@ impl<T: RjcItem> RjcList<T> {
         self.add(item).map(|_| ())
     }
 
-    fn add_all(&mut self, other: &Self) -> Result<bool, JavaFault> {
+    fn add_all(&mut self, other: &impl RjcSource<T>) -> Result<bool, JavaFault> {
         self.writable()?;
-        self.room(other.items.len())?;
+        self.room(other.count())?;
         self.changed();
-        self.items.extend_from_slice(&other.items);
-        Ok(!other.items.is_empty())
+        other.each(|item| self.items.push(item.clone()));
+        Ok(other.count() != 0)
     }
 
-    fn insert_all(&mut self, index: i32, other: &Self) -> Result<bool, JavaFault> {
+    fn insert_all(&mut self, index: i32, other: &impl RjcSource<T>) -> Result<bool, JavaFault> {
         self.writable()?;
         let at = self.place(index)?;
-        self.room(other.items.len())?;
+        self.room(other.count())?;
         self.changed();
-        self.items.splice(at..at, other.items.iter().copied());
-        Ok(!other.items.is_empty())
+        let mut given = Vec::with_capacity(other.count());
+        other.each(|item| given.push(item.clone()));
+        self.items.splice(at..at, given);
+        Ok(other.count() != 0)
     }
 
     fn remove_at(&mut self, index: i32) -> Result<T, JavaFault> {
@@ -300,11 +523,11 @@ impl<T: RjcItem> RjcList<T> {
     }
 
     fn first(&self) -> Result<T, JavaFault> {
-        self.items.first().copied().ok_or_else(|| __rjc_thrown(RJC_NO_ELEMENT, None))
+        self.items.first().cloned().ok_or_else(|| __rjc_thrown(RJC_NO_ELEMENT, None))
     }
 
     fn last(&self) -> Result<T, JavaFault> {
-        self.items.last().copied().ok_or_else(|| __rjc_thrown(RJC_NO_ELEMENT, None))
+        self.items.last().cloned().ok_or_else(|| __rjc_thrown(RJC_NO_ELEMENT, None))
     }
 
     fn clear(&mut self) -> Result<(), JavaFault> {
@@ -318,8 +541,10 @@ impl<T: RjcItem> RjcList<T> {
         self.items.iter().any(|one| one.same(&item))
     }
 
-    fn contains_all(&self, other: &Self) -> bool {
-        other.items.iter().all(|item| self.contains(*item))
+    fn contains_all(&self, other: &impl RjcSource<T>) -> bool {
+        let mut all = true;
+        other.each(|item| all = all && self.holds(item));
+        all
     }
 
     fn index_of(&self, item: T) -> i32 {
@@ -353,26 +578,26 @@ impl<T: RjcItem> RjcList<T> {
         true
     }
 
-    fn remove_all(&mut self, other: &Self) -> Result<bool, JavaFault> {
+    fn remove_all(&mut self, other: &impl RjcSource<T>) -> Result<bool, JavaFault> {
         self.writable()?;
-        Ok(self.keep(|item| !other.contains(*item)))
+        Ok(self.keep(|item| !other.holds(item)))
     }
 
-    fn retain_all(&mut self, other: &Self) -> Result<bool, JavaFault> {
+    fn retain_all(&mut self, other: &impl RjcSource<T>) -> Result<bool, JavaFault> {
         self.writable()?;
-        Ok(self.keep(|item| other.contains(*item)))
+        Ok(self.keep(|item| other.holds(item)))
     }
 
     fn remove_if(&mut self, mut test: impl FnMut(T) -> bool) -> Result<bool, JavaFault> {
         self.writable()?;
-        __rjc_guard(|| Ok(self.keep(|item| !test(*item))))
+        __rjc_guard(|| Ok(self.keep(|item| !test(item.clone()))))
     }
 
     fn replace_all(&mut self, mut change: impl FnMut(T) -> T) -> Result<(), JavaFault> {
         self.writable()?;
         __rjc_guard(|| {
             for item in &mut self.items {
-                *item = change(*item);
+                *item = change(item.clone());
             }
             Ok(())
         })?;
@@ -383,7 +608,7 @@ impl<T: RjcItem> RjcList<T> {
     fn for_each(&self, mut work: impl FnMut(T)) -> Result<(), JavaFault> {
         __rjc_guard(|| {
             for item in &self.items {
-                work(*item);
+                work(item.clone());
             }
             Ok(())
         })
@@ -393,7 +618,7 @@ impl<T: RjcItem> RjcList<T> {
     fn sort_with(&mut self, mut compare: impl FnMut(T, T) -> i32) -> Result<(), JavaFault> {
         self.writable()?;
         __rjc_guard(|| {
-            self.items.sort_by(|one, two| compare(*one, *two).cmp(&0));
+            self.items.sort_by(|one, two| compare(one.clone(), two.clone()).cmp(&0));
             Ok(())
         })?;
         self.changed();
@@ -421,7 +646,7 @@ impl<T: RjcItem> RjcList<T> {
         if self.changes != changes {
             return Err(__rjc_thrown(RJC_CONCURRENT, None));
         }
-        self.items.get(index as usize).copied().ok_or_else(|| __rjc_thrown(RJC_NO_ELEMENT, None))
+        self.items.get(index as usize).cloned().ok_or_else(|| __rjc_thrown(RJC_NO_ELEMENT, None))
     }
 
     fn iterator(&mut self) -> RjcCursor<'_, T> {
@@ -477,12 +702,12 @@ impl<T: RjcItem> RjcList<T> {
     }
 
     fn replace(&mut self, old: T, new: T) -> Result<bool, JavaFault> {
-        if self.contains(old) {
+        if self.holds(&old) {
             self.writable()?;
         }
         let mut found = false;
         for item in self.items.iter_mut().filter(|item| item.same(&old)) {
-            *item = new;
+            *item = new.clone();
             found = true;
         }
         Ok(found)
@@ -493,7 +718,7 @@ impl<T: RjcItem> RjcList<T> {
     }
 
     fn disjoint(&self, other: &Self) -> bool {
-        !self.items.iter().any(|item| other.contains(*item))
+        !self.items.iter().any(|item| other.holds(item))
     }
 
     /** The first of the greatest elements, as Collections.max finds it; min asks with the order turned. */
@@ -501,8 +726,8 @@ impl<T: RjcItem> RjcList<T> {
         let mut most = self.first()?;
         __rjc_guard(|| {
             for item in &self.items[1..] {
-                if compare(*item, most) > 0 {
-                    most = *item;
+                if compare(item.clone(), most.clone()) > 0 {
+                    most = item.clone();
                 }
             }
             Ok(most)
@@ -513,8 +738,8 @@ impl<T: RjcItem> RjcList<T> {
         let mut least = self.first()?;
         __rjc_guard(|| {
             for item in &self.items[1..] {
-                if compare(*item, least) < 0 {
-                    least = *item;
+                if compare(item.clone(), least.clone()) < 0 {
+                    least = item.clone();
                 }
             }
             Ok(least)
@@ -528,7 +753,7 @@ impl<T: RjcItem> RjcList<T> {
             while low <= high {
                 let middle = ((low as u32 + high as u32) >> 1) as i32;
                 let Some(found) = self.items.get(middle as usize) else { break };
-                match compare(*found, item) {
+                match compare(found.clone(), item.clone()) {
                     order if order < 0 => low = middle + 1,
                     order if order > 0 => high = middle - 1,
                     _ => return Ok(middle),
@@ -540,24 +765,24 @@ impl<T: RjcItem> RjcList<T> {
 }
 
 #[allow(dead_code)]
-impl<T: RjcOrdered> RjcList<T> {
+impl<T: RjcItem> RjcList<T> {
     fn sort(&mut self) -> Result<(), JavaFault> {
         self.writable()?;
-        self.items.sort_by(T::order);
+        self.items.sort_by(T::natural);
         self.changed();
         Ok(())
     }
 
     fn most(&self) -> Result<T, JavaFault> {
-        self.most_with(|one, two| one.order(&two) as i32)
+        self.most_with(|one, two| one.natural(&two) as i32)
     }
 
     fn least(&self) -> Result<T, JavaFault> {
-        self.least_with(|one, two| one.order(&two) as i32)
+        self.least_with(|one, two| one.natural(&two) as i32)
     }
 
     fn search(&self, item: T) -> Result<i32, JavaFault> {
-        self.search_with(item, |one, two| one.order(&two) as i32)
+        self.search_with(item, |one, two| one.natural(&two) as i32)
     }
 }
 
@@ -581,7 +806,7 @@ impl<T: RjcItem> RjcCursor<'_, T> {
         let Some(item) = self.list.items.get(self.next as usize) else { return Err(__rjc_thrown(RJC_NO_ELEMENT, None)) };
         self.last = self.next;
         self.next += 1;
-        Ok(*item)
+        Ok(item.clone())
     }
 
     fn has_previous(&self) -> bool {
@@ -592,7 +817,7 @@ impl<T: RjcItem> RjcCursor<'_, T> {
         let Some(item) = self.list.items.get(self.next.wrapping_sub(1) as usize) else { return Err(__rjc_thrown(RJC_NO_ELEMENT, None)) };
         self.next -= 1;
         self.last = self.next;
-        Ok(*item)
+        Ok(item.clone())
     }
 
     fn next_index(&self) -> i32 {

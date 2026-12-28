@@ -47,17 +47,17 @@ ok|List interface|public static int f(int x) { java.util.List<Integer> l = new j
 ok|List.of|public static int f(int x) { java.util.List<Integer> l = java.util.List.of(1, 2, x); return l.get(2) + l.size(); }
 ok|list sort|public static int f(int x) { java.util.List<Integer> l = new java.util.ArrayList<>(); l.add(x); l.add(1); l.sort((a, b) -> a - b); java.util.Collections.sort(l); return l.get(0); }
 ok|list of records|record R(int a, int b) {} public static int f(int x) { java.util.List<R> l = new java.util.ArrayList<>(); l.add(new R(x, 1)); int s = 0; for (R r : l) s += r.a(); return s + l.get(0).b(); }
-no|list of strings|public static int f(int x) { java.util.List<String> l = new java.util.ArrayList<>(); l.add("a" + x); int s = 0; for (String t : l) s += t.length(); return s; }
-no|HashMap|public static int f(int x) { java.util.HashMap<Integer, Integer> m = new java.util.HashMap<>(); m.put(1, x); m.merge(1, 5, Integer::sum); return m.get(1) + m.getOrDefault(2, 7) + (m.containsKey(3) ? 1 : 0); }
-no|Map interface entries|public static int f(int x) { java.util.Map<Integer, Integer> m = new java.util.HashMap<>(); m.put(1, x); int s = 0; for (java.util.Map.Entry<Integer, Integer> e : m.entrySet()) s += e.getKey() * e.getValue(); return s; }
+ok|list of strings|public static int f(int x) { java.util.List<String> l = new java.util.ArrayList<>(); l.add("a" + x); int s = 0; for (String t : l) s += t.length(); return s; }
+ok|HashMap|public static int f(int x) { java.util.HashMap<Integer, Integer> m = new java.util.HashMap<>(); m.put(1, x); m.merge(1, 5, Integer::sum); return m.get(1) + m.getOrDefault(2, 7) + (m.containsKey(3) ? 1 : 0); }
+ok|Map interface entries|public static int f(int x) { java.util.Map<Integer, Integer> m = new java.util.HashMap<>(); m.put(1, x); int s = 0; for (java.util.Map.Entry<Integer, Integer> e : m.entrySet()) s += e.getKey() * e.getValue(); return s; }
 no|map computeIfAbsent lists|public static int f(int x) { java.util.Map<Integer, java.util.List<Integer>> m = new java.util.HashMap<>(); m.computeIfAbsent(1, k -> new java.util.ArrayList<>()).add(x); return m.get(1).size(); }
-no|TreeMap|public static int f(int x) { java.util.TreeMap<Integer, Integer> m = new java.util.TreeMap<>(); m.put(x, 2); return m.firstKey() + m.floorKey(100); }
-no|String keyed map|public static int f(String x) { java.util.Map<String, Integer> m = new java.util.HashMap<>(); m.put(x, 2); return m.get(x) == null ? 0 : m.get(x); }
-no|HashSet|public static int f(int x) { java.util.Set<Integer> m = new java.util.HashSet<>(); m.add(x); return m.contains(x) ? m.size() : 0; }
-no|record keys|record R(int a, int b) {} public static int f(int x) { java.util.Set<R> m = new java.util.HashSet<>(); m.add(new R(x, 1)); return m.contains(new R(x, 1)) ? 1 : 0; }
-no|ArrayDeque|public static int f(int x) { java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<>(); q.add(x); q.push(2); return q.poll() + q.size() + q.peekFirst(); }
-no|PriorityQueue|public static int f(int x) { java.util.PriorityQueue<Integer> q = new java.util.PriorityQueue<>(); q.add(x); q.add(2); return q.poll(); }
-no|PriorityQueue comparator|record R(int a, int b) {} public static int f(int x) { java.util.PriorityQueue<R> q = new java.util.PriorityQueue<>((a, b) -> a.a() - b.a()); q.add(new R(x, 1)); return q.poll().b(); }
+ok|TreeMap|public static int f(int x) { java.util.TreeMap<Integer, Integer> m = new java.util.TreeMap<>(); m.put(x, 2); return m.firstKey() + m.floorKey(100); }
+ok|String keyed map|public static int f(String x) { java.util.Map<String, Integer> m = new java.util.HashMap<>(); m.put(x, 2); return m.get(x) == null ? 0 : m.get(x); }
+ok|HashSet|public static int f(int x) { java.util.Set<Integer> m = new java.util.HashSet<>(); m.add(x); return m.contains(x) ? m.size() : 0; }
+ok|record keys|record R(int a, int b) {} public static int f(int x) { java.util.Set<R> m = new java.util.HashSet<>(); m.add(new R(x, 1)); return m.contains(new R(x, 1)) ? 1 : 0; }
+ok|ArrayDeque|public static int f(int x) { java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<>(); q.add(x); q.push(2); return q.poll() + q.size() + q.peekFirst(); }
+ok|PriorityQueue|public static int f(int x) { java.util.PriorityQueue<Integer> q = new java.util.PriorityQueue<>(); q.add(x); q.add(2); return q.poll(); }
+ok|PriorityQueue comparator|record R(int a, int b) {} public static int f(int x) { java.util.PriorityQueue<R> q = new java.util.PriorityQueue<>((a, b) -> a.a() - b.a()); q.add(new R(x, 1)); return q.poll().b(); }
 no|Arrays helpers|public static int f(int x) { int[] a = {3, x, 1}; java.util.Arrays.sort(a); java.util.Arrays.fill(a, 0, 1, 7); int[] b = java.util.Arrays.copyOf(a, 5); return a[0] + b.length + java.util.Arrays.stream(a).sum(); }
 no|System.arraycopy|public static int f(int x) { int[] a = {1, x}, b = new int[2]; System.arraycopy(a, 0, b, 0, 2); return b[1]; }
 ok|two-dimensional array|public static int f(int x) { int[][] a = new int[3][4]; a[1][2] = x; return a[1][2] + a.length + a[0].length; }
@@ -67,7 +67,7 @@ no|list stream|public static int f(int x) { java.util.List<Integer> l = new java
 no|stream to list|public static int f(int x) { java.util.List<Integer> l = java.util.stream.IntStream.range(0, x).boxed().toList(); return l.size(); }
 no|Optional|public static int f(int x) { java.util.Optional<Integer> o = x > 0 ? java.util.Optional.of(x) : java.util.Optional.empty(); return o.map(v -> v + 1).orElse(0); }
 no|null check of record|record R(int a) {} static R g(int x) { return x > 0 ? new R(x) : null; } public static int f(int x) { R r = g(x); return r == null ? 0 : r.a(); }
-no|Integer box null|public static int f(int x) { Integer b = x > 0 ? x : null; return b == null ? 0 : b; }
+ok|Integer box null|public static int f(int x) { Integer b = x > 0 ? x : null; return b == null ? 0 : b; }
 no|lambda local|public static int f(int x) { java.util.function.IntUnaryOperator g = v -> v + 1; return g.applyAsInt(x); }
 no|lambda parameter|static int g(java.util.function.IntUnaryOperator o, int x) { return o.applyAsInt(x); } public static int f(int x) { return g(v -> v * 2, x); }
 no|own functional interface|interface Op { int of(int a); } public static int f(int x) { Op g = v -> v + 1; return g.of(x); }
