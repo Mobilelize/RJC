@@ -61,6 +61,21 @@ class BuildCommandTest {
         }
     }
 
+    /** Two int in, one out: the form that is its own export where the source stands alone. */
+    @Test void aMethodOfTwoIntsIsBuiltFromAFolder() throws Exception {
+        write("native/Two.java", "package app; public final class Two { public static int add(int a, int b) { return a + b; }"
+                + " public static int sum(int[] v, int[] w) { int s = 0; for (int x : v) s = add(s, x); return s + total(w); }"
+                + " public static int total(int[] v) { int s = 0; for (int i = 0; i < v.length; i++) s += v[i]; return s; } }\n");
+        Path jar = directory.resolve("two.jar"), classes = directory.resolve("two-classes");
+        build(0, "--java-release", "8", "--out", jar.toString(), directory.resolve("native").toString());
+        Path main = write("TwoApp.java", "public final class TwoApp { public static void main(String[] a) { int[] v = {1, 2, 3};"
+                + " System.out.println(app.Two.add(2, 3) + \" \" + app.Two.sum(v, v) + \" \" + app.Two.total(v));"
+                + " try { app.Two.total(null); } catch (NullPointerException e) { System.out.println(e.getMessage()); } } }\n");
+        String home = Path.of(System.getProperty("java.home"), "bin").toString() + File.separator, path = jar + File.pathSeparator + classes;
+        run(home + "javac", "-cp", jar.toString(), "-d", classes.toString(), main.toString());
+        assertEquals("5 12 6\nv", run(home + "java", "--enable-native-access=ALL-UNNAMED", "-cp", path, "TwoApp"));
+    }
+
     /** The Gradle task packageNativeJar runs this. Here nothing of Rust can be found. */
     private String packaged(String rustc) throws Exception {
         Path source = write("Twice.java", "public final class Twice { public static int of(int x) { return 2 * x; } }\n");

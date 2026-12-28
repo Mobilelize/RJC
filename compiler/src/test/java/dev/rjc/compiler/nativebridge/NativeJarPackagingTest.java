@@ -22,6 +22,24 @@ import static org.junit.jupiter.api.Assertions.*;
 class NativeJarPackagingTest {
     @TempDir Path dir;
 
+    /** What Java's arrays may not do in native code that receives them. */
+    @Test void javaArraysAreLentToTheCallOnly() throws Exception {
+        for (var test : java.util.Map.of(
+                "public static int[] f(int[] v) { return v; }", "returns an array that it made, not one that it received",
+                "public static int f(boolean[] v) { return v.length; }", "a native method takes primitives, arrays of numbers or char (such as int[])",
+                "public static int f(int[][] v) { return v.length; }", "a native method takes primitives, arrays of numbers or char (such as int[])",
+                "public static int f(int[] v) { v = new int[3]; return v.length; }", "assignment target").entrySet()) {
+            Path source = Files.writeString(dir.resolve("Lends.java"), "public final class Lends { " + test.getKey() + " }");
+            var refused = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true, List.of()), test.getKey());
+            assertTrue(refused.getMessage().contains(test.getValue()), refused::getMessage);
+        }
+        Path writes = Files.writeString(dir.resolve("Lends.java"), "public final class Lends { public static void f(int[] to, int[] from) { to[0] = from[0]; } }");
+        var made = RustKernelEmitter.translate(writes, true, List.of());
+        assertTrue(made.rust().contains("arg0: &mut [i32], arg1: &[i32]"), made::rust);
+        // As a slice that may be written, which SliceRules lets overlap no other one of the call.
+        assertTrue(NativeJarPackager.facade(made, "__RjcNative_Lends").contains("SliceMutI32.of(java.util.Objects.requireNonNull(to, \"to\"))"), () -> NativeJarPackager.facade(made, "__RjcNative_Lends"));
+    }
+
     @Test void selectsAllSixTargetsAndRejectsUnknownArchitectures() {
         assertEquals(NativeTarget.WINDOWS_X64, NativeTarget.detect("Windows 11", "amd64").orElseThrow());
         assertEquals(NativeTarget.WINDOWS_ARM64, NativeTarget.detect("Windows 11", "aarch64").orElseThrow());
@@ -113,13 +131,13 @@ class NativeJarPackagingTest {
         cases.put("public static int external(int x, int y) { return Managed.add(x, y); }",
                 "native call requires a static method in a selected native source");
         cases.put("public static int object(Object value, int y) { return value.hashCode() + y; }",
-                "a native method takes primitives and slices of primitives");
-        // A Java array is not a slice parameter: the caller wraps it, which states what native code may write.
-        cases.put("public static int array(int[] values, int y) { return values.length + y; }",
-                "a native method takes primitives and slices of primitives");
+                "a native method takes primitives, arrays of numbers or char (such as int[]) and slices of them");
+        // The foreign-function API lends no boolean[].
+        cases.put("public static int array(boolean[] values, int y) { return values.length + y; }",
+                "a native method takes primitives, arrays of numbers or char (such as int[]) and slices of them");
         // An owned Rust value cannot cross the boundary.
         cases.put("public static long owned(dev.rjc.rust.alloc.vec.VecI32 values) { return values.len(); }",
-                "a native method takes primitives and slices of primitives");
+                "a native method takes primitives, arrays of numbers or char (such as int[]) and slices of them");
         cases.put("private static long unused() { return System.nanoTime(); }", "is native by default");
         cases.put("public static int compute(int x) { return x; }", "overloaded kernel names");
         // A native method calls a @Jvm method that the generated binding can see, with primitives and Strings, and none when it is @NativeOnly.
@@ -253,20 +271,20 @@ class NativeJarPackagingTest {
                 }
                 """);
         var translation = RustKernelEmitter.translate(source, true);
-        assertEquals(List.of(NativeSignature.READ_ONLY_INTS),
+        assertEquals(List.of(NativeSignature.SCALAR),
                 translation.bindings().stream().map(RustKernelEmitter.Binding::signature).toList());
         String rust = translation.rust();
-        assertTrue(rust.contains("pub unsafe extern \"C\" fn __rjc_process_slice(data: *const i32, len: i32) -> i64"));
+        assertTrue(rust.contains("pub unsafe extern \"C\" fn __rjc_process_scalar(data0: *const i32, len0: i64) -> i64"));
         assertFalse(rust.contains("__rjc_sum_slice"));
-        assertTrue(rust.contains("rjc_half(rjc_sum(values))"));
+        assertTrue(rust.contains("rjc_half(rjc_sum(arg0))"), rust);
         assertTrue(rust.contains("arg0.wrapping_div(2_i32)"));
         String facade = NativeJarPackager.facade(translation, "Binding");
-        assertTrue(facade.contains("public static int process(int[] a) { return Binding.call_process(a); }"));
+        assertTrue(facade.contains("public static int process(int[] a) { return Binding.call_process(dev.rjc.rust.primitive.slice.SliceI32.of(java.util.Objects.requireNonNull(a, \"a\"))); }"), facade);
         assertFalse(facade.contains("AVAILABLE"));
         assertFalse(facade.contains("total += next"));
     }
 
-    @Test void rejectsAnArrayGraphThatWouldRereadTheJavaArray() throws Exception {
+    @Test void anArrayOfJavaIsReadAsOftenAsTheMethodLikes() throws Exception {
         Path source = Files.writeString(dir.resolve("Batch.java"), """
                 class Batch {
                     public static int process(int[] a) { return sum(a) + sum(a); }
@@ -277,8 +295,8 @@ class NativeJarPackagingTest {
                     }
                 }
                 """);
-        var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true));
-        assertTrue(failure.getMessage().contains("traverse its input array only once"));
+        String rust = RustKernelEmitter.translate(source, true).rust();
+        assertTrue(rust.contains("rjc_sum(arg0).wrapping_add(rjc_sum(arg0))"), rust);
     }
 
     @Test void sliceFunctionsOfSharedArraysAreRustsAndKeepRustsRules() throws Exception {
@@ -556,10 +574,12 @@ class NativeJarPackagingTest {
                 + "public long take(Box other) { return other.get(); }", "one native object cannot be passed twice");
         holding.put("private final Box box; public Outer(int x) { box = new Box(x); } "
                 + "public long both(Box other, dev.rjc.rust.primitive.slice.SliceI32 values) { return other.get(); }",
-                "a method of a native object that takes a slice (such as SliceI32) takes no native object");
+                "a method of a native object that takes an array or a slice (such as int[] or SliceI32) takes no native object");
         holding.put("private final Box box; public Outer(int x) { box = new Box(x); } "
                 + "public long both(dev.rjc.runtime.bridge.SharedArray<Integer> shared, dev.rjc.rust.primitive.slice.SliceI32 values) { return 1; }",
-                "use a SharedArray instead of the slice");
+                "use a SharedArray instead");
+        holding.put("private final Box box; public Outer(int x) { box = new Box(x); } public long both(Box other, int[] values) { return other.get(); }",
+                "a method of a native object that takes an array or a slice (such as int[] or SliceI32) takes no native object");
 
         holding.put("private final Box box; public Outer(Box other) { box = new Box(1); } public long read() { return 1; }",
                 "a method of a native object takes primitives, native objects, shared arrays");
@@ -587,9 +607,9 @@ class NativeJarPackagingTest {
 
     @Test void rejectsUnsupportedExportsBeforeGeneratingBindings() throws Exception {
         Path source = Files.writeString(dir.resolve("Batch.java"),
-                "class Batch { public static int process(long[] a) { return 0; } }");
+                "class Batch { public static int process(boolean[] a) { return 0; } }");
         var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(source, true));
-        assertTrue(failure.getMessage().contains("a native method takes primitives and slices of primitives"));
+        assertTrue(failure.getMessage().contains("a native method takes primitives, arrays of numbers or char (such as int[]) and slices of them"));
     }
 
     @Test void rejectsScalarArityThatCannotFitTheCheckedDowncallAdapter() throws Exception {

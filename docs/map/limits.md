@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-113 leads from 108 decisions.
+114 leads from 109 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-28-03 (Java passes its arrays to native methods as they are) Limits: no `boolean[]` (the foreign-function API lends none), no arrays of arrays or records (a SharedArray does that), no constructor of a native object takes one, a method that takes one beside a native object or a shared array of its object is refused, and an array parameter cannot be kept, returned or given another array. As for slices, no other thread may write the array during the call.
 - [ ] L D-2026-12-28-01 (Comments of Rust fields in the IDE) Limit: a comment on the same line as its item, `/** Up. */ pub height: f64`, is not shown.
 - [ ] L D-2026-12-27-11 (One JAR for every system) Limits: a crate that compiles C code or needs a framework of Apple needs that system, or a linker named by `RJC_LINKER_<TARGET>`. Another Gradle project of the same build is used through its JAR, so running a program of several projects builds the others for all systems, once.
 - [ ] L D-2026-12-27-10 (First use in a mod) Open: the game sometimes ends with an access violation on that computer while it loads. It did so in one try without RJC as well; the cause is not known, and how often it happens with and without RJC has not been compared.
@@ -34,7 +35,7 @@ Marks: see [INDEX](INDEX.md#marks).
 - [ ] L D-2026-12-25-16 (throw: a fault that carries its class and its message) Limits: (`try` and `catch`: D-2026-12-27-05) no exception classes of the program and no checked ones; no cause; no exception that a variable holds; no float or double in a message, whose text differs between Rust and Java; the stack trace starts in the binding, not at the line of the throw.
 - [ ] L D-2026-12-25-15 (switch: one IR statement that is Rust's match) Limits: no switch in the condition of a loop or in a lambda without a block; its value is a primitive, a String, a record or a library value that is copied, not an array or a collection; no patterns on library types (`Option.Some`); a pattern case written with a colon ends with `break`, `yield` or `return`.
 - [ ] L D-2026-12-25-14 (Record patterns, == on library enums, arrays of library values) Limits: no pattern in the condition of a loop or in a lambda without a block; `equals` of records and library values has no native form; an array of library values has one local, made where it is declared: it is no field, parameter or result, and not cloned; elements need a first value (`new()` or `default()`), so arrays of iterators or native objects are written out.
-- [ ] L D-2026-12-25-13 (Arrays at the edges: object methods, late assignment, arrays of records and of arrays to Java) Limits: the bytes of one encoded result stay below 2 GiB; when native memory runs out for them the process ends, as for the other handed results; no arrays of three dimensions to Java; methods that Java calls still take arrays as slices (`SliceI32`) or shared arrays, not as `int[]`.
+- [ ] L D-2026-12-25-13 (Arrays at the edges: object methods, late assignment, arrays of records and of arrays to Java) Limits: the bytes of one encoded result stay below 2 GiB; when native memory runs out for them the process ends, as for the other handed results; no arrays of three dimensions to Java; methods that Java calls take `int[]` since D-2026-12-28-03.
 - [ ] L D-2026-12-25-12 (Helpers take what they use: several arrays, arrays they write, one collection twice) Limits: `fill(a[i], a[i].length)` is refused by rustc (use a local for the length); an array that Java passes to a native method still reaches only helpers that add it up.
 - [ ] L D-2026-12-25-11 (Arrays as fields of native objects, and arrays of arrays) Limits: `new int[a][b][c]` and `new P[r][c]` are refused; no field initializers; two rows do not change places; a row is not written while another row is named; an array field of another object is used through its methods. (Array results and late assignment: D-2026-12-25-13.)
 - [ ] L D-2026-12-25-06 (The start of a native JAR) Limit: each new build of a library leaves one directory more, until the temporary directory is cleaned.

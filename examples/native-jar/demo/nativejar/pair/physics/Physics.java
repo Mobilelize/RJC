@@ -65,4 +65,15 @@ public final class Physics {
         }
         return sum;
     }
+
+    /** Plain arrays of Java: one is read, one written. */
+    public static void shift(int[] from, int[] to, int by) {
+        for (int i = 0; i < from.length; i++) to[i] = from[i] + by;
+    }
+
+    public static int largest(int[] values) {
+        int most = values[0];
+        for (int value : values) most = Math.max(most, value);
+        return most;
+    }
 }

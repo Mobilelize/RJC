@@ -333,6 +333,18 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-28-03 — Java passes its arrays to native methods as they are
+
+- **`public static int span(int[] xs)`** can be called from Java, also with several arrays, primitives, Strings, records and slices beside them, and as a method of a native object. Elements: every number type and `char`. In Rust the parameter is `&[T]`, or `&mut [T]` when the method or a helper that it calls writes it, as for helpers (D-2026-12-25-12). `@Jvm` and slices are no longer needed for this.
+- **How:** the class that Java sees makes the slice of the whole array (`SliceI32.of`), so everything of slices holds: short arrays are lent, long ones copied or lent by the meter, what native code wrote is seen by Java, also after a failure, on both boundaries. The slices in the signature remain for parts of arrays and Rust's functions.
+- **Replaces** the first form of the ABI for `int f(int[])`, which copied each call into a new arena. A plain sum keeps its form without checks; everything else is compiled as any method. The rule that the caller wraps an array to say that native code may write it is given up: the owner found it confusing, and Java's own methods do not say it either.
+- **Differences to Java:** one array given twice to a method that writes it throws `IllegalArgumentException`; `null` throws at the call, not at the first use.
+- **Between two RJC JARs** native code passes arrays the same way; the list of the other JAR says which are written. An older JAR lists its `int f(int[])` as not callable, as before.
+- **Fixed beside it:** with `rjc build` and the Gradle plugin a public `static int f(int, int)` did not link, as its export had another name than its function.
+- **Checked:** example `arrays/Plain` with `arrays/Ledger` against plain Java on both boundaries, `pair` for two JARs, `NativeJarPackagingTest#javaArraysAreLentToTheCallOnly`, `BuildCommandTest#aMethodOfTwoIntsIsBuiltFromAFolder`.
+- **Speed** (one machine, Java on the PATH, median of 15): largest distance over an `int[]` 28.8 ns, as slice 33.5, in Java 10.2 for 8 elements; 70, 76 and 110 ns for 1,000; 53.7, 53.4 and 99.8 us for a million.
+- **Limits:** no `boolean[]` (the foreign-function API lends none), no arrays of arrays or records (a SharedArray does that), no constructor of a native object takes one, a method that takes one beside a native object or a shared array of its object is refused, and an array parameter cannot be kept, returned or given another array. As for slices, no other thread may write the array during the call.
+
 ### D-2026-12-28-02 — One way to find Rust
 
 - The Gradle task `packageNativeJar` looks for Rust as `rjc build` and the plugin do (`RunCommand.rustc`): the named one, rustup's stable one, RJC's own. `-PrjcOwnRust=true` takes RJC's own first. A named one that is not there is an error, never replaced by another.
@@ -836,7 +848,7 @@ What D-2026-12-25-11 and -12 left open in C01.
 - **Java receives** `P[]`, `T[][]` and `P[][]`. The export writes the primitives of the elements one after the other, without padding, into the thread's slot that String results use; for rows also their number and lengths. The binding takes them as a `byte[]` and makes the Java array, records through their constructor (`Binding.ENCODED`, `RustRegionSource.put`, `RustKernelEmitter.decoded`).
 - **A second name for a library value that a method received to change it** (`VecI32 b = a`) has a source message instead of an internal error.
 - **Checked:** example `arrays/Handed` with `arrays/Maze` and `arrays/Mark`, a record with every size of primitive (against plain Java on FFM, and JNI on the older JVMs), and `NativeSemanticCoverageTest#arraysComeLateAndGoToJava`. No speed was measured: each such result is copied twice and read element by element.
-- **Limits:** the bytes of one encoded result stay below 2 GiB; when native memory runs out for them the process ends, as for the other handed results; no arrays of three dimensions to Java; methods that Java calls still take arrays as slices (`SliceI32`) or shared arrays, not as `int[]`.
+- **Limits:** the bytes of one encoded result stay below 2 GiB; when native memory runs out for them the process ends, as for the other handed results; no arrays of three dimensions to Java; methods that Java calls take `int[]` since D-2026-12-28-03.
 
 ### D-2026-12-25-12 — Helpers take what they use: several arrays, arrays they write, one collection twice
 
@@ -6391,8 +6403,8 @@ Rust's rules at the boundary:
 - **Not checked:** another Java thread writing a lent array during the
   call. Rust assumes it does not happen. With the limit at 0 native
   code only sees its own copy.
-- An owned value (`VecI32`) and a Java array type (`int[]`) are not
-  parameters; the build fails.
+- An owned value (`VecI32`) is not a parameter; the build fails. A Java
+  array type (`int[]`) is one since D-2026-12-28-03.
 
 The export clears the upper halves of the vector registers on entry
 (`vzeroupper` when the processor has AVX; ledger D071). This and the
@@ -6400,8 +6412,7 @@ construction of the slices are the only `unsafe` code in a generated
 library, and are present only when a method has slice parameters.
 
 Limits: Java 22 or later (`critical`); the JNI path for Java 21 and
-lower does not exist. One machine measured. The older form
-`int f(int[])` still copies element by element into a new arena.
+lower does not exist. One machine measured.
 
 ### D-2026-12-08-04 — integer overflow in Rust's operators panics in every build
 

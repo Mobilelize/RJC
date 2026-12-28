@@ -4,7 +4,7 @@
 
 The selected input is an ordinary Java class. A separate Gradle setting chooses
 the source to lower. This slice supports all Java primitive value types in
-static scalar methods and single-pass read-only `int[]` batches. Both can call verified
+static methods, and arrays of numbers and `char`. They can call verified
 acyclic helpers in the selected class or in sources listed in
 `rjcNativeHelpers`. Application code calls the
 class normally. The generated facade keeps the public Java signatures and
@@ -121,6 +121,22 @@ library counts and writes files. Guarantees are checked on the code without coun
 guarantee is checked on the code built with the profile. A profile from older source is used where it still fits, and the
 result is the same either way, only the speed differs. Measured on the spark demo: 4 to 11 percent faster
 ([benchmark](BENCHMARK-RESULTS.md#profile-guided-build-2026-12-22)).
+
+### Arrays from Java
+
+A native method takes Java's arrays as they are:
+
+```java
+public static void add(int[] to, int[] from) {
+    for (int i = 0; i < from.length; i++) to[i] += from[i];
+}
+```
+
+Java calls `Fast.add(a, b)` and sees what was written. A short array is not copied; a long one is, or is lent when that is
+faster. Two rules come from Rust: an array that the method writes is given only once (`add(a, a)` throws
+`IllegalArgumentException`), and the method neither keeps nor returns the array itself: use `values.clone()`. No other thread
+may write the array during the call. For a part of an array, or Rust's own functions, take a slice such as `SliceI32`; for arrays of
+records, a `SharedArray`. `boolean[]`, `int[][]` and constructors with arrays are not supported yet.
 
 ### Slices of one length
 

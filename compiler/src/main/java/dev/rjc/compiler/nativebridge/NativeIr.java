@@ -439,7 +439,7 @@ final class NativeIr {
             invariant = "Returns the length of the owned or stable borrowed array in Java int units",
             checks = {
             "NativeSemanticCoverageTest#checksOwnedArrayReadsAndPreservesStoreEvaluationOrder",
-            "NativeSemanticCoverageTest#forwardsStableBorrowsWithPrimitiveArgumentsButRejectsCopiedOrigins"})
+            "NativeSemanticCoverageTest#forwardsStableBorrowsWithPrimitiveArguments"})
     record ArrayLength(Place array) implements Expr {
         ArrayLength(Local array) { this(new Place(array)); }
         ArrayLength {
@@ -567,7 +567,7 @@ final class NativeIr {
             checks = {
             "NativeSemanticCoverageTest#irRejectsInvalidOperationsAndEveryExpressionHasASafetyEntry",
             "NativeJarPackagingTest#lowersAnOwnedArrayAndBorrowsItAcrossClassesWithoutAHeapArrayParameter",
-            "NativeSemanticCoverageTest#forwardsStableBorrowsWithPrimitiveArgumentsButRejectsCopiedOrigins"})
+            "NativeSemanticCoverageTest#forwardsStableBorrowsWithPrimitiveArguments"})
     record Borrow(Expr array, Type type) implements Expr {
         /** The Rust element types a Java array holds: Java's byte also carries u8, and so on. */
         private static final Map<Type, Set<String>> CARRIED = Map.of(Primitive.I8, Set.of("i8", "u8"), Primitive.I32, Set.of("i32", "u32"),

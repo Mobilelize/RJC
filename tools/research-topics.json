@@ -31,7 +31,7 @@
         {"file": "runtime/src/main/java/dev/rjc/runtime/bridge/NativeIntKernel.java", "symbol": "copyElements"}
       ],
       "tests": [
-        {"file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java", "symbol": "forwardsStableBorrowsWithPrimitiveArgumentsButRejectsCopiedOrigins"},
+        {"file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java", "symbol": "forwardsStableBorrowsWithPrimitiveArguments"},
         {"file": "compiler/src/test/java/dev/rjc/compiler/nativebridge/NativeSemanticCoverageTest.java", "symbol": "checksBorrowedRecordIndexBeforeProjectingNestedPrimitiveFields"}
       ]
     },

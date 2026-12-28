@@ -28,7 +28,7 @@ class NativeSemanticCoverageTest {
         assertTrue(enhanced.contains("for &value in values"));
     }
 
-    @Test void rejectsUnprovedBoundsAndExtraEffects() {
+    @Test void unprovedBoundsAndExtraEffectsKeepTheirChecks() throws Exception {
         for (String loop : List.of(
                 "for (int i = 0; i <= values.length; i++) total += values[i];",
                 "for (int i = 0; i < values.length; i++) total += values[i + 1];",
@@ -36,7 +36,14 @@ class NativeSemanticCoverageTest {
                 "for (int i = 0; i < values.length; i++) { values[i] = 0; total += values[i]; }",
                 "int i = 0; while (i < values.length) total += values[i];",
                 "for (int value : values) total += Math.abs(value);")) {
-            assertThrows(IllegalArgumentException.class, () -> compileLoop(loop), loop);
+            // Not the sum without checks: a loop whose reads are checked, or that calls and writes as Java does.
+            String rust;
+            try {
+                rust = compileLoop(loop);
+            } catch (UnsupportedJava refused) {
+                continue;
+            }
+            assertFalse(rust.contains("for &value in values"), loop);
         }
     }
 
@@ -243,11 +250,10 @@ class NativeSemanticCoverageTest {
         assertEquals(1, translated.bindings().getFirst().elementBytes());
 
         Files.writeString(file, "class Arrays { public static int run(int[] values) { return values[0]; } }");
-        var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(file, true));
-        assertTrue(failure.getMessage().contains("fresh owned storage or a verified stable borrow"));
+        assertTrue(RustKernelEmitter.translate(file, true).rust().contains("fn rjc_run(arg0: &[i32]) -> Result<i32, JavaFault>"));
     }
 
-    @Test void forwardsStableBorrowsWithPrimitiveArgumentsButRejectsCopiedOrigins() throws Exception {
+    @Test void forwardsStableBorrowsWithPrimitiveArguments() throws Exception {
         Path file = Files.writeString(directory.resolve("Window.java"), """
                 class Window {
                     public static int run(int size) {
@@ -272,8 +278,8 @@ class NativeSemanticCoverageTest {
                 class Window {
                     public static int copied(int[] values) { return relay(values); }
                 """));
-        var failure = assertThrows(IllegalArgumentException.class, () -> RustKernelEmitter.translate(file, true));
-        assertTrue(failure.getMessage().contains("copied JVM input can reach this helper"));
+        // An array that Java passed is lent on as one of native code is.
+        assertTrue(RustKernelEmitter.translate(file, true).rust().contains("rjc_relay(arg0)?"));
 
         Files.writeString(file, java.replace("return values[index] + values.length;", "values[index]++; return values[index];"));
         // A helper that writes its array takes it as &mut, and so does the one that passes it on.
@@ -515,9 +521,11 @@ class NativeSemanticCoverageTest {
         // Java lends the array that the field holds before next() puts another there.
         assertThrows(UnsupportedJava.class, () -> translateHolder("private int[] data;", "public Holder(int n) { data = new int[n]; }",
                 "private static void fill(int[] all, int value) { all[0] = value; } private int next() { data = new int[1]; return 1; } public void set() { fill(data, next()); }"));
-        // A method of Java's own array argument still may not reach a helper that expects memory of its own.
-        assertThrows(IllegalArgumentException.class, () -> translateArrays("class Arrays { private static int two(int[] a, int[] b) { return a[0] + b[0]; }"
-                + " public static int run(int[] a) { return two(a, a); } }"));
+        // An array of Java reaches a helper twice when it only reads.
+        assertTrue(translateArrays("class Arrays { private static int two(int[] a, int[] b) { return a[0] + b[0]; }"
+                + " public static int run(int[] a) { return two(a, a); } }").contains("rjc_two(arg0, arg0)?"));
+        assertThrows(IllegalArgumentException.class, () -> translateArrays("class Arrays { private static void two(int[] a, int[] b) { a[0] = b[0]; }"
+                + " public static void run(int[] a) { two(a, a); } }"));
     }
 
     @Test void anArrayFieldOfANativeObjectHasItsArrayBeforeAnythingReadsIt() throws Exception {
@@ -607,7 +615,9 @@ class NativeSemanticCoverageTest {
         // The method has the whole object: Rust lends no part of it beside that. A public method takes arrays from Java, as slices.
         var own = assertThrows(UnsupportedJava.class, () -> translateHolder(fields, made, "public void go() { fill(data); }" + fill));
         assertTrue(own.getMessage().contains("uses the array of its field by itself"), own.getMessage());
-        assertThrows(UnsupportedJava.class, () -> translateHolder(fields, made, "public void take(int[] all) { data = all.clone(); }"));
+        assertTrue(translateHolder(fields, made, "public void take(int[] all) { data = all.clone(); }").contains("arg0: &[i32]"));
+        // Java would still hold the array that the field then names.
+        assertThrows(UnsupportedJava.class, () -> translateHolder(fields, made, "public void take(int[] all) { data = all; }"));
 
         for (String body : List.of("VecI32 other = a; return other.len();", "VecI32 other = a; other.push(1); return a.len();")) {
             var second = assertThrows(UnsupportedJava.class, () -> translateArrays("import dev.rjc.rust.alloc.vec.VecI32; class Arrays { private static long named(VecI32 a) { "

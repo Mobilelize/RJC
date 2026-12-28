@@ -869,7 +869,7 @@ public final class NativeJarPackager {
         }
         for (int index : slices.keySet()) {
             code.append("    java.util.Objects.requireNonNull(arg").append(index).append(", \"")
-                    .append(method.arguments().get(index - leading)).append("\");\n");
+                    .append(argumentName(method.arguments().get(index - leading))).append("\");\n");
         }
         // Rust's rule for a slice that may be written: nothing else refers to its elements.
         for (int first : slices.keySet()) {
@@ -929,6 +929,11 @@ public final class NativeJarPackager {
     static String meters(int count) {
         String meter = dev.rjc.runtime.support.LendMeter.class.getCanonicalName();
         return "  private static final " + meter + "[] METERS = " + meter + ".meters(" + count + ");\n";
+    }
+
+    /** The name of a parameter for a message: of an array the binding has the expression that makes its slice, with the name in quotes. */
+    static String argumentName(String argument) {
+        return argument.contains("\"") ? argument.substring(argument.indexOf('"') + 1, argument.lastIndexOf('"')) : argument;
     }
 
     /** For a String argument (a text slice): the line that makes its UTF-8 bytes, named as the other slices are. */

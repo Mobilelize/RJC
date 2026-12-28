@@ -436,7 +436,7 @@ final class JniBoundary {
                     passed.add("arg" + index + ".data, arg" + index + ".offset, arg" + index + ".length");
                     lengths.add(rules + ".borrows(arg" + index + ".length)");
                     checks.append("    java.util.Objects.requireNonNull(arg").append(index).append(", \"")
-                            .append(method.arguments().get(index - leading)).append("\");\n")
+                            .append(NativeJarPackager.argumentName(method.arguments().get(index - leading))).append("\");\n")
                             .append("    ").append(rules).append(".inside(arg").append(index).append(".offset, arg").append(index)
                             .append(".length, arg").append(index).append(".data.length);\n");
                 }

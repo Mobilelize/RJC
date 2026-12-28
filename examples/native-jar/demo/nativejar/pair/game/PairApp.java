@@ -37,6 +37,7 @@ public final class PairApp {
         }
         int[] to = new int[300];
         System.out.println("arrays " + Motion.arrays(SliceI32.of(from), SliceMutI32.of(to)) + " " + java.util.Arrays.hashCode(to));
+        System.out.println("plain " + Motion.plain(from, to, 4) + " " + java.util.Arrays.hashCode(to));
         StringBuilder longer = new StringBuilder();
         for (int index = 0; index < 5000; index++) longer.append((char) ('a' + index % 26)).append('\u00e9').append("\ud83d\ude00");
         System.out.println("titles " + Motion.title("Ada", 1) + " " + Motion.title("Ada", 2) + " " + Motion.title("Ada", 0)

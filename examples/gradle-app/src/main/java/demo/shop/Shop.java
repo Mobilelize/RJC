@@ -1,7 +1,6 @@
 package demo.shop;
 
 import demo.shop.math.Rounding;
-import dev.rjc.rust.primitive.slice.SliceI32;
 
 /** Ordinary Java on the JVM. */
 public final class Shop {
@@ -13,7 +12,7 @@ public final class Shop {
 
     static String receipt() {
         StringBuilder text = new StringBuilder();
-        long total = Prices.total(SliceI32.of(1999, 501, 250), 10);
+        long total = Prices.total(new int[] {1999, 501, 250}, 10);
         text.append(Prices.label("Total", total)).append('\n');
         text.append(Prices.line(250, 3)).append('\n');
         text.append(Checkout.pay(total, new Percent(50))).append(' ').append(Checkout.pay(total, new Fixed(100))).append('\n');

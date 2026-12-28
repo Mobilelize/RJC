@@ -46,4 +46,13 @@ public final class Motion {
     public static long shared(SharedArray<Integer> values) {
         return Physics.total(values) * 1000 + Physics.total(values);
     }
+
+    public static int plain(int[] from, int[] to, int count) {
+        Physics.shift(from, to, 5);
+        int[] own = new int[count];
+        own[count - 1] = 9;
+        int[] made = {1, 2, 3};
+        Physics.shift(made, own, 100);
+        return Physics.largest(to) * 1000 + Physics.largest(own);
+    }
 }
