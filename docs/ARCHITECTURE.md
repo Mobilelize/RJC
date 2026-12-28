@@ -333,6 +333,15 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-28-04 — Native code for tests: src/test/rjc
+
+- **Tests of native code** are ordinary tests in `src/test/java`: they always had the project's native classes on their class path. New is `src/test/rjc`, native code that only the tests have, such as a loop that calls a native method a million times, a slow way to compare with, or a Rust file that makes samples.
+- **How:** a source set `rjcTest` and the task `rjcBuildTest`, which builds a JAR for this computer with the project's native JAR as `--jar`. So test code calls the public static methods of `src/main/rjc` directly, native to native (`NativeApi`), and Java tests call both. `rjcTestImplementation` names further JARs and has those of `rjcImplementation`.
+- **Nothing of it is in the project's JAR**, and packing the project does not build it. A change in the project's native code builds it again.
+- **IDE:** as `src/main/rjc`, with `rjcTestSources` for the Rust files.
+- **Checked:** `RjcPluginTest#testsHaveNativeCodeOfTheirOwn`, also for a project with native code for its tests only; by hand a project with JUnit, where a failing test shows the exception with the lines of the user's Java.
+- **Limits:** the two JARs exchange what two RJC projects do: primitives, Strings, arrays and slices, shared arrays; no records or native objects, and nothing private. `#[test]` functions of Rust files are not run. Other source sets for tests, such as `integrationTest`, get the project's native code and not that of `src/test/rjc`.
+
 ### D-2026-12-28-03 — Java passes its arrays to native methods as they are
 
 - **`public static int span(int[] xs)`** can be called from Java, also with several arrays, primitives, Strings, records and slices beside them, and as a method of a native object. Elements: every number type and `char`. In Rust the parameter is `&[T]`, or `&mut [T]` when the method or a helper that it calls writes it, as for helpers (D-2026-12-25-12). `@Jvm` and slices are no longer needed for this.

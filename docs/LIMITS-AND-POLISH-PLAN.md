@@ -35,7 +35,7 @@ This is a proposed backlog. The [limits map](https://github.com/Mobilelize/RJC/b
 
 ## 3. Developer workflow
 
-- [ ] Add src/test/rjc alongside src/main/rjc. Extend RjcPluginTest so tests can call production natives and the release JAR excludes every test class and library.
+- [x] (D-2026-12-28-04) Add src/test/rjc alongside src/main/rjc. Extend RjcPluginTest so tests can call production natives and the release JAR excludes every test class and library.
 - [ ] Generate rust-project.json from the same source roots, dependencies and target settings used by compilation. Verify a clean checkout resolves a multi-file Rust project.
 - [ ] Use qualified class identities throughout generation and packaging. Compile two packages containing the same simple class name and call both from Java.
 - [ ] Retry transient toolchain download failures with bounded backoff. Validate downloads before installation and discard partial files. Test an interrupted transfer and a corrupt archive.

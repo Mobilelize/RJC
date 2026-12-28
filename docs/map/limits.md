@@ -3,10 +3,11 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-114 leads from 109 decisions.
+115 leads from 110 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
+- [ ] L D-2026-12-28-04 (Native code for tests: src/test/rjc) Limits: the two JARs exchange what two RJC projects do: primitives, Strings, arrays and slices, shared arrays; no records or native objects, and nothing private. `#[test]` functions of Rust files are not run. Other source sets for tests, such as `integrationTest`, get the project's native code and not that of `src/test/rjc`.
 - [ ] L D-2026-12-28-03 (Java passes its arrays to native methods as they are) Limits: no `boolean[]` (the foreign-function API lends none), no arrays of arrays or records (a SharedArray does that), no constructor of a native object takes one, a method that takes one beside a native object or a shared array of its object is refused, and an array parameter cannot be kept, returned or given another array. As for slices, no other thread may write the array during the call.
 - [ ] L D-2026-12-28-01 (Comments of Rust fields in the IDE) Limit: a comment on the same line as its item, `/** Up. */ pub height: f64`, is not shown.
 - [ ] L D-2026-12-27-11 (One JAR for every system) Limits: a crate that compiles C code or needs a framework of Apple needs that system, or a linker named by `RJC_LINKER_<TARGET>`. Another Gradle project of the same build is used through its JAR, so running a program of several projects builds the others for all systems, once.

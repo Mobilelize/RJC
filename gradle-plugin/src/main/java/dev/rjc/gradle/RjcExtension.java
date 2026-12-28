@@ -10,6 +10,9 @@ public abstract class RjcExtension {
     /** The folder of the native code; src/main/rjc. */
     public abstract DirectoryProperty getSourceFolder();
 
+    /** The folder of native code for the project's tests; src/test/rjc. It is not in the project's JAR. */
+    public abstract DirectoryProperty getTestSourceFolder();
+
     /** The lowest Java version that runs the result: 8, 11, 17, 21 or 22. By default the highest of these that the project's own classes allow. */
     public abstract Property<Integer> getJavaRelease();
 

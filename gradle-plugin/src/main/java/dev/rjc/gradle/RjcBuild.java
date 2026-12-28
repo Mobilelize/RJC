@@ -70,7 +70,8 @@ public abstract class RjcBuild extends CompilerTask {
         String java = java();
         if (java == null) throw new GradleException(missing());
         var arguments = new ArrayList<>(List.of("build", "--out", getJar().get().getAsFile().getPath(), "--java-release", getJavaRelease().get().toString()));
-        for (var library : getLibraries()) if (library.getName().endsWith(".jar")) arguments.addAll(List.of("--jar", library.getPath()));
+        // A project may have native code for its tests only: there is no JAR of its other native code then.
+        for (var library : getLibraries()) if (library.getName().endsWith(".jar") && library.isFile()) arguments.addAll(List.of("--jar", library.getPath()));
         for (String target : getTargets().get()) arguments.addAll(List.of("--target", target));
         if (getConfig().isPresent()) arguments.addAll(List.of("--config", getConfig().get().getAsFile().getPath()));
         if (getRustc().isPresent()) arguments.addAll(List.of("--rustc", getRustc().get()));

@@ -191,4 +191,57 @@ class RjcPluginTest {
         assertEquals(TaskOutcome.SUCCESS, outcome(result, ":plain:jar"));
         assertFalse(result.getOutput().contains("restricted method"), result.getOutput());
     }
+
+    /** src/test/rjc: native code that only the tests have, and that calls the native code of the project. */
+    @Test void testsHaveNativeCodeOfTheirOwn() throws Exception {
+        settings("include 'app', 'only'\n");
+        // No test library is needed for that: a program with the class path of the tests stands for one.
+        String build = "plugins { id 'java-library'; id 'dev.rjc' }\n" + HOST
+                + "tasks.register('checks', JavaExec) { classpath = sourceSets.test.runtimeClasspath; mainClass = 'app.Checks' }\n";
+        write("app/build.gradle", build + "def path = sourceSets.test.compileClasspath\ndef output = sourceSets.rjcTest.output.classesDirs\n"
+                + "tasks.register('shows') { doLast { println \"module ${path.files.containsAll(output.files)}\" } }\n");
+        write("app/src/main/rjc/app/Powers.java", "package app;\npublic final class Powers { public static long square(long x) { return x * x; }\n"
+                + "  public static void add(int[] to, int[] from) { for (int i = 0; i < from.length; i++) to[i] += from[i]; } }\n");
+        write("app/src/main/java/app/Shown.java", "package app;\npublic final class Shown { public static long four() { return Powers.square(2); } }\n");
+        write("app/src/test/rjc/app/Slow.java", """
+                package app;
+                /** The plain way, to compare with. */
+                public final class Slow {
+                    public static int wrong(int upTo) {
+                        int wrong = 0;
+                        for (long x = -upTo; x <= upTo; x++) if (Powers.square(x) != x * x) wrong++;
+                        int[] to = {1, 2}, from = {3, 4};
+                        Powers.add(to, from);
+                        return wrong + to[0] - 4 + to[1] - 6;
+                    }
+                }
+                """);
+        write("app/src/test/rjc/app/samples.rs", "/// Numbers to try.\npub fn sample(count: i32) -> Vec<i32> { (0..count).map(|x| x * 7919 % 101).collect() }\n");
+        write("app/src/test/java/app/Checks.java", "package app;\npublic final class Checks { public static void main(String[] a) {"
+                + " int[] v = Samples.sample(3); Powers.add(v, v.clone()); System.out.println(Slow.wrong(1000) + \" \" + java.util.Arrays.toString(v) + \" \" + Shown.four()); } }\n");
+        // Native code of the tests alone.
+        write("only/build.gradle", build);
+        write("only/src/test/rjc/app/Half.java", "package app;\npublic final class Half { public static int of(int x) { return x / 2; } }\n");
+        write("only/src/test/java/app/Checks.java", "package app;\npublic final class Checks { public static void main(String[] a) { System.out.println(\"half \" + Half.of(9)); } }\n");
+
+        var result = gradle("checks", "jar").build();
+        assertTrue(result.getOutput().contains("0 [0, 82, 164] 4"), result.getOutput());
+        assertTrue(result.getOutput().contains("half 4"), result.getOutput());
+        assertEquals(TaskOutcome.NO_SOURCE, outcome(result, ":only:rjcBuild"));
+        try (var jar = new java.util.jar.JarFile(directory.resolve("app/build/libs/app.jar").toFile())) {
+            var names = jar.stream().map(java.util.zip.ZipEntry::getName).toList();
+            assertTrue(names.contains("app/Powers.class") && names.contains("app/Shown.class"), names::toString);
+            assertTrue(names.stream().noneMatch(name -> name.contains("Slow") || name.contains("Samples") || name.contains("_test")), names::toString);
+            assertEquals(1, names.stream().filter(name -> name.matches(".*\\.(dll|so|dylib)")).map(name -> name.substring(name.lastIndexOf('/') + 1)).distinct().count(), names::toString);
+        }
+        // Packing the project does not build them, and a change in the project's native code builds them again.
+        assertFalse(gradle("jar", "--dry-run").build().getOutput().contains("rjcBuildTest"));
+        assertEquals(TaskOutcome.UP_TO_DATE, outcome(gradle("checks").build(), ":app:rjcBuildTest"));
+        write("app/src/main/rjc/app/Powers.java", Files.readString(directory.resolve("app/src/main/rjc/app/Powers.java")).replace("x * x;", "x * x + 1;"));
+        var changed = gradle(":app:checks", ":app:shows", "-Didea.sync.active=true").build();
+        assertEquals(TaskOutcome.SUCCESS, outcome(changed, ":app:rjcBuildTest"));
+        assertTrue(changed.getOutput().contains("2001 [0, 82, 164] 5"), changed.getOutput());
+        assertTrue(changed.getOutput().contains("module true"), changed.getOutput());
+        assertTrue(Files.readString(directory.resolve("app/build/generated/sources/rjcTest/app/Samples.java")).contains("Numbers to try."));
+    }
 }

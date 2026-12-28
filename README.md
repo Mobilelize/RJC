@@ -40,6 +40,7 @@ build\rjc-cli\bin\rjc run App.java physics.rs
 ## Native code in a Gradle project
 
 Put native code into `src/main/rjc`: Java classes, records and `.rs` files. Ordinary code of `src/main/java` calls the public methods as if they were its own.
+Tests in `src/test/java` do too; native code for tests only goes into `src/test/rjc`.
 
 ```groovy
 plugins {

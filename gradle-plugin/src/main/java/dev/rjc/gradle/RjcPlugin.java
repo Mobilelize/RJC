@@ -9,6 +9,7 @@ import org.gradle.api.GradleException;
 import org.gradle.api.JavaVersion;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
+import org.gradle.api.artifacts.Configuration;
 import org.gradle.api.artifacts.type.ArtifactTypeDefinition;
 import org.gradle.api.attributes.Bundling;
 import org.gradle.api.attributes.Category;
@@ -43,6 +44,7 @@ public final class RjcPlugin implements Plugin<Project> {
         var java = project.getExtensions().getByType(JavaPluginExtension.class);
         var settings = project.getExtensions().create("rjc", RjcExtension.class);
         settings.getSourceFolder().convention(layout.getProjectDirectory().dir("src/main/rjc"));
+        settings.getTestSourceFolder().convention(layout.getProjectDirectory().dir("src/test/rjc"));
         settings.getTargets().convention(List.of("all"));
         settings.getInstallRust().convention(false);
         settings.getInstallJava().convention(false);
@@ -64,26 +66,25 @@ public final class RjcPlugin implements Plugin<Project> {
         // For IDEs: they complete and check native code as the Java that it is. Its class files are not used; those of rjcBuild are.
         var written = java.getSourceSets().create("rjc");
         project.getDependencies().addProvider(written.getCompileOnlyConfigurationName(), project.provider(() -> "dev.rjc:runtime:" + version()));
+        // The same for the native code of the tests, which uses all that the other uses.
+        var writtenForTests = java.getSourceSets().create("rjcTest");
+        project.getDependencies().addProvider(writtenForTests.getCompileOnlyConfigurationName(), project.provider(() -> "dev.rjc:runtime:" + version()));
         // What native code uses, the Java code of the project uses too.
         var declared = project.getConfigurations().getByName(written.getImplementationConfigurationName());
-        var libraries = project.getConfigurations().create("rjcClasspath", made -> {
-            made.setDescription("The JARs of rjcImplementation.");
-            made.setCanBeConsumed(false);
-            made.setCanBeResolved(true);
-            made.extendsFrom(declared);
-            made.getAttributes().attribute(Usage.USAGE_ATTRIBUTE, project.getObjects().named(Usage.class, Usage.JAVA_RUNTIME));
-            made.getAttributes().attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, project.getObjects().named(LibraryElements.class, LibraryElements.JAR));
-        });
+        var declaredForTests = project.getConfigurations().getByName(writtenForTests.getImplementationConfigurationName());
+        declaredForTests.extendsFrom(declared);
+        var libraries = libraries(project, "rjcClasspath", declared);
+        var librariesForTests = libraries(project, "rjcTestClasspath", declaredForTests);
         project.getConfigurations().named(JavaPlugin.IMPLEMENTATION_CONFIGURATION_NAME, made -> made.extendsFrom(declared));
+        project.getConfigurations().named(JavaPlugin.TEST_IMPLEMENTATION_CONFIGURATION_NAME, made -> made.extendsFrom(declaredForTests));
 
         // Two projects of one program need two names: the generated class has that of the JAR.
-        String name = (project.getGroup() + "_" + project.getPath()).replaceAll("[^A-Za-z0-9]+", "_") + ".jar";
+        String plain = (project.getGroup() + "_" + project.getPath()).replaceAll("[^A-Za-z0-9]+", "_"), name = plain + ".jar";
         project.getTasks().withType(RjcBuild.class).configureEach(task -> {
             task.setGroup("build");
-            task.getSourceFolder().set(settings.getSourceFolder());
-            task.getSources().from(settings.getSourceFolder().map(folder -> project.fileTree(folder)));
+            task.getSourceFolder().convention(settings.getSourceFolder());
+            task.getSources().from(task.getSourceFolder().map(folder -> project.fileTree(folder)));
             task.getCompiler().from(compiler);
-            task.getLibraries().from(libraries);
             task.getJavaRelease().set(settings.getJavaRelease());
             task.getHost().set(System.getProperty("os.name").split(" ")[0] + " " + System.getProperty("os.arch"));
             task.getConfig().set(settings.getConfig());
@@ -97,12 +98,14 @@ public final class RjcPlugin implements Plugin<Project> {
         var build = project.getTasks().register("rjcBuild", RjcBuild.class, task -> {
             task.setDescription("Compiles src/main/rjc to native code for this computer, to run and test the project.");
             task.getTargets().set(List.of("host"));
+            task.getLibraries().from(libraries);
             task.getClasses().set(layout.getBuildDirectory().dir("rjc/classes"));
             task.getJar().set(layout.getBuildDirectory().file("rjc/" + name));
         });
         var release = project.getTasks().register("rjcBuildTargets", RjcBuild.class, task -> {
             task.setDescription("Compiles src/main/rjc to native code for all systems that the project's JAR is for.");
             task.getTargets().set(settings.getTargets());
+            task.getLibraries().from(libraries);
             task.getClasses().set(layout.getBuildDirectory().dir("rjc/targets/classes"));
             task.getJar().set(layout.getBuildDirectory().file("rjc/targets/" + name));
         });
@@ -110,20 +113,38 @@ public final class RjcPlugin implements Plugin<Project> {
         var packed = settings.getTargets().flatMap(targets -> (targets.equals(List.of("host")) ? build : release).flatMap(RjcBuild::getClasses));
         var jar = project.files(build.flatMap(RjcBuild::getJar)).builtBy(build);
         var unpacked = build.flatMap(RjcBuild::getClasses);
+        // A JAR of its own, for this computer: it is only on the class path of the tests, and calls the native code of the other JAR directly.
+        var buildForTests = project.getTasks().register("rjcBuildTest", RjcBuild.class, task -> {
+            task.setDescription("Compiles src/test/rjc, native code for the project's tests only, for this computer.");
+            task.getSourceFolder().set(settings.getTestSourceFolder());
+            task.getTargets().set(List.of("host"));
+            task.getLibraries().from(librariesForTests, jar);
+            task.getClasses().set(layout.getBuildDirectory().dir("rjc/test/classes"));
+            task.getJar().set(layout.getBuildDirectory().file("rjc/test/" + plain + "_test.jar"));
+        });
+        var jarForTests = project.files(buildForTests.flatMap(RjcBuild::getJar)).builtBy(buildForTests);
 
         // The Java classes of the Rust files.
-        var sources = project.getTasks().register("rjcSources", RjcSources.class, task -> {
+        project.getTasks().withType(RjcSources.class).configureEach(task -> {
             task.setGroup("build");
-            task.setDescription("Writes the Java classes of the Rust files in src/main/rjc as sources, for the IDE.");
-            task.getSourceFolder().set(settings.getSourceFolder());
-            task.getSources().from(settings.getSourceFolder().map(folder -> project.fileTree(folder)));
+            task.getSources().from(task.getSourceFolder().map(folder -> project.fileTree(folder)));
             task.getCompiler().from(compiler);
             task.getJava().set(project.provider(found::command));
             task.getInstallJava().set(settings.getInstallJava());
+        });
+        var sources = project.getTasks().register("rjcSources", RjcSources.class, task -> {
+            task.setDescription("Writes the Java classes of the Rust files in src/main/rjc as sources, for the IDE.");
+            task.getSourceFolder().set(settings.getSourceFolder());
             task.getJavaFiles().set(layout.getBuildDirectory().dir("generated/sources/rjc"));
         });
+        var sourcesForTests = project.getTasks().register("rjcTestSources", RjcSources.class, task -> {
+            task.setDescription("Writes the Java classes of the Rust files in src/test/rjc as sources, for the IDE.");
+            task.getSourceFolder().set(settings.getTestSourceFolder());
+            task.getJavaFiles().set(layout.getBuildDirectory().dir("generated/sources/rjcTest"));
+        });
         written.getJava().setSrcDirs(List.of(settings.getSourceFolder(), sources.flatMap(RjcSources::getJavaFiles)));
-        project.getTasks().named(written.getCompileJavaTaskName(), JavaCompile.class, task -> {
+        writtenForTests.getJava().setSrcDirs(List.of(settings.getTestSourceFolder(), sourcesForTests.flatMap(RjcSources::getJavaFiles)));
+        for (var set : List.of(written, writtenForTests)) project.getTasks().named(set.getCompileJavaTaskName(), JavaCompile.class, task -> {
             task.getOptions().getRelease().set(COMPILER_JAVA);
             // Without a toolchain that is new enough the task keeps that of the project: an IDE reads the settings, and builds do not run it.
             int version = found.toolchain();
@@ -137,15 +158,19 @@ public final class RjcPlugin implements Plugin<Project> {
             set.setCompileClasspath(set.getCompileClasspath().plus(ideaReads ? written.getOutput() : jar));
             set.setRuntimeClasspath(set.getRuntimeClasspath().plus(jar));
             // Native objects and slices are types of the runtime. The native JAR has it inside, the output of the source set has not.
-            if (ideaReads) project.getDependencies().addProvider(set.getCompileOnlyConfigurationName(), project.provider(() -> "dev.rjc:runtime:" + version()));
+            if (set.getName().equals("test")) {
+                set.setCompileClasspath(set.getCompileClasspath().plus(ideaReads ? writtenForTests.getOutput() : jarForTests));
+                set.setRuntimeClasspath(set.getRuntimeClasspath().plus(jarForTests));
+            }
+            if (ideaReads && set != writtenForTests) project.getDependencies().addProvider(set.getCompileOnlyConfigurationName(), project.provider(() -> "dev.rjc:runtime:" + version()));
         });
         if (ideaReads) {
             var start = project.getGradle().getStartParameter();
             var tasks = new ArrayList<>(start.getTaskNames());
-            tasks.add((project.getPath().equals(":") ? "" : project.getPath()) + ":rjcSources");
+            for (String task : List.of(":rjcSources", ":rjcTestSources")) tasks.add((project.getPath().equals(":") ? "" : project.getPath()) + task);
             start.setTaskNames(tasks);
         }
-        project.getPluginManager().withPlugin("eclipse", applied -> project.getExtensions().getByType(EclipseModel.class).synchronizationTasks(sources));
+        project.getPluginManager().withPlugin("eclipse", applied -> project.getExtensions().getByType(EclipseModel.class).synchronizationTasks(sources, sourcesForTests));
         project.getTasks().named(JavaPlugin.JAR_TASK_NAME, Jar.class, task -> {
             task.from(packed, files -> files.exclude("META-INF/MANIFEST.MF"));
             // The runtime finds the library and its digest through the manifest.
@@ -163,6 +188,17 @@ public final class RjcPlugin implements Plugin<Project> {
 
         project.getTasks().withType(JavaExec.class).configureEach(task -> task.getJvmArgumentProviders().add(new NativeAccess(task.getJavaLauncher())));
         project.getTasks().withType(Test.class).configureEach(task -> task.getJvmArgumentProviders().add(new NativeAccess(task.getJavaLauncher())));
+    }
+
+    private static Configuration libraries(Project project, String name, Configuration declared) {
+        return project.getConfigurations().create(name, made -> {
+            made.setDescription("The JARs of " + declared.getName() + ".");
+            made.setCanBeConsumed(false);
+            made.setCanBeResolved(true);
+            made.extendsFrom(declared);
+            made.getAttributes().attribute(Usage.USAGE_ATTRIBUTE, project.getObjects().named(Usage.class, Usage.JAVA_RUNTIME));
+            made.getAttributes().attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, project.getObjects().named(LibraryElements.class, LibraryElements.JAR));
+        });
     }
 
     /** The version of the project's own classes, or the next lower one that a native JAR can have. */

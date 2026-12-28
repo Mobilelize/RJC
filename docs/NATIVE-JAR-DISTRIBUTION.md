@@ -648,6 +648,7 @@ rjc {
     targets = ['host']                            // systems of the project's JAR: 'all' (default), 'host' or names such as 'x86_64-unknown-linux-gnu'
     config = file('rjc.toml')                     // policy of the native code
     sourceFolder = file('native')
+    testSourceFolder = file('nativeTest')         // native code for tests only; else src/test/rjc
     rustc = '/path/to/rustc'
 }
 
@@ -658,6 +659,7 @@ dependencies {
 
 - Every class of the folder is native, and JVM code calls the public static methods of all of them. Native objects, Rust files and sealed interfaces of one project are in one package; other classes may be in others.
 - **Systems:** the project's JAR runs on Windows, Linux (glibc 2.17 of 2012 and later) and macOS (10.12, on ARM 11, and later), on x86-64 and ARM64, whichever system builds it. The first such build downloads Rust's parts for the other systems, about 140 MB together, into `~/.rjc/rust`. Running and testing the project builds for this computer only. Crates with C code or with frameworks of Apple cannot be built for another system this way.
+- **Tests:** ordinary tests in `src/test/java` call the native methods as they are; `gradle test` builds them first. Native code that only the tests need goes into `src/test/rjc`. It calls the public static methods of `src/main/rjc` directly, and is never in the project's JAR.
 - The task `rjcBuild` makes the native code for this computer, `rjcBuildTargets` that of the project's JAR; both are skipped when nothing changed; the build cache and the configuration cache work. A mistake is reported with the file and line in `src/main/rjc`.
 - The project's JAR gets the classes, the library, the runtime, and the digests in its manifest. A plugin that packs several JARs into one must keep those manifest sections, or the library is refused when it is loaded.
 - **IDE:** the folder is the source set `rjc`. The task `rjcSources` writes the Java classes of the Rust files into `build/generated/sources/rjc`, with their `///` comments as Javadoc; IntelliJ and Eclipse run it when they load the project. After a change of a Rust file's functions run it again or load the project again. `sourcesJar` has these sources too.
