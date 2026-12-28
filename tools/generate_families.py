@@ -4187,7 +4187,7 @@ final class RustIntrinsic {{
      * then lent as {{@code &}}, beside other shared borrows of the same value, as rustc allows.
      */
     static boolean shares(String rustName, int argument) {{
-        return FormatTexts.reads(rustName, argument) || JavaCollections.shares(rustName, argument) || SHARED.getOrDefault(rustName, Set.of()).contains(argument);
+        return FormatTexts.reads(rustName, argument) || JavaCollections.shares(rustName, argument) || JavaTexts.shares(rustName, argument) || SHARED.getOrDefault(rustName, Set.of()).contains(argument);
     }}
 
     /** Whether the result is already a {{@code &T}}: it is given on as it is, and only to a function that reads. */

@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
-import dev.rjc.runtime.bridge.NativeTarget;
 import dev.rjc.runtime.bridge.Thrown;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
@@ -17,7 +16,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -242,38 +240,9 @@ class JavaCollectionsTest {
         assertThrows(RuntimeException.class, () -> build(source, "Second"));
     }
 
-    private Path build(Path source, String name) throws Exception {
-        var host = NativeTarget.detect(System.getProperty("os.name"), System.getProperty("os.arch")).orElseThrow();
-        return NativeJarPackager.build(source, directory.resolve(name + "-native"), System.getProperty("rjc.rustc", ""), List.of(host), "",
-                false, List.of(), List.of(), NativeJarPackager.BOTH, 21);
-    }
+    private Path build(Path source, String name) throws Exception { return SameProgram.build(directory, source, name); }
 
-    /** Runs a program of resources/collections as plain Java and with the class as native code. */
-    private void same(String kernel, String main) throws Exception {
-        String file = main.substring(main.lastIndexOf('.') + 1);
-        for (String name : List.of(kernel, file)) {
-            try (var in = JavaCollectionsTest.class.getResourceAsStream("/collections/" + name + ".java")) {
-                Files.write(directory.resolve(name + ".java"), in.readAllBytes());
-            }
-        }
-        Path plain = Files.createDirectories(directory.resolve("plain")), app = Files.createDirectories(directory.resolve("app"));
-        var compiler = javax.tools.ToolProvider.getSystemJavaCompiler();
-        assertEquals(0, compiler.run(null, null, null, "-d", plain.toString(), directory.resolve(kernel + ".java").toString(), directory.resolve(file + ".java").toString()));
-        String java = ProcessHandle.current().info().command().orElseThrow(), separator = System.getProperty("path.separator");
-        String expected = run(List.of(java, "-cp", plain + separator + Path.of(dev.rjc.runtime.NativeObject.class.getProtectionDomain().getCodeSource().getLocation().toURI()), main));
-        Path jar = build(directory.resolve(kernel + ".java"), kernel);
-        // Without the plain class beside it, so that only the native one can answer.
-        assertEquals(0, compiler.run(null, null, null, "-cp", jar.toString(), "-d", app.toString(), directory.resolve(file + ".java").toString()));
-        assertEquals(expected, run(List.of(java, "--enable-native-access=ALL-UNNAMED", "-cp", jar + separator + app, main)));
-        assertTrue(expected.lines().count() > 100, expected);
-    }
+    private void same(String kernel, String main) throws Exception { SameProgram.compare(directory, kernel, main, 0); }
 
-    private String run(List<String> command) throws Exception {
-        Path output = Files.createTempFile(directory, "run", ".txt");
-        var process = new ProcessBuilder(command).directory(directory.toFile()).redirectErrorStream(true).redirectOutput(output.toFile()).start();
-        assertTrue(process.waitFor(60, TimeUnit.SECONDS), "the program ends");
-        String text = Files.readString(output, StandardCharsets.UTF_8);
-        assertEquals(0, process.exitValue(), text);
-        return text;
-    }
+    private String run(List<String> command) throws Exception { return SameProgram.run(directory, command); }
 }

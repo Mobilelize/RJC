@@ -236,7 +236,7 @@ final class JavaScalarControlFlow {
     /** A switch statement (result null) or expression. label is that of the statement, for break. */
     private void choose(ExpressionTree on, List<? extends com.sun.source.tree.CaseTree> cases, Name label, Yielded result, List<Statement> output) {
         before(on, output);
-        var selector = keep(expression(on), output);
+        var selector = keep(kept(expression(on), output), output);
         int exit = result == null ? labels++ : result.exit();
         var target = new Target(label, exit, -1, false, result == null);
         if (result == null) targets.add(target);
@@ -579,7 +579,7 @@ final class JavaScalarControlFlow {
             private boolean holdsItems(ExpressionTree array) {
                 while (array instanceof ParenthesizedTree grouped) array = grouped.getExpression();
                 return array instanceof IdentifierTree && names.get(element.apply(array)) instanceof Local local
-                        && element.apply(array).asType().getKind() == javax.lang.model.type.TypeKind.ARRAY && RustRegionSource.itemArray(local.type());
+                        && element.apply(array).asType().getKind() == javax.lang.model.type.TypeKind.ARRAY && RustRegionSource.itemArray(local.type()) && !JavaTexts.array(local.type());
             }
 
             @Override public Void visitEnhancedForLoop(EnhancedForLoopTree repeat, Void ignored) {
@@ -708,6 +708,7 @@ final class JavaScalarControlFlow {
                 return null;
             }
         }.scan(body, null);
+        watch(body);
         var statements = copies;
         sequence(body, statements);
         // A block that yields nothing may end without a return statement.
@@ -791,6 +792,7 @@ final class JavaScalarControlFlow {
      */
     private Expr given(ExpressionTree expression, Type wanted) {
         if (JavaCollections.boxed(wanted)) return boxed(expression, wanted);
+        if (!(wanted instanceof Primitive) && (TextJoins.bare(expression).getKind() == Tree.Kind.NULL_LITERAL || mayBeNull(expression))) throw diagnostic.apply(expression, NULL_KEPT);
         if (wanted instanceof OwnedArray array && !array.fixed() && arrayVariable(expression) instanceof Local source) {
             if (RustRegionSource.member(source)) {
                 throw diagnostic.apply(expression, "the array of a field has one name in native code: read and write its elements through the field, clone() it,"
@@ -1009,6 +1011,7 @@ final class JavaScalarControlFlow {
                         local = reborrow;
                     }
                     output.add(store(new Place(local), null, value));
+                    forget(declaration, output);
                 }
             }
             case ExpressionStatementTree operation when operation.getExpression() instanceof com.sun.source.tree.MethodInvocationTree call
@@ -1157,7 +1160,7 @@ final class JavaScalarControlFlow {
     private List<Expr> parts(ExpressionTree expression) {
         return TextJoins.parts(expression, part -> {
             effects(part);
-            return mayBeNull(part) ? boxes.shown(part, names) : expression(part);
+            return boxes != null ? boxes.shown(part, names) : expression(part);
         }, this::named, types, diagnostic);
     }
 
@@ -1167,6 +1170,85 @@ final class JavaScalarControlFlow {
 
     /** An expression that is a statement: a call or an assignment. */
     private void effect(ExpressionTree expression, Tree statement, List<Statement> output) {
+        change(expression, statement, output);
+        if (assigns(expression)) forget(assigned(expression), output);
+    }
+
+    /** The locals beside the String variables that a loop reads by index (RjcSeen in rust/java_text.rs). */
+    private final Map<Element, Local> seen = new java.util.HashMap<>();
+
+    /**
+     * for (int i = 0; i < text.length(); i++) text.charAt(i): a Rust text is found byte by byte, so each such variable gets a
+     * local that knows the place of the last character. It starts again wherever the variable gets another text ({@link #forget}).
+     */
+    private void watch(List<? extends StatementTree> body) {
+        new TreeScanner<Void, Void>() {
+            private int loops;
+
+            private Void inside(Runnable scan) {
+                loops++;
+                scan.run();
+                loops--;
+                return null;
+            }
+
+            @Override public Void visitForLoop(ForLoopTree loop, Void ignored) { return inside(() -> super.visitForLoop(loop, null)); }
+            @Override public Void visitWhileLoop(WhileLoopTree loop, Void ignored) { return inside(() -> super.visitWhileLoop(loop, null)); }
+            @Override public Void visitDoWhileLoop(DoWhileLoopTree loop, Void ignored) { return inside(() -> super.visitDoWhileLoop(loop, null)); }
+            @Override public Void visitEnhancedForLoop(EnhancedForLoopTree loop, Void ignored) { return inside(() -> super.visitEnhancedForLoop(loop, null)); }
+            // It may run on another thread, and has a function of its own.
+            @Override public Void visitLambdaExpression(com.sun.source.tree.LambdaExpressionTree lambda, Void ignored) { return null; }
+
+            @Override public Void visitMethodInvocation(com.sun.source.tree.MethodInvocationTree call, Void ignored) {
+                if (loops > 0 && call.getMethodSelect() instanceof com.sun.source.tree.MemberSelectTree select && select.getExpression() instanceof IdentifierTree name
+                        && JavaTexts.place(select.getIdentifier().toString(), call.getArguments().size()) != null && TextJoins.text(element.apply(name).asType())
+                        && names.get(element.apply(name)) instanceof Local text && (text.type().equals(Text.TYPE) || text.type().equals(RustRegionSource.TEXT_RESULT))) {
+                    var place = seen.computeIfAbsent(element.apply(name), symbol -> {
+                        var local = new Local(prefix + "local" + locals.size(), JavaTexts.SEEN);
+                        locals.add(local);
+                        return local;
+                    });
+                    matched.put(name, new Read(place));
+                }
+                return super.visitMethodInvocation(call, ignored);
+            }
+        }.scan(body, null);
+    }
+
+    /** The variable has another text now. */
+    private void forget(Tree variable, List<Statement> output) {
+        while (variable instanceof ParenthesizedTree grouped) variable = grouped.getExpression();
+        var place = variable instanceof IdentifierTree || variable instanceof VariableTree ? seen.get(element.apply(variable)) : null;
+        if (place != null) output.add(new Store(place, new StaticCall("RjcSeen::default", new Signature(JavaTexts.SEEN, List.of()), List.of())));
+    }
+
+    /** The body of a loop over elements, whose variable has the next one. */
+    private List<Statement> each(EnhancedForLoopTree repeat) {
+        var statements = new ArrayList<Statement>();
+        forget(repeat.getVariable(), statements);
+        statements.addAll(nested(repeat.getStatement()));
+        return statements;
+    }
+
+    private void change(ExpressionTree expression, Tree statement, List<Statement> output) {
+        if (assigns(expression) && assigned(expression) instanceof ArrayAccessTree access && names.get(element.apply(access.getExpression())) instanceof Local texts && JavaTexts.array(texts.type())) {
+            // The index, the value, the check of the index: Java's order.
+            var index = keep(PrimitiveSemantics.convert(expression(access.getIndex()), Primitive.I32), output);
+            var box = JavaCollections.box(RustRegionSource.TEXT_RESULT);
+            Expr value;
+            if (expression instanceof AssignmentTree write) {
+                value = boxed(write.getExpression(), box);
+            } else {
+                var before = new StaticCall("__rjc_texts_box", new Signature(box, List.of(texts.type(), Primitive.I32)), List.of(new Read(texts), new Read(index)), true);
+                var all = new ArrayList<Expr>(List.of(RustRegionSource.textOf(new StaticCall("__rjc_shown", new Signature(RustRegionSource.TEXT_RESULT, List.of(box)), List.of(before), false, StaticCall.Moves.ALL))));
+                all.addAll(parts(((CompoundAssignmentTree) expression).getExpression()));
+                value = new StaticCall("__rjc_box", new Signature(box, List.of(RustRegionSource.TEXT_RESULT)), List.of(RustRegionSource.ownText(TextJoins.join(all))), false, StaticCall.Moves.ALL);
+            }
+            var given = keep(value, output);
+            output.add(discarded(new StaticCall("__rjc_texts_put", new Signature(TextJoins.NOTHING, List.of(texts.type(), Primitive.I32, box)),
+                    List.of(new Read(texts), new Read(index), new Read(given)), true, StaticCall.Moves.REST)));
+            return;
+        }
         if (expression instanceof AssignmentTree write && write.getVariable() instanceof ArrayAccessTree access
                 && access.getExpression() instanceof IdentifierTree array && names.get(element.apply(array)) instanceof Local items
                 && items.type() instanceof RustValue form) {
@@ -1315,7 +1397,7 @@ final class JavaScalarControlFlow {
         }
         if (!named && array == null) {
             var value = expression(source);
-            if (JavaCollections.kind(value.type()) != null) array = keep(value, output);
+            if (JavaCollections.kind(value.type()) != null || JavaTexts.array(value.type())) array = keep(value, output);
         }
         if (array != null && "RjcList".equals(JavaCollections.kind(array.type()))) {
             list(label, repeat, array, named, output);
@@ -1325,7 +1407,7 @@ final class JavaScalarControlFlow {
             walk(label, repeat, array, named, "", output);
             return;
         }
-        boolean references = array != null && array.type() instanceof RustValue held && (held.array()
+        boolean references = array != null && array.type() instanceof RustValue held && (held.array() || JavaTexts.array(held)
                 || named && element.apply(source).asType().getKind() == javax.lang.model.type.TypeKind.ARRAY);
         if (array == null || !(references || array.type() instanceof OwnedArray || array.type() instanceof Slice slice && slice.stableStorage())) {
             throw diagnostic.apply(repeat, "a native for-each loop goes over an array");
@@ -1335,7 +1417,7 @@ final class JavaScalarControlFlow {
         output.add(new Store(index, new Constant(0)));
         var target = new Target(label, labels++, labels++, true);
         targets.add(target);
-        var statements = nested(repeat.getStatement());
+        var statements = each(repeat);
         targets.removeLast();
         if (named && replaces(statements, array)) {
             throw diagnostic.apply(repeat, "the body of a native for-each loop does not assign another array to the one it goes over");
@@ -1365,7 +1447,7 @@ final class JavaScalarControlFlow {
         var index = keep(new Constant(0), output);
         var target = new Target(label, labels++, labels++, true);
         targets.add(target);
-        var statements = nested(repeat.getStatement());
+        var statements = each(repeat);
         targets.removeLast();
         if (named && replaces(statements, list)) {
             throw diagnostic.apply(repeat, "the body of a native for-each loop does not assign another list to the one it goes over");
@@ -1414,7 +1496,7 @@ final class JavaScalarControlFlow {
         }
         var target = new Target(label, labels++, labels++, true);
         targets.add(target);
-        var statements = nested(repeat.getStatement());
+        var statements = each(repeat);
         targets.removeLast();
         if (named && replaces(statements, on)) {
             throw diagnostic.apply(repeat, "the body of a native for-each loop does not assign another collection to the one it goes over");
@@ -1767,12 +1849,16 @@ final class JavaScalarControlFlow {
                 && Set.of(Tree.Kind.PREFIX_INCREMENT, Tree.Kind.PREFIX_DECREMENT, Tree.Kind.POSTFIX_INCREMENT, Tree.Kind.POSTFIX_DECREMENT).contains(tree.getKind());
     }
 
-    private Expr effectOf(ExpressionTree tree) {
-        ExpressionTree target = switch (tree) {
+    private static ExpressionTree assigned(ExpressionTree tree) {
+        return switch (tree) {
             case AssignmentTree assignment -> assignment.getVariable();
             case CompoundAssignmentTree assignment -> assignment.getVariable();
             default -> ((UnaryTree) tree).getExpression();
         };
+    }
+
+    private Expr effectOf(ExpressionTree tree) {
+        ExpressionTree target = assigned(tree);
         var stores = new ArrayList<Statement>();
         var place = destination(target);
         if (!(place.type() instanceof Primitive || place.type() instanceof ValueRecord || place.type() instanceof RustValue value && value.access() == RustValue.Access.COPY)) {
@@ -1784,6 +1870,7 @@ final class JavaScalarControlFlow {
             Local previous = null;
             if (after) stores.add(new Store(previous = temporary(place.type()), new Read(place)));
             stores.add(assignment(tree, stores));
+            forget(target, stores);
             return new NativeIr.Effect(stores, new Read(previous != null ? new Place(previous) : place));
         }
         requireSameArray(place, target, tree instanceof UnaryTree ? target : tree instanceof AssignmentTree assignment ? assignment.getExpression() : ((CompoundAssignmentTree) tree).getExpression());

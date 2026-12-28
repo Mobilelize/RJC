@@ -6,10 +6,30 @@ trait RjcJoined {
     /** At least the bytes that the part needs, for one allocation. */
     fn most(&self) -> usize;
     fn join(&self, text: &mut String);
+    /** The same at the end of the bytes of a StringBuilder; whether all of it is ASCII. */
+    #[inline]
+    fn put(&self, bytes: &mut Vec<u8>) -> bool {
+        let mut text = String::new();
+        self.join(&mut text);
+        bytes.extend_from_slice(text.as_bytes());
+        text.is_ascii()
+    }
 }
 
 #[allow(dead_code)]
-fn __rjc_digits(text: &mut String, negative: bool, mut value: u64) {
+#[inline]
+fn __rjc_digits(text: &mut String, negative: bool, value: u64) {
+    let (digits, at) = __rjc_decimal(value);
+    if negative {
+        text.push('-');
+    }
+    text.push_str(core::str::from_utf8(&digits[at..]).unwrap_or_default());
+}
+
+/** The digits of a number, which start at the index. */
+#[allow(dead_code)]
+#[inline]
+fn __rjc_decimal(mut value: u64) -> ([u8; 20], usize) {
     let mut digits = [0_u8; 20];
     let mut at = digits.len();
     // Two digits for one division.
@@ -24,10 +44,31 @@ fn __rjc_digits(text: &mut String, negative: bool, mut value: u64) {
         at -= 1;
         digits[at] = b'0' + value as u8;
     }
+    (digits, at)
+}
+
+/** The digits written where they stay: their count is known first. */
+#[allow(dead_code)]
+#[inline]
+fn __rjc_put_digits(bytes: &mut Vec<u8>, negative: bool, value: u64) {
     if negative {
-        text.push('-');
+        bytes.push(b'-');
     }
-    text.push_str(core::str::from_utf8(&digits[at..]).unwrap_or_default());
+    let start = bytes.len();
+    bytes.extend_from_slice(&[b'0'; 20][..value.checked_ilog10().unwrap_or(0) as usize + 1]);
+    let mut places = bytes[start..].iter_mut().rev();
+    let mut high = value;
+    while high > u64::from(u32::MAX) {
+        if let Some(place) = places.next() {
+            *place = b'0' + (high % 10) as u8;
+        }
+        high /= 10;
+    }
+    let mut low = high as u32;
+    for place in places {
+        *place = b'0' + (low % 10) as u8;
+        low /= 10;
+    }
 }
 
 macro_rules! rjc_joined_integer {
@@ -38,6 +79,11 @@ macro_rules! rjc_joined_integer {
             #[inline]
             fn join(&self, text: &mut String) {
                 __rjc_digits(text, *self < 0, i64::from(*self).unsigned_abs());
+            }
+            #[inline]
+            fn put(&self, bytes: &mut Vec<u8>) -> bool {
+                __rjc_put_digits(bytes, *self < 0, i64::from(*self).unsigned_abs());
+                true
             }
         }
     )*};
@@ -63,6 +109,11 @@ impl RjcJoined for &str {
     #[inline]
     fn join(&self, text: &mut String) {
         text.push_str(self);
+    }
+    #[inline]
+    fn put(&self, bytes: &mut Vec<u8>) -> bool {
+        bytes.extend_from_slice(self.as_bytes());
+        self.is_ascii()
     }
 }
 

@@ -31,17 +31,17 @@ ok|bit operations|public static long f(long x) { return (x << 3 ^ x >>> 5) & ~x 
 ok|char arithmetic|public static char f(char x) { return (char) (x + 1); }
 ok|int cast from double|public static int f(double x) { return (int) x; }
 no|Math functions|public static double f(double x) { return Math.sqrt(x) + Math.sin(x) + Math.floor(x) + Math.pow(x, 2) + Math.hypot(x, 1) + Math.round(x) + Math.floorMod(-3, 5) + Math.clamp((long) x, 0, 9); }
-no|Integer statics|public static int f(int x) { return Integer.signum(x) + Integer.bitCount(x) + Integer.compare(x, 3) + Integer.parseInt("12") + Integer.MAX_VALUE; }
-no|Integer toString hex|public static String f(int x) { return Integer.toString(x) + Integer.toHexString(x) + String.valueOf(x) + Long.toString(5L) + Double.toString(1.5); }
-no|String methods|public static int f(String x) { return x.length() + x.charAt(0) + x.indexOf("a") + (x.isEmpty() ? 1 : 0) + (x.contains("b") ? 1 : 0) + (x.startsWith("c") ? 1 : 0) + (x.equals("d") ? 1 : 0); }
-no|String makers|public static String f(String x) { return x.substring(1, 3) + x.trim() + x.toUpperCase() + x.replace("a", "b") + x.repeat(2) + x.strip(); }
-no|String split|public static int f(String x) { String[] p = x.split(","); return p.length; }
-no|String chars loop|public static int f(String x) { int s = 0; for (char c : x.toCharArray()) s += c; return s; }
-no|String join format|public static String f(int x) { return String.format("%d-%s", x, "a") + String.join(",", "a", "b"); }
+ok|Integer statics|public static int f(int x) { return Integer.signum(x) + Integer.bitCount(x) + Integer.compare(x, 3) + Integer.parseInt("12") + Integer.MAX_VALUE; }
+ok|Integer toString hex|public static String f(int x) { return Integer.toString(x) + Integer.toHexString(x) + String.valueOf(x) + Long.toString(5L) + Double.toString(1.5); }
+ok|String methods|public static int f(String x) { return x.length() + x.charAt(0) + x.indexOf("a") + (x.isEmpty() ? 1 : 0) + (x.contains("b") ? 1 : 0) + (x.startsWith("c") ? 1 : 0) + (x.equals("d") ? 1 : 0); }
+ok|String makers|public static String f(String x) { return x.substring(1, 3) + x.trim() + x.toUpperCase() + x.replace("a", "b") + x.repeat(2) + x.strip(); }
+ok|String split|public static int f(String x) { String[] p = x.split(","); return p.length; }
+ok|String chars loop|public static int f(String x) { int s = 0; for (char c : x.toCharArray()) s += c; return s; }
+ok|String join format|public static String f(int x) { return String.format("%d-%s", x, "a") + String.join(",", "a", "b"); }
 ok|String +=|public static String f(int x) { String s = ""; for (int i = 0; i < x; i++) s += i; return s; }
 ok|String compareTo hashCode|public static int f(String x) { return x.compareTo("b") + x.hashCode(); }
-no|StringBuilder|public static String f(int x) { StringBuilder b = new StringBuilder(); for (int i = 0; i < x; i++) b.append(i).append(','); b.setLength(2); return b.reverse().toString(); }
-no|StringBuilder insert|public static String f(int x) { StringBuilder b = new StringBuilder("abc"); b.insert(0, x).deleteCharAt(1); return b.toString() + b.length() + b.charAt(0); }
+ok|StringBuilder|public static String f(int x) { StringBuilder b = new StringBuilder(); for (int i = 0; i < x; i++) b.append(i).append(','); b.setLength(2); return b.reverse().toString(); }
+ok|StringBuilder insert|public static String f(int x) { StringBuilder b = new StringBuilder("abc"); b.insert(0, x).deleteCharAt(1); return b.toString() + b.length() + b.charAt(0); }
 ok|ArrayList|public static int f(int x) { java.util.ArrayList<Integer> l = new java.util.ArrayList<>(); l.add(x); l.add(2); int s = 0; for (int v : l) s += v; return s + l.size() + l.get(0); }
 ok|List interface|public static int f(int x) { java.util.List<Integer> l = new java.util.ArrayList<>(); l.add(x); l.set(0, 3); l.remove(0); return l.isEmpty() ? 1 : 0; }
 ok|List.of|public static int f(int x) { java.util.List<Integer> l = java.util.List.of(1, 2, x); return l.get(2) + l.size(); }
@@ -61,7 +61,7 @@ ok|PriorityQueue comparator|record R(int a, int b) {} public static int f(int x)
 no|Arrays helpers|public static int f(int x) { int[] a = {3, x, 1}; java.util.Arrays.sort(a); java.util.Arrays.fill(a, 0, 1, 7); int[] b = java.util.Arrays.copyOf(a, 5); return a[0] + b.length + java.util.Arrays.stream(a).sum(); }
 no|System.arraycopy|public static int f(int x) { int[] a = {1, x}, b = new int[2]; System.arraycopy(a, 0, b, 0, 2); return b[1]; }
 ok|two-dimensional array|public static int f(int x) { int[][] a = new int[3][4]; a[1][2] = x; return a[1][2] + a.length + a[0].length; }
-no|array of Strings|public static int f(int x) { String[] a = {"x", "yy"}; return a[x].length(); }
+ok|array of Strings|public static int f(int x) { String[] a = {"x", "yy"}; return a[x].length(); }
 no|int stream|public static int f(int x) { return java.util.stream.IntStream.range(0, x).filter(i -> i % 2 == 0).map(i -> i * i).sum(); }
 no|list stream|public static int f(int x) { java.util.List<Integer> l = new java.util.ArrayList<>(); l.add(x); return l.stream().filter(v -> v > 1).mapToInt(v -> v * 2).sum(); }
 no|stream to list|public static int f(int x) { java.util.List<Integer> l = java.util.stream.IntStream.range(0, x).boxed().toList(); return l.size(); }

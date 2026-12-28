@@ -1,5 +1,6 @@
 package dev.rjc.compiler.nativebridge;
 
+import com.sun.source.tree.ArrayAccessTree;
 import com.sun.source.tree.AssignmentTree;
 import com.sun.source.tree.BinaryTree;
 import com.sun.source.tree.CompoundAssignmentTree;
@@ -89,6 +90,7 @@ final class TextJoins {
         if (!scanned.add(method)) return;
         var values = new LinkedHashMap<Element, List<ExpressionTree>>();
         var assigned = new HashSet<Element>();
+        boolean[] writes = {false};
         new TreeScanner<Void, Void>() {
             private void value(Element variable, ExpressionTree value) {
                 if (variable != null && text(variable.asType())) values.computeIfAbsent(variable, ignored -> new ArrayList<>()).add(value);
@@ -99,7 +101,14 @@ final class TextJoins {
                 return super.visitVariable(declaration, ignored);
             }
 
+            @Override public Void visitEnhancedForLoop(com.sun.source.tree.EnhancedForLoopTree repeat, Void ignored) {
+                // A text of an array that may be this method's own.
+                if (String.valueOf(types.apply(repeat.getExpression())).equals(STRING + "[]")) fresh.add(element.apply(repeat.getVariable()));
+                return super.visitEnhancedForLoop(repeat, ignored);
+            }
+
             @Override public Void visitAssignment(AssignmentTree write, Void ignored) {
+                writes[0] |= bare(write.getVariable()) instanceof ArrayAccessTree && text(types.apply(write.getVariable()));
                 if (bare(write.getVariable()) instanceof IdentifierTree name) {
                     assigned.add(element.apply(name));
                     value(element.apply(name), write.getExpression());
@@ -122,6 +131,12 @@ final class TextJoins {
             });
         }
         assigned.stream().filter(fresh::contains).forEach(owned::add);
+        // t = a[i]; a[i] = a[j]; a[j] = t: the text of an array whose elements change is a copy.
+        if (writes[0]) {
+            values.forEach((variable, given) -> {
+                if (given.stream().anyMatch(value -> bare(value) instanceof ArrayAccessTree)) owned.add(variable);
+            });
+        }
         // Another name for a text that changes later is a copy, as Java's name keeps the old text.
         for (int before = -1; before < owned.size(); ) {
             before = owned.size();
@@ -152,8 +167,20 @@ final class TextJoins {
                 return super.visitBinary(both, ignored);
             }
 
+            // An element of a String[], which may be this method's own.
+            @Override public Void visitArrayAccess(ArrayAccessTree access, Void ignored) {
+                found[0] |= text(types.apply(access));
+                return super.visitArrayAccess(access, ignored);
+            }
+
+            @Override public Void visitNewClass(com.sun.source.tree.NewClassTree creation, Void ignored) {
+                found[0] |= text(types.apply(creation));
+                return super.visitNewClass(creation, ignored);
+            }
+
             @Override public Void visitMethodInvocation(MethodInvocationTree call, Void ignored) {
                 if (element.apply(call) instanceof ExecutableElement target && text(target.getReturnType())) {
+                    found[0] |= JavaTexts.makes(target);
                     String owner = target.getEnclosingElement().toString();
                     // A method of the program, of a Rust file or of another JAR; and the text of a RustString without a name.
                     found[0] |= !owner.startsWith("java.") && !owner.startsWith("dev.rjc.") || converts(target) || target.getSimpleName().contentEquals("getMessage")
@@ -215,7 +242,7 @@ final class TextJoins {
             }
             Expr part;
             var type = types.apply(leaf);
-            if (type != null && !type.getKind().isPrimitive() && !text(type) && !type.toString().equals(RUST_STRING) && !BOXES.contains(type.toString())) {
+            if (type != null && !type.getKind().isPrimitive() && !text(type) && !type.toString().equals(RUST_STRING) && !BOXES.contains(type.toString()) && JavaTexts.type(type.toString()) == null) {
                 throw diagnostic.apply(leaf, NOT_JOINED.formatted(type));
             }
             if (type != null && type.toString().equals(RUST_STRING)) {

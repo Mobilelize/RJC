@@ -22,6 +22,7 @@ public final class NullsMain {
             show("unset " + n, () -> Nulls.unset(c));
             show("kinds " + n, () -> Nulls.kinds(c));
             show("steps " + n, () -> Nulls.steps(c));
+            show("tested " + n, () -> Nulls.tested(c));
             show("moves " + n, () -> Nulls.moves(Math.min(c, 20)));
         }
     }

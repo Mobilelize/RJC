@@ -333,6 +333,19 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-28-09 — Ordinary Java in native code: String, StringBuilder and the boxes
+
+- **Classes:** `String`, `StringBuilder`, `StringBuffer`, `StringJoiner`, `Character` and the other boxes. Each public method has a row in `JavaTexts` or `JavaLibrary`, or the reason why there is none. `String[]` works inside native code, with null elements. A native object can have fields of all of these.
+- **Form:** a String is Rust text (UTF-8), a builder is bytes as long as all is ASCII, then UTF-16 units. A chain such as `b.append(x).append(y)` is one Rust call inside the next, in Java's order; one that reads its own builder in a later argument is refused.
+- **Patterns and formats** (`replaceAll`, `split`, `matches`, `String.format`, `formatted`) are constants that the compiler reads: a wrong one fails the build. Lookaround, back references, possessive repeats and a repeated part that may be empty are refused.
+- **Characters** (`isLetter`, `getType`, `toUpperCase`, ...) come from a table of the JDK that runs the compiler, not from Rust, whose Unicode version is a newer one.
+- **Reading by index:** in a loop, `s.charAt(i)`, `length`, `substring` and `codePointAt` of a variable use a remembered place (`RjcSeen`). Without it a loop over 114,000 characters took 6,500 ms, with it 0.10 ms.
+- **Tests for null** count (`NullFlow`): after `if (a == null) return ...;`, `if (a == null) a = "";`, `a == null ? b : a` or `a != null && ...` the variable is not null, as long as nothing assigns it afterwards. So such a method can give its result to Java.
+- **Contract:** the default `Locale` of native code is `Locale.ROOT` (`ENGLISH` and `US` are accepted too), the default charset UTF-8. Messages of exceptions are those of JDK 25; older ones word some differently. A text with half of a surrogate pair has no form in UTF-8 and ends with `dev.rjc.rust.Panic`.
+- **Speed** (one machine, Java 25, best round, native against Java, ms): 300,000 `append` 1.37 against 0.78; `charAt` loop 0.10 against 0.07, with a wide character 0.019 against 0.003; `toCharArray` 0.021 against 0.024; `split` 0.13 against 0.03; words into a `HashMap` 1.1 against 0.45; turning a builder by hand 0.09 against 0.054; `replaceAll` 0.68 against 0.54; 5,000 `format` 1.0 against 0.95. **Native text is slower than Java here**, except `toCharArray`: Java's allocator is much faster for many small texts. Text work alone is no reason to go native; numbers with some text are fine.
+- **Checked:** `JavaTextsTest`: one program with about 12,000 lines, equal to plain Java except 72 lines at most with half a pair, and all code points of Unicode; a native object with such fields; twelve refusals. `JavaLibraryTest` compares every new static method. 68 of the 102 cases in `everyday-java.txt` are taken, up from 58.
+- **Limits:** no Strings in records yet. No `String[]` between Java and native code. No `chars()`, `lines()` or other streams. One owner for a builder: a second name for it is an error.
+
 ### D-2026-12-28-08 — Ordinary Java in native code: maps, sets, queues and null
 
 - **Classes:** `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet`, `TreeSet`, `ArrayDeque`, `LinkedList`, `PriorityQueue`, their interfaces, `Map.Entry`, and `Comparator` with `comparing...`, `thenComparing...`, `reversed`, `naturalOrder` and `reverseOrder`. Each public method has a row in `JavaCollections` or the reason why there is none. Elements, keys and values are numbers, booleans, chars, Strings, records and enums. Collections can be locals, parameters of helper methods and fields of native objects.

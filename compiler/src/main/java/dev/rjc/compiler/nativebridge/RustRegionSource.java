@@ -60,6 +60,10 @@ final class RustRegionSource {
 
     /** Element {@code index} of a local that holds an array of Rust values: the reference, or the Option of one. */
     static Expr arrayElement(Local array, Type element, Expr index) {
+        if (JavaTexts.array(array.type())) {
+            boolean box = JavaCollections.boxed(element);
+            return new StaticCall(box ? "__rjc_texts_box" : "__rjc_texts_get", new Signature(box ? element : NativeIr.Text.TYPE, List.of(array.type(), Primitive.I32)), List.of(new Read(array), index), true);
+        }
         // An array of library values that native code made (itemArray): the value is lent, as one that a helper receives is.
         if (itemArray(array.type())) {
             var item = element instanceof RustValue value && value.owned() ? itemLent(value) : element;
@@ -85,6 +89,7 @@ final class RustRegionSource {
     }
 
     static Expr arrayLength(Local array) {
+        if (JavaTexts.array(array.type())) return new StaticCall("__rjc_texts_length", new Signature(Primitive.I32, List.of(array.type())), List.of(new Read(array)));
         if (itemArray(array.type())) return new StaticCall("__rjc_items_length", new Signature(Primitive.I32, List.of(array.type())), List.of(new Read(array)));
         return new StaticCall(ARRAY_LENGTH, new Signature(Primitive.I32, List.of(array.type())), List.of(new Read(array)));
     }

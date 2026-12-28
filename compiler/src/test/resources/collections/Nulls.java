@@ -145,6 +145,26 @@ public final class Nulls {
         return text;
     }
 
+    public static String tested(int n) {
+        Map<Integer, String> names = new HashMap<>();
+        for (int i = 0; i < n; i += 2) names.put(i, "n" + i);
+        String text = names.get(n - 1);
+        String first = names.get(0), other = names.get(1);
+        if (other == null) other = "none";
+        if (first == null || first.isEmpty()) return "empty" + other;
+        return (text == null ? first : text) + (text != null && text.length() > 2 ? text : "short") + chosen(names, n) + other;
+    }
+
+    private static String chosen(Map<Integer, String> names, int n) {
+        String found = names.get(n / 2);
+        if (found != null) {
+            return found;
+        }
+        String last = names.get(n - 2);
+        if (last == null) throw new IllegalStateException("no " + n);
+        return last;
+    }
+
     public static long moves(int n) {
         Deque<Integer> from = new ArrayDeque<>();
         Set<Integer> into = new TreeSet<>();

@@ -156,6 +156,18 @@ final class JavaLibrary {
             Byte.toUnsignedLong(byte)long = i64::from(a as u8)
             Short.toUnsignedInt(short)int = i32::from(a as u16)
             Short.toUnsignedLong(short)long = i64::from(a as u16)
+            Byte.compareUnsigned(byte,byte)int = i32::from(a as u8) - i32::from(b as u8)
+            Short.compareUnsigned(short,short)int = i32::from(a as u16) - i32::from(b as u16)
+            Integer.compress(int,int)int; Long.compress(long,long)long = { let (mut mask, mut to, mut out) = (b, 0, 0); while mask != 0 { out |= ((a >> mask.trailing_zeros()) & 1) << to; to += 1; mask &= mask.wrapping_sub(1); } out }
+            Integer.expand(int,int)int; Long.expand(long,long)long = { let (mut mask, mut from, mut out) = (b, 0, 0); while mask != 0 { out |= ((a >> from) & 1) << mask.trailing_zeros(); from += 1; mask &= mask.wrapping_sub(1); } out }
+            Float.float16ToFloat(short)float = { let bits = u32::from(a as u16); let (size, part) = ((bits >> 10) & 31, bits & 0x3ff); f32::from_bits((bits & 0x8000) << 16 | match size { 0 => (part as f32 * f32::from_bits(0x33800000)).to_bits(), 31 => 0x7f800000 | part << 13 | if part == 0 { 0 } else { 0x400000 }, _ => (size + 112) << 23 | part << 13 }) }
+            Float.floatToFloat16(float)short = { let size = a.abs(); let bits = size.to_bits(); let half = if a.is_nan() { 0x7e00 | (bits >> 13) & 0x3ff } else if size >= 65520.0 { 0x7c00 } else if size < f32::from_bits(0x38800000) { (size * 16777216.0).round_ties_even() as u32 } else { let small = bits - (112 << 23); (small + 0xfff + ((small >> 13) & 1)) >> 13 }; (half | (a.to_bits() >> 16) & 0x8000) as u16 as i16 }
+            Boolean.compare(boolean,boolean)int = i32::from(a) - i32::from(b)
+            Boolean.logicalAnd(boolean,boolean)boolean = a & b
+            Boolean.logicalOr(boolean,boolean)boolean = a | b
+            Boolean.logicalXor(boolean,boolean)boolean = a ^ b
+            Boolean.hashCode(boolean)int = if a { 1231 } else { 1237 }
+            Byte.hashCode(byte)int; Short.hashCode(short)int = i32::from(a)
             Integer.hashCode(int)int = a
             Long.hashCode(long)int = (a ^ (a as u64 >> 32) as i64) as i32
             Float.isNaN(float)boolean; Double.isNaN(double)boolean = a.is_nan()
@@ -165,6 +177,7 @@ final class JavaLibrary {
             Double.doubleToRawLongBits(double)long = a.to_bits() as i64
             Float.floatToIntBits(float)int; Float.hashCode(float)int = if a.is_nan() { 0x7fc00000 } else { a.to_bits() as i32 }
             Double.doubleToLongBits(double)long = if a.is_nan() { 0x7ff8000000000000 } else { a.to_bits() as i64 }
+            Double.hashCode(double)int = { let bits = if a.is_nan() { 0x7ff8000000000000 } else { a.to_bits() }; (bits ^ (bits >> 32)) as i32 }
             Float.intBitsToFloat(int)float = f32::from_bits(a as u32)
             Double.longBitsToDouble(long)double = f64::from_bits(a as u64)
             Float.compare(float,float)int = { let key = |value: f32| { let bits = if value.is_nan() { 0x7fc00000 } else { value.to_bits() as i32 }; bits ^ ((((bits >> 31) as u32) >> 1) as i32) }; i32::from(key(a) > key(b)) - i32::from(key(a) < key(b)) }

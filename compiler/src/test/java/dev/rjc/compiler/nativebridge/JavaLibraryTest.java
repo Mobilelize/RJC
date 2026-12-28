@@ -43,7 +43,7 @@ class JavaLibraryTest {
     @Test
     void aMethodWithoutARowFailsTheBuildWithTheReason() throws Exception {
         var cases = Map.of("Math.random()", "draws from a generator", "StrictMath.sin(x)", "use Math.sin", "Math.clamp(x, 0.0, 1.0)", "IllegalArgumentException",
-                "Double.parseDouble(\"1\")", "native code cannot call Double.parseDouble");
+                "Character.getName(65).length()", "it needs a table of Unicode");
         for (var entry : cases.entrySet()) {
             Path source = Files.writeString(directory.resolve("Refused.java"),
                     "public final class Refused { public static double run(double x) { return " + entry.getKey() + "; } }");
@@ -182,7 +182,7 @@ class JavaLibraryTest {
                             if (type == float.class && i % 2 == 0) d = Float.intBitsToFloat(random.nextInt());
                         }
                         Object value = type == double.class ? (Object) d : type == float.class ? (Object) (float) d : type == long.class ? (Object) l
-                                : type == int.class ? (Object) (int) l : type == short.class ? (Object) (short) l : type == byte.class ? (Object) (byte) l : (Object) (char) l;
+                                : type == int.class ? (Object) (int) l : type == short.class ? (Object) (short) l : type == byte.class ? (Object) (byte) l : type == boolean.class ? (Object) ((l & 1) != 0) : (Object) (char) l;
                         array.set(i, (T) value);
                     }
                     return array;

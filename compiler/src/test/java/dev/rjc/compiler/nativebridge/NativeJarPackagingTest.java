@@ -153,8 +153,8 @@ class NativeJarPackagingTest {
                 + "@NativeOnly public static int only(int x) { return between(x); }", "@NativeOnly method only calls a @Jvm method, itself or through another method");
         cases.put("@Jvm @NativeOnly public static int both(int x) { return x; }", "@Jvm and @NativeOnly cannot both apply");
         // A Rust library function without a native form is an error in native code, never a JVM call.
-        cases.put("public static int borrowed(String text) { return text.trim().length(); }",
-                "String.trim has no native form yet");
+        cases.put("public static int borrowed(String text) { return (int) text.chars().count(); }",
+                "no streams in native code yet");
         // Rust library values stay inside one native function, and Java reference semantics are not given a value meaning.
         cases.put("public static boolean same(int x, int y) { return dev.rjc.rust.primitive.I32.checkedAdd(x, y).unwrap() == dev.rjc.rust.primitive.I32.checkedSub(x, y).unwrap(); }",
                 "native operators require primitive operands");
@@ -469,9 +469,9 @@ class NativeJarPackagingTest {
                 "a field of a native object is private");
         cases.put("private long total = 4; public Box(int x) { } public long get() { return total; }",
                 "a field of a native object is private");
-        // A field holds data the object owns: not a Java object, not a borrowed slice.
+        // A field holds data the object owns: not null, not a borrowed slice.
         cases.put("private final String name; public Box(int x) { name = null; } public long get() { return 1; }",
-                "a field of a native object is private");
+                "null has no form here in native code yet");
         cases.put("private final dev.rjc.rust.primitive.slice.SliceI32 view; public Box(int x) { view = null; } public long get() { return 1; }",
                 "a field of a native object is private");
         cases.put("private long total; public long get() { return total; }", "a native object needs a constructor");
