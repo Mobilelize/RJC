@@ -24,7 +24,7 @@ struct RjcQueue<T> {
 }
 
 #[allow(dead_code)]
-impl<T: RjcItem> RjcQueue<T> {
+impl<T: RjcElement> RjcQueue<T> {
     fn made(kind: RjcKind, order: RjcOrder<T>) -> Self {
         RjcQueue { items: std::collections::VecDeque::new(), kind, order, changes: 0, front: 0 }
     }
@@ -509,7 +509,7 @@ impl<T: RjcItem> RjcQueue<T> {
     }
 }
 
-impl<T: RjcItem> RjcSource<T> for RjcQueue<T> {
+impl<T: RjcElement> RjcSource<T> for RjcQueue<T> {
     fn count(&self) -> usize {
         self.items.len()
     }
@@ -528,7 +528,7 @@ impl<T: RjcItem> RjcSource<T> for RjcQueue<T> {
     }
 }
 
-impl<T: RjcItem> RjcWalk<T> for RjcQueue<T> {
+impl<T: RjcElement> RjcWalk<T> for RjcQueue<T> {
     fn drop_later(&mut self, item: &T) {
         if let Some(at) = self.items.iter().position(|one| one.same(item)) {
             self.take(at);
@@ -582,7 +582,7 @@ struct RjcBackward<'a, T> {
 }
 
 #[allow(dead_code)]
-impl<T: RjcItem> RjcBackward<'_, T> {
+impl<T: RjcElement> RjcBackward<'_, T> {
     fn has_next(&self) -> bool {
         self.next > 0
     }

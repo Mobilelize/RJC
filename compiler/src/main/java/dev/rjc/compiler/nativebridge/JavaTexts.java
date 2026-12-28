@@ -419,7 +419,7 @@ final class JavaTexts {
     static void write(StringBuilder generated) {
         var used = Pattern.compile("\\b(?:__rjc_([a-z]+)_\\w+|Rjc(?:Builder|Joiner|Seen|Texts|Step)\\b)").matcher(generated).results()
                 .map(found -> found.group(1) == null ? found.group() : found.group(1)).collect(java.util.stream.Collectors.toSet());
-        boolean patterns = used.contains("r"), formats = used.contains("f"), arrays = generated.indexOf("_split(") >= 0 || used.contains("texts") || used.contains("RjcTexts");
+        boolean patterns = used.contains("r"), formats = used.contains("f"), arrays = generated.indexOf("__rjc_r_split(") >= 0 || generated.indexOf("__rjc_t_split(") >= 0 || used.contains("texts") || used.contains("RjcTexts");
         if (!patterns && !formats && !arrays && !used.contains("t") && !used.contains("c") && !used.contains("n") && !used.contains("RjcBuilder") && !used.contains("RjcSeen") && !used.contains("RjcJoiner")) return;
         boolean splits = generated.indexOf("__rjc_r_split") >= 0 || generated.indexOf("__rjc_t_split") >= 0;
         if (generated.indexOf("trait RjcJoined") < 0) generated.append("\n").append(RustSources.text("text_join"));

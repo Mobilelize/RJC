@@ -3,11 +3,12 @@
 # Limits that rounds left open
 
 From the bullets Limits, Not yet, No form and the like under each decision of docs/ARCHITECTURE.md. Each line is a lead; the decision has the details.
-120 leads from 115 decisions.
+121 leads from 116 decisions.
 
 Marks: see [INDEX](INDEX.md#marks).
 
-- [ ] L D-2026-12-28-09 (Ordinary Java in native code: String, StringBuilder and the boxes) Limits: no Strings in records yet. No `String[]` between Java and native code. No `chars()`, `lines()` or other streams. One owner for a builder: a second name for it is an error.
+- [ ] L D-2026-12-28-10 (Ordinary Java in native code: Strings in records) Limits: the String of a record is never null. A record with a String does not go between Java and native code, and is not in a shared array. No compact constructor that changes a component. An own `equals(Object)` is refused, as is a native object class inside another class.
+- [ ] L D-2026-12-28-09 (Ordinary Java in native code: String, StringBuilder and the boxes) Limits: no `String[]` between Java and native code. No `chars()`, `lines()` or other streams. One owner for a builder: a second name for it is an error.
 - [ ] L D-2026-12-28-08 (Ordinary Java in native code: maps, sets, queues and null) Limits: no collections inside collections, no null inside a collection, no collection between Java and native code, no `subMap`, `headMap`, `descendingMap` and other second views, no streams, `toArray` or `toString`. A comparator that a `TreeMap` or `PriorityQueue` keeps reads no variables of the method. A method that Java calls, also one that is only package-private, neither takes nor gives null. Records hold no Strings. A parameter of the type `Collection` is refused: it has no single form.
 - [ ] L D-2026-12-28-07 (Ordinary Java in native code: enums, constant arrays, overloads, recursion) Limits: an enum is used in one package only and has no `hashCode`, changing fields, or initializer block. No tables that code computes (`static final int[] T = make();`, `static {}`). A static method that is not public cannot take a native object. A String that is assigned inside an expression is refused.
 - [ ] L D-2026-12-28-06 (Ordinary Java in native code: Java's own lists) Limits: a list has one owner: a second name for it is an error of rustc (`List b = a`), and so is any use of a list while its iterator lives. No `null` elements, no lists of lists (Strings since D-2026-12-28-08), no `subList`, `reversed`, streams, `toArray` or `toString`, no list between Java and native code. `ensureCapacity` does not count as a change in a loop. `everyday-java.txt` lists 102 things that ordinary Java code uses, with those that native code takes: 37, up from 25.

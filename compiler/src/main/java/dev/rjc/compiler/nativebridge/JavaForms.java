@@ -198,6 +198,9 @@ final class JavaForms {
     /** A first look without a parser; most sources have none of the forms. */
     private static final Pattern FORM = Pattern.compile("\\b(interface|record|enum)\\b|\\bstatic\\b[^;{}(]*<[^;{}()]*>[^;{}(]*\\(|\\bstatic\\b[^;{}(]*\\[\\s*][^;{}(]*=|\\.\\.\\.");
 
+    /** The classes whose methods write any object as a text. */
+    private static final Set<String> WRITING = Set.of("java.lang.String", "java.lang.StringBuilder", "java.lang.StringBuffer", "java.lang.AbstractStringBuilder", "java.util.Objects");
+
     private static boolean form(ClassTree type) {
         if (type.getKind() == Tree.Kind.INTERFACE || type.getKind() == Tree.Kind.ENUM) return true;
         boolean record = type.getKind() == Tree.Kind.RECORD;
@@ -527,6 +530,24 @@ final class JavaForms {
             return tree == null || tree.getBody() == null || jvm(tree) ? null : method;
         }
         return null;
+    }
+
+    /**
+     * Whether a method is the equals, hashCode or toString that Java gives a record, also for the records in it. An enum has a hash
+     * and a name of its own, which its number in native code does not show.
+     */
+    private boolean given(TypeElement record, ExecutableElement target) {
+        return given(record, target.getSimpleName().toString(), target.getParameters().size());
+    }
+
+    private boolean given(TypeElement record, String name, int parameters) {
+        if (!Set.of("equals", "hashCode", "toString").contains(name) || parameters != (name.equals("equals") ? 1 : 0)) return false;
+        for (var member : record.getEnclosedElements()) {
+            if (member instanceof ExecutableElement method && method.getSimpleName().contentEquals(name) && authored.containsKey(method)
+                    && method.getParameters().size() == parameters) return false;
+        }
+        return record.getRecordComponents().stream().map(component -> component.asType()).allMatch(type -> type.getKind().isPrimitive() || type.toString().equals("java.lang.String")
+                || name.equals("equals") && enumOf(type) != null || recordOf(type) instanceof TypeElement nested && given(nested, name, parameters));
     }
 
     /** The static form of a method of a record or an interface; record: the class of this, null for a static method. */
@@ -1296,9 +1317,26 @@ final class JavaForms {
             return super.visitBinary(binary, ignored);
         }
 
+        /** The type of a value that becomes a text. javac calls a choice an Object where any object is taken. */
+        private TypeMirror shown(ExpressionTree part) {
+            while (part instanceof ParenthesizedTree grouped) part = grouped.getExpression();
+            if (part instanceof SwitchExpressionTree && String.valueOf(type(part)).equals("java.lang.Object")) throw refused(part, "native code needs the type of this value: give it a variable of its own");
+            if (!(part instanceof ConditionalExpressionTree choice)) return type(part);
+            TypeMirror one = shown(choice.getTrueExpression()), two = shown(choice.getFalseExpression());
+            boolean object = enumOf(one) != null || enumOf(two) != null || recordOf(one) != null || recordOf(two) != null;
+            if (!object) return type(part);
+            if (!types.isSameType(one, two)) throw refused(part, "native code makes a text of one type here, not of " + one + " or " + two + ": make a text of each");
+            return one;
+        }
+
         /** A part of a text: an enum gives its toString. */
         private void written(ExpressionTree part) {
-            var type = enumOf(type(part));
+            var shown = shown(part);
+            var record = recordOf(shown);
+            if (record != null && !given(record, "toString", 0)) {
+                throw refused(part, "native code joins a record as Java writes it by itself, and not one with a toString of its own or with an enum: call a method that gives the text");
+            }
+            var type = enumOf(shown);
             if (type != null) insert(start(unit, part), textOf(type) + "(");
             scan(part, null);
             if (type != null) insert(end(unit, part), ")");
@@ -1489,6 +1527,12 @@ final class JavaForms {
                 called = dispatch(choice, target);
             } else {
                 var own = record == null ? null : implementation(record, target);
+                if (own == null && record != null && receiver != null && given(record, target)) {
+                    // RustKernelEmitter compares, counts and writes the components.
+                    scan(chosen, null);
+                    arguments(call, target);
+                    return null;
+                }
                 if (own == null) {
                     // A library value, or what the compiler of native code refuses with its reason.
                     if (record != null) throw refused(call, record.getSimpleName() + "." + target.getSimpleName() + " is no native method: write it in the record, without @" + JVM);
@@ -1590,6 +1634,12 @@ final class JavaForms {
                     continue;
                 }
                 if (!own && argument.getKind() == Tree.Kind.NULL_LITERAL) continue;
+                // append(kind), String.valueOf(kind) and format("%s", kind) write its name, not its number.
+                if (!own && WRITING.contains(target.getEnclosingElement().toString()) && !target.getSimpleName().toString().endsWith("quals")
+                        && (enumOf(shown(argument)) != null || recordOf(shown(argument)) != null)) {
+                    written(argument);
+                    continue;
+                }
                 give(argument, !target.isVarArgs() && index < at.size() ? at.get(index) : null);
             }
         }

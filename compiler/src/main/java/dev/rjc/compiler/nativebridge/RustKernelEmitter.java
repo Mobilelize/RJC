@@ -775,7 +775,17 @@ public final class RustKernelEmitter {
             FormatTexts.write(generated, called);
             TextJoins.write(generated, called);
             emitter.tables().write(generated);
+            if (generated.indexOf("RjcText,") >= 0) generated.append(RustSources.text("record_text"));
             JavaTexts.write(generated);
+            if (generated.indexOf("trait RjcJoined") >= 0) {
+                if (generated.indexOf("struct RjcText(") >= 0) generated.append(RustSources.text("record_text_join"));
+                for (var entry : emitter.records().entrySet()) {
+                    if (entry.getValue().columnar()) continue;
+                    String name = entry.getKey().getSimpleName().toString();
+                    generated.append(RustRegionSource.recordJoin(entry.getValue().layout(), name.substring(name.lastIndexOf('$') + 1),
+                            entry.getValue().components().stream().map(component -> component.getSimpleName().toString()).toList()));
+                }
+            }
             JavaCollections.write(generated, emitter.records().values().stream().filter(record -> !record.columnar())
                     .map(record -> {
                         var compare = emitter.order(record.layout());
@@ -1077,7 +1087,7 @@ public final class RustKernelEmitter {
             boolean writable = type.getQualifiedName().contentEquals(SHARED_ARRAY);
             if (valueType(declared.getTypeArguments().getFirst()) instanceof Primitive primitive) return new Slice(primitive, true, writable);
             var element = record(declared.getTypeArguments().getFirst());
-            if (element == null) return null;
+            if (element == null || element.layout().texts()) return null;
             var symbol = (TypeElement) ((DeclaredType) declared.getTypeArguments().getFirst()).asElement();
             layouts.computeIfAbsent(symbol, ignored -> sharedLayout(symbol, element));
             return new Slice(element.layout(), true, writable);
@@ -1114,6 +1124,7 @@ public final class RustKernelEmitter {
         }
 
         private Bundle columns(NativeRecord representation, boolean writable) {
+            if (representation.layout().texts()) throw new InvalidIr("a record with a String has no columns");
             var fields = new ArrayList<Type>();
             for (int index = 0; index < representation.components().size(); index++) {
                 var component = representation.components().get(index).asType();
@@ -2503,8 +2514,10 @@ public final class RustKernelEmitter {
                     fields.add(primitive);
                 } else if (component.asType() instanceof DeclaredType nested && declarations.containsKey(nested.asElement())) {
                     fields.add(resolveRecord(nested.asElement(), declarations, active).layout());
+                } else if (TextJoins.text(component.asType())) {
+                    fields.add(ValueRecord.TEXT);
                 } else {
-                    throw owner.unsupported(tree, "native record fields require a primitive or an enrolled value record");
+                    throw owner.unsupported(tree, "native record fields require a primitive, a String or an enrolled value record");
                 }
             }
             active.remove(element);
@@ -2747,6 +2760,10 @@ public final class RustKernelEmitter {
         }
 
         private Kernel method(MethodTree method, boolean packaged, boolean exported, boolean reduction) {
+            if (exported && element(method) instanceof ExecutableElement crossing && java.util.stream.Stream.concat(java.util.stream.Stream.of(crossing.getReturnType()),
+                    crossing.getParameters().stream().map(VariableElement::asType)).anyMatch(type -> record(type) != null && record(type).layout().texts())) {
+                throw unsupported(method, "a record with a String does not go between Java and native code yet: make the method private, and pass the parts of the record");
+            }
             if (element(method) instanceof ExecutableElement member && ofObject(member)) {
                 return objectMethod(method, member, exported);
             }
@@ -3022,6 +3039,32 @@ public final class RustKernelEmitter {
             return locals;
         }
 
+        /** A component of a record: a String is seen where it is. */
+        private static Expr component(Place place) {
+            return !place.type().equals(ValueRecord.TEXT) ? new Read(place)
+                    : new StaticCall("RjcText::view", new Signature(NativeIr.Text.TYPE, List.of(ValueRecord.TEXT)), List.of(new Read(place)), false, StaticCall.Moves.ALL);
+        }
+
+        /** The equals, hashCode and toString that Java gives a record (JavaForms.given); null for any other expression. */
+        private Expr recordMethod(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            if (!(expression instanceof MethodInvocationTree call) || !(call.getMethodSelect() instanceof MemberSelectTree select)
+                    || !(record(typeOf(select.getExpression())) instanceof NativeRecord whole)) return null;
+            var layout = whole.layout();
+            String name = select.getIdentifier().toString();
+            if (name.equals("equals") && call.getArguments().size() == 1) {
+                var other = call.getArguments().getFirst();
+                if (record(typeOf(other)) != whole) throw unsupported(call, "this is false in Java for every value: " + typeOf(other) + " is another type than " + typeOf(select.getExpression()));
+                if (mayBeNull(other)) throw unsupported(other, "native code compares with a value here, and this may be null: test for null first");
+                return new StaticCall("(|one: " + layout.name() + ", other: " + layout.name() + "| RjcElement::same(&one, &other))", new Signature(Primitive.BOOL, List.of(layout, layout)),
+                        List.of(recordValue(select.getExpression(), whole, names, callees), recordValue(other, whole, names, callees)));
+            }
+            if (!call.getArguments().isEmpty()) return null;
+            if (name.equals("hashCode")) {
+                return new StaticCall("(|one: " + layout.name() + "| RjcElement::hash_code(&one))", new Signature(Primitive.I32, List.of(layout)), List.of(recordValue(select.getExpression(), whole, names, callees)));
+            }
+            return name.equals("toString") ? TextJoins.join(List.of(recordValue(select.getExpression(), whole, names, callees))) : null;
+        }
+
         private Construct constructRecord(ExpressionTree expression, NativeRecord representation, Map<Element, Local> names,
                                        Collection<ExecutableElement> callees) {
             if (!(expression instanceof NewClassTree creation) || creation.getClassBody() != null
@@ -3034,6 +3077,14 @@ public final class RustKernelEmitter {
             for (int index = 0; index < creation.getArguments().size(); index++) {
                 var argument = creation.getArguments().get(index);
                 var nested = record(representation.components().get(index).asType());
+                if (representation.layout().fields().get(index).equals(ValueRecord.TEXT)) {
+                    if (TextJoins.bare(argument).getKind() == Tree.Kind.NULL_LITERAL || mayBeNull(argument)) {
+                        throw unsupported(argument, "the String of a record is never null in native code: test for null first, and give another text");
+                    }
+                    var text = scalar(argument, names, callees);
+                    fields.add(new StaticCall("RjcText::from", new Signature(ValueRecord.TEXT, List.of(text.type())), List.of(text)));
+                    continue;
+                }
                 fields.add(nested == null
                         ? PrimitiveSemantics.convert(scalar(argument, names, callees), (Primitive) representation.layout().fields().get(index))
                         : recordValue(argument, nested, names, callees));
@@ -3315,11 +3366,19 @@ public final class RustKernelEmitter {
             if (java != null) return java;
             var helper = helperCall(expression, names, callees);
             if (helper != null) return helper;
+            if (TextJoins.text(typeOf(expression)) && recordProjection(expression, names, callees) instanceof Place text && text.type().equals(ValueRecord.TEXT)) return component(text);
+            var ofRecord = recordMethod(expression, names, callees);
+            if (ofRecord != null) return ofRecord;
             // f(x).a(): a component of a record that has no name.
             if (expression instanceof MethodInvocationTree call && call.getArguments().isEmpty() && call.getMethodSelect() instanceof MemberSelectTree select
                     && record(typeOf(select.getExpression())) instanceof NativeRecord whole && recordProjection(expression, names, callees) == null) {
                 for (int index = 0; index < whole.components().size(); index++) {
-                    if (!whole.accessor(index, element(call)) || !(whole.layout().fields().get(index) instanceof Primitive component)) continue;
+                    if (!whole.accessor(index, element(call))) continue;
+                    if (whole.layout().fields().get(index).equals(ValueRecord.TEXT)) {
+                        return RustRegionSource.textOf(new StaticCall("(|value: " + whole.layout().name() + "| String::from(value.field" + index + ".view()))",
+                                new Signature(RustRegionSource.TEXT_RESULT, List.of(whole.layout())), List.of(recordValue(select.getExpression(), whole, names, callees))));
+                    }
+                    if (!(whole.layout().fields().get(index) instanceof Primitive component)) continue;
                     return new StaticCall("(|value: " + whole.layout().name() + "| value.field" + index + ")", new Signature(component, List.of(whole.layout())),
                             List.of(recordValue(select.getExpression(), whole, names, callees)));
                 }
@@ -3940,7 +3999,7 @@ public final class RustKernelEmitter {
                 for (int index = 0; index < declared.getTypeArguments().size(); index++) {
                     var item = element(bound(declared.getTypeArguments().get(index)));
                     if (item == null) return null;
-                    if (item instanceof RustValue value && value.access() != RustValue.Access.COPY) access = RustValue.Access.OWNED;
+                    if (item instanceof RustValue value && value.access() != RustValue.Access.COPY || item instanceof ValueRecord record && record.texts()) access = RustValue.Access.OWNED;
                     rust = rust.replace("{" + index + "}", RustRegionSource.type(item));
                 }
                 return new RustValue(rust, java.initial(), access);
@@ -4386,7 +4445,8 @@ public final class RustKernelEmitter {
             if (type instanceof DeclaredType declared && JavaTexts.type(declared.asElement().toString()) != null) return shownBuilder(argument, names, callees);
             if (argument.getKind() == Tree.Kind.NULL_LITERAL) throw unsupported(argument, "write the text \"null\", or leave it out");
             var part = shows ? shown(argument, names, callees) : scalar(argument, names, callees);
-            if (!part.type().equals(NativeIr.Text.TYPE) && !(erased.equals("Object") && part.type() instanceof Primitive) && !(shows && JavaCollections.boxed(part.type()))) {
+            if (JavaCollections.boxed(part.type()) && ((RustValue) part.type()).owned()) part = TextJoins.join(List.of(part));
+            if (!part.type().equals(NativeIr.Text.TYPE) && !(erased.equals("Object") && part.type() instanceof Primitive) && !(shows && (JavaCollections.boxed(part.type()) || part.type() instanceof ValueRecord))) {
                 throw unsupported(argument, "native code takes a String, a StringBuilder, a number, a char or a boolean here, not " + type);
             }
             return part;
@@ -5424,7 +5484,7 @@ public final class RustKernelEmitter {
                 }
                 if (nulls.contains(target.getParameters().get(index))) {
                     var given = boxed(argument, declared, names, callees);
-                    if (RustValue.Access.OWNED == ((RustValue) given.type()).access()) throw unsupported(argument, "a String that may be null is not passed to a method of native code yet: ask for null before the call");
+                    if (RustValue.Access.OWNED == ((RustValue) given.type()).access()) throw unsupported(argument, "a String or a record with one that may be null is not passed to a method of native code yet: ask for null before the call");
                     arguments.add(given);
                     parameters.add(given.type());
                     continue;
@@ -5435,7 +5495,7 @@ public final class RustKernelEmitter {
                 var owner = ownedLocal(argument, names);
                 if (primitive != null) {
                     value = PrimitiveSemantics.convert(scalar(argument, names, callees), primitive);
-                } else if (owner != null) {
+                } else if (owner != null && !(JavaCollections.boxed(owner.type()) && record(declared) != null)) {
                     boolean reads = reads(target.getParameters().get(index));
                     Boolean before = lent.put(owner, reads);
                     if (before != null && !(before && reads)) throw unsupported(argument, "an owned Rust value is lent twice to one call");
@@ -5511,6 +5571,9 @@ public final class RustKernelEmitter {
             String inner = box.rust().substring("RjcBox<".length(), box.rust().length() - 1);
             boolean text = inner.equals("String");
             // A local keeps what it holds.
+            if (box.owned() && given instanceof Read && unboxed(inner) instanceof ValueRecord record) {
+                return new StaticCall("__rjc_held_copy", new Signature(record, List.of(box)), List.of(given), true);
+            }
             if (box.owned() && given instanceof Read) {
                 return new StaticCall(text ? "__rjc_held_text" : "__rjc_held", new Signature(text ? NativeIr.Text.TYPE : new RustValue("&" + inner, RustValue.ASSIGNED, RustValue.Access.REBORROW), List.of(box)), List.of(given), true);
             }
@@ -5523,7 +5586,7 @@ public final class RustKernelEmitter {
             if (rust.equals("String")) return RustRegionSource.TEXT_RESULT;
             for (var primitive : BOXES.values()) if (RustRegionSource.type(primitive).equals(rust)) return primitive;
             for (var record : records.values()) if (record.layout().name().equals(rust)) return record.layout();
-            return new RustValue(rust, RustValue.ASSIGNED, rust.contains("String") ? RustValue.Access.OWNED : RustValue.Access.COPY);
+            return new RustValue(rust, RustValue.ASSIGNED, rust.contains("String") || records.values().stream().anyMatch(record -> record.layout().texts() && rust.matches(".*\\b" + record.layout().name() + "\\b.*")) ? RustValue.Access.OWNED : RustValue.Access.COPY);
         }
 
         /** An expression as a box of its own type. */
@@ -5584,6 +5647,8 @@ public final class RustKernelEmitter {
             if (!holdsBox(part)) return scalar(part, names, callees);
             var box = boxed(part, names, callees);
             if (!((RustValue) box.type()).owned()) return box;
+            // The text of a record, or null.
+            if (record(typeOf(part)) != null) return box instanceof Read ? new StaticCall("__rjc_copied", new Signature(box.type(), List.of(box.type())), List.of(box)) : box;
             if (!(box instanceof Read) && !(box instanceof StaticCall copy && copy.target().equals("__rjc_copied"))) {
                 return RustRegionSource.textOf(new StaticCall("__rjc_shown", new Signature(RustRegionSource.TEXT_RESULT, List.of(box.type())), List.of(box), false, StaticCall.Moves.ALL));
             }
@@ -5844,7 +5909,7 @@ public final class RustKernelEmitter {
             if (accessed != null && accessed.layout().equals(locals.getFirst().type())) {
                 for (int index = 0; index < accessed.components().size(); index++) {
                     if (accessed.accessor(index, target)) {
-                        return new Read(new Place(locals.getFirst()).project(new Field(index)));
+                        return component(new Place(locals.getFirst()).project(new Field(index)));
                     }
                 }
             }

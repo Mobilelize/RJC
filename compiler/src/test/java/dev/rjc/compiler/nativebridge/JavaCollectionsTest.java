@@ -83,6 +83,12 @@ class JavaCollectionsTest {
         same("Records", "shapes.RecordsMain");
     }
 
+    /** Records with Strings, alone, in each other, in arrays and in collections, with the equals, hashCode and toString of Java. */
+    @Test void recordsWithStringsGiveTheResultsOfJava() throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        same("Team", "shapes.TeamMain");
+    }
+
     /** An enum is a number in native code, and an enum for Java code; its fields, methods and constants with a body too. */
     @Test void enumsGiveTheResultsOfJava() throws Exception {
         assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
@@ -196,10 +202,14 @@ class JavaCollectionsTest {
         cases.put("Map<Integer, List<Integer>> m = new HashMap<>(); return m.size();", "numbers, booleans, chars, Strings and records");
         cases.put("Deque<Integer> q = new ArrayDeque<>(); return q.stream().mapToInt(i -> i).sum();", "no streams in native code yet");
         cases.put("Map<Integer, Integer> m = new LinkedHashMap<>(4, 0.75f, true); return m.size();", "put it again");
+        cases.put("N n = new N(null); return n.s().length();", "is never null in native code");
+        cases.put("return (\"\" + new M(1)).length();", "a toString of its own");
+        cases.put("return new N(\"a\").equals(new R(1)) ? 1 : 0;", "is another type than");
+        cases.put("return 1; } public static N give(int x) { return new N(\"a\");", "does not go between Java and native code yet");
         cases.put("Set<R> s = new TreeSet<>(); s.add(new R(x)); return s.size();", "no compareTo in native code");
         for (var entry : cases.entrySet()) {
             Path source = Files.writeString(directory.resolve("Refused.java"), "import java.util.*;\n"
-                    + "public final class Refused { record R(int a) {} public static int run(int x) { " + entry.getKey() + " } }");
+                    + "public final class Refused { record R(int a) {} public record N(String s) {} record M(int a) { @Override public String toString() { return \"m\"; } } public static int run(int x) { " + entry.getKey() + " } }");
             var failure = assertThrows(IllegalArgumentException.class, () -> {
                 var nested = NestedTypes.of(source, List.of(), List.of(), directory);
                 var forms = JavaForms.of(nested.source(), nested.helpers(), nested.additional(), List.of(), List.of(), directory);

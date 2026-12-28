@@ -4,7 +4,7 @@
 
 /** A value that a Java collection holds: a box of a primitive or a record, compared and hashed as its Java class does. */
 #[allow(dead_code)]
-trait RjcItem: Clone + 'static {
+trait RjcElement: Clone + 'static {
     /** Object.equals. */
     fn same(&self, other: &Self) -> bool;
     /** Object.hashCode. */
@@ -36,6 +36,12 @@ fn __rjc_unbox<T>(value: RjcBox<T>) -> Result<T, JavaFault> {
 #[allow(dead_code)]
 fn __rjc_held<T>(value: &RjcBox<T>) -> Result<&T, JavaFault> {
     value.as_ref().ok_or_else(|| __rjc_thrown(RJC_NULL, None))
+}
+
+/** The record behind one: its copies are one value, as a record does not change. */
+#[allow(dead_code)]
+fn __rjc_held_copy<T: Clone>(value: &RjcBox<T>) -> Result<T, JavaFault> {
+    __rjc_held(value).cloned()
 }
 
 #[allow(dead_code)]
@@ -103,7 +109,7 @@ type RjcOrder<T> = Option<std::sync::Arc<dyn Fn(T, T) -> i32 + Send + Sync>>;
 
 #[allow(dead_code)]
 #[inline]
-fn __rjc_order<T: RjcItem>(order: &RjcOrder<T>, one: &T, two: &T) -> std::cmp::Ordering {
+fn __rjc_order<T: RjcElement>(order: &RjcOrder<T>, one: &T, two: &T) -> std::cmp::Ordering {
     match order {
         None => one.natural(two),
         Some(order) => order(one.clone(), two.clone()).cmp(&0),
@@ -113,7 +119,7 @@ fn __rjc_order<T: RjcItem>(order: &RjcOrder<T>, one: &T, two: &T) -> std::cmp::O
 /** Comparator.naturalOrder(), and the comparison of two keys. */
 #[allow(dead_code)]
 #[inline]
-fn __rjc_natural<T: RjcItem>(one: T, two: T) -> i32 {
+fn __rjc_natural<T: RjcElement>(one: T, two: T) -> i32 {
     one.natural(&two) as i32
 }
 
@@ -131,7 +137,7 @@ fn __rjc_by<T>(one: T, two: T, order: impl FnOnce(T, T) -> i32) -> Result<i32, J
     Ok(order(one, two))
 }
 
-impl<T: RjcItem> RjcSource<T> for RjcList<T> {
+impl<T: RjcElement> RjcSource<T> for RjcList<T> {
     fn count(&self) -> usize {
         self.items.len()
     }
@@ -166,7 +172,7 @@ struct RjcWalker<'a, T, C> {
 }
 
 #[allow(dead_code)]
-impl<'a, T: RjcItem, C: RjcWalk<T>> RjcWalker<'a, T, C> {
+impl<'a, T: RjcElement, C: RjcWalk<T>> RjcWalker<'a, T, C> {
     fn new(on: &'a mut C, read: fn(&C, i64) -> T) -> Self {
         RjcWalker { next: on.first_place(), on, last: -1, read, later: Vec::new(), gave: None }
     }
@@ -215,7 +221,7 @@ impl<'a, T: RjcItem, C: RjcWalk<T>> RjcWalker<'a, T, C> {
 
 macro_rules! rjc_item {
     ($($number:ty: $hash:expr, $said:expr);*) => {$(
-        impl RjcItem for $number {
+        impl RjcElement for $number {
             #[inline]
             fn same(&self, other: &Self) -> bool { self == other }
             #[inline]
@@ -232,7 +238,7 @@ rjc_item!(i8: i32::from, |value| value.to_string(); i16: i32::from, |value| valu
           bool: |value| if value { 1231 } else { 1237 }, |value| value.to_string());
 
 /** A String: its hash is of UTF-16 units, and so is its order. */
-impl RjcItem for String {
+impl RjcElement for String {
     #[inline]
     fn same(&self, other: &Self) -> bool {
         self == other
@@ -259,7 +265,7 @@ impl RjcItem for String {
 /** Double and Float compare their bits, where every NaN is one value above all others, and -0.0 comes before 0.0. */
 macro_rules! rjc_item_float {
     ($($number:ty: $hash:expr),*) => {$(
-        impl RjcItem for $number {
+        impl RjcElement for $number {
             #[inline]
             fn same(&self, other: &Self) -> bool { self.to_bits() == other.to_bits() || self.is_nan() && other.is_nan() }
             #[inline]
@@ -308,7 +314,7 @@ struct RjcList<T> {
 }
 
 #[allow(dead_code)]
-impl<T: RjcItem> RjcList<T> {
+impl<T: RjcElement> RjcList<T> {
     fn new() -> Self {
         RjcList { items: Vec::new(), changes: 0, fixed: false }
     }
@@ -765,7 +771,7 @@ impl<T: RjcItem> RjcList<T> {
 }
 
 #[allow(dead_code)]
-impl<T: RjcItem> RjcList<T> {
+impl<T: RjcElement> RjcList<T> {
     fn sort(&mut self) -> Result<(), JavaFault> {
         self.writable()?;
         self.items.sort_by(T::natural);
@@ -795,7 +801,7 @@ struct RjcCursor<'a, T> {
 }
 
 #[allow(dead_code)]
-impl<T: RjcItem> RjcCursor<'_, T> {
+impl<T: RjcElement> RjcCursor<'_, T> {
     #[inline]
     fn has_next(&self) -> bool {
         self.next != self.list.size()

@@ -333,6 +333,16 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-28-10 — Ordinary Java in native code: Strings in records
+
+- **What works:** `record Player(String name, int score)`, also in other records, sealed interfaces, arrays, lists, maps, queues, comparators and fields of native objects.
+- **Form:** the String of a record is `RjcText`, a counted text that all copies share (`Arc<str>`); reading it copies nothing. Such a record is `Clone` and not `Copy` in Rust. Records of numbers are as before. A variable that keeps the text of a record whose variable or array changes later gets its own copy (`TextJoins`).
+- **equals, hashCode, toString** that Java gives a record work for every record, and `"" + record` too. One with an enum has only `equals`; its hash is another number in every run of Java.
+- **Fixed, a wrong result:** `builder.append(kind)`, `String.valueOf(kind)` and `String.format("%s", kind)` wrote the number of an enum instead of its name (since D-2026-12-28-09).
+- **Fixed, a failed build:** a call of one of Rust's own `split` functions pulled in the Java collections, whose trait `RjcItem` met another of that name; it is `RjcElement` now.
+- **Limits:** the String of a record is never null. A record with a String does not go between Java and native code, and is not in a shared array. No compact constructor that changes a component. An own `equals(Object)` is refused, as is a native object class inside another class.
+- **Checked:** `JavaCollectionsTest#recordsWithStringsGiveTheResultsOfJava` (147 lines), a record in the native object `Page`, four refusals; `everyday-java.txt` has two more cases, 69 of 104 are taken. Speed was not measured.
+
 ### D-2026-12-28-09 — Ordinary Java in native code: String, StringBuilder and the boxes
 
 - **Classes:** `String`, `StringBuilder`, `StringBuffer`, `StringJoiner`, `Character` and the other boxes. Each public method has a row in `JavaTexts` or `JavaLibrary`, or the reason why there is none. `String[]` works inside native code, with null elements. A native object can have fields of all of these.
@@ -344,7 +354,7 @@ equivalent enough to support performance claims.
 - **Contract:** the default `Locale` of native code is `Locale.ROOT` (`ENGLISH` and `US` are accepted too), the default charset UTF-8. Messages of exceptions are those of JDK 25; older ones word some differently. A text with half of a surrogate pair has no form in UTF-8 and ends with `dev.rjc.rust.Panic`.
 - **Speed** (one machine, Java 25, best round, native against Java, ms): 300,000 `append` 1.37 against 0.78; `charAt` loop 0.10 against 0.07, with a wide character 0.019 against 0.003; `toCharArray` 0.021 against 0.024; `split` 0.13 against 0.03; words into a `HashMap` 1.1 against 0.45; turning a builder by hand 0.09 against 0.054; `replaceAll` 0.68 against 0.54; 5,000 `format` 1.0 against 0.95. **Native text is slower than Java here**, except `toCharArray`: Java's allocator is much faster for many small texts. Text work alone is no reason to go native; numbers with some text are fine.
 - **Checked:** `JavaTextsTest`: one program with about 12,000 lines, equal to plain Java except 72 lines at most with half a pair, and all code points of Unicode; a native object with such fields; twelve refusals. `JavaLibraryTest` compares every new static method. 68 of the 102 cases in `everyday-java.txt` are taken, up from 58.
-- **Limits:** no Strings in records yet. No `String[]` between Java and native code. No `chars()`, `lines()` or other streams. One owner for a builder: a second name for it is an error.
+- **Limits:** no `String[]` between Java and native code. No `chars()`, `lines()` or other streams. One owner for a builder: a second name for it is an error.
 
 ### D-2026-12-28-08 — Ordinary Java in native code: maps, sets, queues and null
 

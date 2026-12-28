@@ -108,7 +108,8 @@ final class TextJoins {
             }
 
             @Override public Void visitAssignment(AssignmentTree write, Void ignored) {
-                writes[0] |= bare(write.getVariable()) instanceof ArrayAccessTree && text(types.apply(write.getVariable()));
+                writes[0] |= bare(write.getVariable()) instanceof ArrayAccessTree && (text(types.apply(write.getVariable())) || record(types.apply(write.getVariable())));
+                if (JavaScalarControlFlow.thisField(bare(write.getVariable()))) assigned.add(element.apply(bare(write.getVariable())));
                 if (bare(write.getVariable()) instanceof IdentifierTree name) {
                     assigned.add(element.apply(name));
                     value(element.apply(name), write.getExpression());
@@ -131,10 +132,14 @@ final class TextJoins {
             });
         }
         assigned.stream().filter(fresh::contains).forEach(owned::add);
+        // s = p.name(); p = other: the text of a record whose variable gets another one is a copy.
+        values.forEach((variable, given) -> {
+            if (given.stream().anyMatch(value -> reads(value, name -> name != null && record(name.asType()) && assigned.contains(name), element))) owned.add(variable);
+        });
         // t = a[i]; a[i] = a[j]; a[j] = t: the text of an array whose elements change is a copy.
         if (writes[0]) {
             values.forEach((variable, given) -> {
-                if (given.stream().anyMatch(value -> bare(value) instanceof ArrayAccessTree)) owned.add(variable);
+                if (given.stream().anyMatch(TextJoins::ofArray)) owned.add(variable);
             });
         }
         // Another name for a text that changes later is a copy, as Java's name keeps the old text.
@@ -146,12 +151,33 @@ final class TextJoins {
         }
     }
 
+    private static boolean record(TypeMirror type) {
+        return type instanceof javax.lang.model.type.DeclaredType declared && declared.asElement().getKind() == javax.lang.model.element.ElementKind.RECORD;
+    }
+
+    /** An element of an array, or the text of a record in one. */
+    private static boolean ofArray(ExpressionTree value) {
+        boolean[] found = {false};
+        new TreeScanner<Void, Void>() {
+            @Override public Void visitArrayAccess(ArrayAccessTree access, Void ignored) {
+                found[0] = true;
+                return null;
+            }
+        }.scan(value, null);
+        return found[0];
+    }
+
     private static boolean reads(ExpressionTree value, Predicate<Element> variables, Function<Tree, Element> element) {
         boolean[] found = {false};
         new TreeScanner<Void, Void>() {
             @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
                 found[0] |= variables.test(element.apply(name));
                 return null;
+            }
+
+            @Override public Void visitMemberSelect(MemberSelectTree select, Void ignored) {
+                found[0] |= JavaScalarControlFlow.thisField(select) && variables.test(element.apply(select));
+                return super.visitMemberSelect(select, ignored);
             }
         }.scan(value, null);
         return found[0];
@@ -219,7 +245,7 @@ final class TextJoins {
 
     private static final Set<String> BOXES = Set.of("java.lang.Integer", "java.lang.Long", "java.lang.Short", "java.lang.Byte", "java.lang.Character",
             "java.lang.Boolean", "java.lang.Float", "java.lang.Double");
-    private static final String NOT_JOINED = "+ joins Strings, RustStrings, numbers, chars and booleans in native code, not %s: join what it holds, or use Fmt.format";
+    private static final String NOT_JOINED = "+ joins Strings, RustStrings, numbers, chars, booleans and records in native code, not %s: join what it holds, or use Fmt.format";
 
     /**
      * The parts that {@code +} joins, from left to right; constants beside each other become one.
@@ -242,7 +268,8 @@ final class TextJoins {
             }
             Expr part;
             var type = types.apply(leaf);
-            if (type != null && !type.getKind().isPrimitive() && !text(type) && !type.toString().equals(RUST_STRING) && !BOXES.contains(type.toString()) && JavaTexts.type(type.toString()) == null) {
+            if (type != null && !type.getKind().isPrimitive() && !text(type) && !type.toString().equals(RUST_STRING) && !BOXES.contains(type.toString()) && JavaTexts.type(type.toString()) == null
+                    && !record(type)) {
                 throw diagnostic.apply(leaf, NOT_JOINED.formatted(type));
             }
             if (type != null && type.toString().equals(RUST_STRING)) {
@@ -256,7 +283,7 @@ final class TextJoins {
             } else if (part instanceof Constant own) {
                 constant.append(own.type() == Primitive.U16 && own.value() instanceof Number unit ? String.valueOf((char) unit.intValue()) : String.valueOf(own.value()));
             } else {
-                if (!part.type().equals(Text.TYPE) && !(part.type() instanceof Primitive) && !JavaCollections.boxed(part.type())) {
+                if (!part.type().equals(Text.TYPE) && !(part.type() instanceof Primitive) && !(part.type() instanceof NativeIr.ValueRecord) && !JavaCollections.boxed(part.type())) {
                     throw diagnostic.apply(leaf, NOT_JOINED.formatted(type));
                 }
                 constant(constant, parts, leaf, diagnostic);

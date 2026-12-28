@@ -102,3 +102,5 @@ ok|text block|public static String f(int x) { return """
  b""" + x; }
 no|synchronized|private static final Object L = new Object(); public static int f(int x) { synchronized (L) { return x; } }
 no|assert|public static int f(int x) { assert x > 0; return x; }
+ok|record with a String|record P(String n, int s) {} public static String f(int x) { P p = new P("a" + x, x); return p.n() + p + p.equals(new P("a1", 1)); }
+no|record with a String to Java|public record P(String n, int s) {} public static P f(int x) { return new P("a", x); }

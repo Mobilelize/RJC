@@ -6,7 +6,7 @@
 //! root moves to the front. Here they stay in the order in which they came. Java promises no order of a HashMap.
 
 /** A set has no values: this one is of no size. */
-impl RjcItem for () {
+impl RjcElement for () {
     fn same(&self, _: &Self) -> bool {
         true
     }
@@ -40,7 +40,7 @@ struct RjcTable<K, V> {
 const RJC_TABLE: usize = 1 << 30;
 
 #[allow(dead_code)]
-impl<K: RjcItem, V: RjcItem> RjcTable<K, V> {
+impl<K: RjcElement, V: RjcElement> RjcTable<K, V> {
     fn new(linked: bool) -> Self {
         RjcTable {
             heads: Vec::new(),
@@ -312,7 +312,7 @@ struct RjcTree<K, V> {
 const RJC_BLOCK: usize = 64;
 
 #[allow(dead_code)]
-impl<K: RjcItem, V: RjcItem> RjcTree<K, V> {
+impl<K: RjcElement, V: RjcElement> RjcTree<K, V> {
     fn new(order: RjcOrder<K>) -> Self {
         RjcTree { blocks: Vec::new(), size: 0, order }
     }
@@ -444,7 +444,7 @@ struct RjcEntry<K, V> {
 }
 
 #[allow(dead_code)]
-impl<K: RjcItem, V: RjcItem> RjcEntry<K, V> {
+impl<K: RjcElement, V: RjcElement> RjcEntry<K, V> {
     fn of(key: K, value: V) -> Self {
         RjcEntry { key, value }
     }
@@ -465,7 +465,7 @@ impl<K: RjcItem, V: RjcItem> RjcEntry<K, V> {
     }
 }
 
-impl<K: RjcItem, V: RjcItem> RjcItem for RjcEntry<K, V> {
+impl<K: RjcElement, V: RjcElement> RjcElement for RjcEntry<K, V> {
     fn same(&self, other: &Self) -> bool {
         self.key.same(&other.key) && self.value.same(&other.value)
     }
@@ -483,7 +483,7 @@ struct RjcAt {
 }
 
 #[allow(dead_code)]
-impl<K: RjcItem, V: RjcItem> RjcMap<K, V> {
+impl<K: RjcElement, V: RjcElement> RjcMap<K, V> {
     fn over(form: RjcForm<K, V>) -> Self {
         RjcMap { form, changes: 0, fixed: false }
     }
@@ -1221,7 +1221,7 @@ impl<K: RjcItem, V: RjcItem> RjcMap<K, V> {
 
 /** What only a set has. */
 #[allow(dead_code)]
-impl<K: RjcItem> RjcMap<K, ()> {
+impl<K: RjcElement> RjcMap<K, ()> {
     #[inline]
     fn add(&mut self, key: K) -> Result<bool, JavaFault> {
         self.writable()?;
@@ -1301,7 +1301,7 @@ impl<K: RjcItem> RjcMap<K, ()> {
     }
 }
 
-impl<K: RjcItem> RjcSource<K> for RjcMap<K, ()> {
+impl<K: RjcElement> RjcSource<K> for RjcMap<K, ()> {
     fn count(&self) -> usize {
         self.size() as usize
     }
@@ -1323,7 +1323,7 @@ impl<K: RjcItem> RjcSource<K> for RjcMap<K, ()> {
 #[allow(dead_code)]
 struct RjcKeys<'a, K, V>(&'a RjcMap<K, V>);
 
-impl<K: RjcItem, V: RjcItem> RjcSource<K> for RjcKeys<'_, K, V> {
+impl<K: RjcElement, V: RjcElement> RjcSource<K> for RjcKeys<'_, K, V> {
     fn count(&self) -> usize {
         self.0.size() as usize
     }
@@ -1339,7 +1339,7 @@ impl<K: RjcItem, V: RjcItem> RjcSource<K> for RjcKeys<'_, K, V> {
 #[allow(dead_code)]
 struct RjcValues<'a, K, V>(&'a RjcMap<K, V>);
 
-impl<K: RjcItem, V: RjcItem> RjcSource<V> for RjcValues<'_, K, V> {
+impl<K: RjcElement, V: RjcElement> RjcSource<V> for RjcValues<'_, K, V> {
     fn count(&self) -> usize {
         self.0.size() as usize
     }
@@ -1351,7 +1351,7 @@ impl<K: RjcItem, V: RjcItem> RjcSource<V> for RjcValues<'_, K, V> {
     }
 }
 
-impl<K: RjcItem, V: RjcItem, T> RjcWalk<T> for RjcMap<K, V> {
+impl<K: RjcElement, V: RjcElement, T> RjcWalk<T> for RjcMap<K, V> {
     fn first_place(&self) -> i64 {
         self.start()
     }

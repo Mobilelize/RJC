@@ -154,6 +154,14 @@ final class NativeIr {
         }
     }
     record ValueRecord(String name, List<Type> fields, int bytes) implements Type {
+        /** The String of a record (rust/record_text.rs): the copies of a record have one text, which is counted. */
+        static final RustValue TEXT = new RustValue("RjcText", "RjcText::default()", RustValue.Access.OWNED);
+
+        /** Whether a record in it or itself has a String, so that a copy is a clone() and it has no form for Java. */
+        boolean texts() {
+            return fields.stream().anyMatch(field -> field.equals(TEXT) || field instanceof ValueRecord nested && nested.texts());
+        }
+
         private static final int MAX_INLINE_BYTES = 4096;
 
         ValueRecord(String name, List<Type> fields) {
@@ -169,7 +177,7 @@ final class NativeIr {
             if (fields.isEmpty()) throw new InvalidIr("a native record needs one or more value fields");
             int bytes = 0;
             for (var field : fields) {
-                requireValue(field);
+                if (!field.equals(TEXT)) requireValue(field);
                 bytes = align(bytes, alignment(field)) + size(field);
                 if (bytes > MAX_INLINE_BYTES) throw new InvalidIr("inline record exceeds 4096 bytes");
             }
@@ -182,13 +190,14 @@ final class NativeIr {
         return switch (type) {
             case Primitive primitive -> primitive.bytes;
             case ValueRecord record -> record.bytes();
+            case RustValue text when text.equals(ValueRecord.TEXT) -> 16;
             default -> throw new InvalidIr("storage requires an inline value");
         };
     }
     private static int alignment(Type type) {
         return type instanceof ValueRecord record
                 ? record.fields().stream().mapToInt(NativeIr::alignment).max().orElseThrow()
-                : size(type);
+                : type.equals(ValueRecord.TEXT) ? 8 : size(type);
     }
     private static int align(int bytes, int alignment) {
         return (bytes + alignment - 1) & -alignment;
@@ -409,7 +418,7 @@ final class NativeIr {
         boolean indexedRead() {
             return (base.type() instanceof OwnedArray || base.type() instanceof Slice slice && slice.stableStorage())
                     && !projections.isEmpty() && projections.getFirst() instanceof Index
-                    && (type() instanceof Primitive || type() instanceof ValueRecord);
+                    && (type() instanceof Primitive || type() instanceof ValueRecord || type().equals(ValueRecord.TEXT));
         }
 
         private static Type projectedType(Local base, List<Projection> path) {

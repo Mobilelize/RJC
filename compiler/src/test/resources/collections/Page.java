@@ -5,10 +5,13 @@ import java.util.StringJoiner;
 
 /** Builders and arrays of texts as the fields of a native object. */
 public final class Page implements NativeObject {
+    record Mark(String text, int count) { }
+
     private final StringBuilder text = new StringBuilder();
     private final StringJoiner names = new StringJoiner(", ", "[", "]");
     private final String[] lines;
     private String title = "none";
+    private Mark mark = new Mark("start", 0);
 
     public Page(int size) {
         lines = new String[size];
@@ -19,7 +22,9 @@ public final class Page implements NativeObject {
         lines[at] = line.trim();
         text.append(line).append(at);
         names.add(line);
-        title = title + line.charAt(0);
+        String before = this.mark.text();
+        this.mark = new Mark(line, mark.count() + 1);
+        title = title + line.charAt(0) + before.length();
         return text.length();
     }
 
@@ -30,7 +35,7 @@ public final class Page implements NativeObject {
 
     public String text() { return text.toString(); }
 
-    public String names() { return names.toString() + names.length(); }
+    public String names() { return names.toString() + names.length() + mark + mark.text(); }
 
     public String title() { return title.toUpperCase(); }
 

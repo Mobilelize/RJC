@@ -488,7 +488,7 @@ final class JavaCollections {
     /** RjcBox of a type: a reference that may be null. */
     static RustValue box(NativeIr.Type type) {
         return new RustValue("RjcBox<" + RustRegionSource.type(type) + ">", "None",
-                type instanceof RustValue value && value.access() != RustValue.Access.COPY ? RustValue.Access.OWNED : RustValue.Access.COPY);
+                type instanceof RustValue value && value.access() != RustValue.Access.COPY || type instanceof NativeIr.ValueRecord record && record.texts() ? RustValue.Access.OWNED : RustValue.Access.COPY);
     }
 
     static boolean boxed(NativeIr.Type type) {
@@ -523,7 +523,7 @@ final class JavaCollections {
 
     /** The Rust behind the types, when the library names one of them. */
     static void write(StringBuilder generated, List<String> items) {
-        var used = Pattern.compile("\\bRjc(List|Cursor|Map|Entry|Queue|Box|Walker|Backward)\\b").matcher(generated).results().map(java.util.regex.MatchResult::group).collect(java.util.stream.Collectors.toSet());
+        var used = Pattern.compile("\\bRjc(Element|List|Cursor|Map|Entry|Queue|Box|Walker|Backward)\\b").matcher(generated).results().map(java.util.regex.MatchResult::group).collect(java.util.stream.Collectors.toSet());
         if (used.isEmpty()) return;
         boolean joins = generated.indexOf("trait RjcJoined") >= 0;
         generated.append(RustSources.text("java_list"));
@@ -531,6 +531,7 @@ final class JavaCollections {
         if (used.contains("RjcQueue")) generated.append(RustSources.text("java_queue"));
         if (joins) generated.append(JOINED);
         items.forEach(generated::append);
+        if (generated.indexOf("struct RjcText(") >= 0) generated.append(RustSources.text("record_text_item"));
     }
 
     /** A record as an element: equal when its components are, as the equals that Java gives a record; hashCode as OpenJDK computes it. */
@@ -540,10 +541,10 @@ final class JavaCollections {
         var hash = new StringBuilder("0_i32");
         for (int index = 0; index < record.fields().size(); index++) {
             String field = "self.field" + index;
-            same.append(index == 0 ? "" : " && ").append("RjcItem::same(&").append(field).append(", &other.field").append(index).append(")");
-            hash.append(".wrapping_mul(31).wrapping_add(RjcItem::hash_code(&").append(field).append("))");
+            same.append(index == 0 ? "" : " && ").append("RjcElement::same(&").append(field).append(", &other.field").append(index).append(")");
+            hash.append(".wrapping_mul(31).wrapping_add(RjcElement::hash_code(&").append(field).append("))");
         }
-        return "impl RjcItem for " + record.name() + " {\n    fn same(&self, other: &Self) -> bool { " + same
+        return "impl RjcElement for " + record.name() + " {\n    fn same(&self, other: &Self) -> bool { " + same
                 + " }\n    fn hash_code(&self) -> i32 { " + hash + " }\n"
                 + (order == null ? "" : "    fn natural(&self, other: &Self) -> std::cmp::Ordering { (" + order + ").cmp(&0) }\n") + "}\n";
     }

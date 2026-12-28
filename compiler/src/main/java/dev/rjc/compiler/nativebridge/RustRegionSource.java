@@ -630,6 +630,10 @@ final class RustRegionSource {
         return switch (expression) {
             case Constant constant -> literal(constant);
             case Text text -> text(text.value());
+            case Read read when read.type() instanceof ValueRecord record && record.texts() -> place(read.place(), checkedCalls) + ".clone()";
+            // A view of the text where the record is.
+            case NativeIr.StaticCall view when view.target().equals("RjcText::view") && view.arguments().getFirst() instanceof Read read ->
+                    "RjcText::view(&" + place(read.place(), checkedCalls) + ")";
             case Read read -> place(read.place(), checkedCalls);
             case ArrayLength length -> "(" + (length.array().projections().isEmpty() ? length.array().base().name()
                     : element(length.array(), length.array().indexes(), false, checkedCalls)) + ".len() as i32)";
@@ -1238,7 +1242,7 @@ final class RustRegionSource {
     }
 
     static String record(ValueRecord record) {
-        var fields = new StringBuilder("\n#[repr(C)]\n#[derive(Clone, Copy)]\nstruct ").append(record.name()).append(" {\n");
+        var fields = new StringBuilder("\n#[repr(C)]\n#[derive(Clone" + (record.texts() ? "" : ", Copy") + ")]\nstruct ").append(record.name()).append(" {\n");
         for (int index = 0; index < record.fields().size(); index++) {
             fields.append("    field").append(index).append(": ").append(type(record.fields().get(index))).append(",\n");
         }
@@ -1269,6 +1273,16 @@ final class RustRegionSource {
             debug.append("    }\n}\n");
         }
         return debug.toString();
+    }
+
+    /** The text that Java's toString gives a record: {@code Player[name=ann, score=3]}. */
+    static String recordJoin(ValueRecord record, String name, List<String> components) {
+        var join = new StringBuilder("\nimpl RjcJoined for ").append(record.name())
+                .append(" {\n    fn most(&self) -> usize {\n        0\n    }\n    fn join(&self, text: &mut String) {\n");
+        for (int index = 0; index < components.size(); index++) {
+            join.append("        text.push_str(").append(text((index == 0 ? name + "[" : ", ") + components.get(index) + "=")).append(");\n        self.field").append(index).append(".join(text);\n");
+        }
+        return join.append("        text.push(']');\n    }\n}\n").toString();
     }
 
     static String reduce(String name, boolean packaged, Reduction loop) {
