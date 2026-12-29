@@ -1279,6 +1279,8 @@ final class JavaScalarControlFlow {
         var value = mayBeNull(call) ? boxed(call, null) : expression(call);
         // The String that nothing reads is dropped as it is.
         if (RustRegionSource.unnamedText(value) instanceof Expr text) value = text;
+        // Objects.requireNonNull(name) of a value that is never null does nothing.
+        if (value instanceof Read read && read.place().projections().stream().allMatch(NativeIr.Field.class::isInstance)) return;
         if (!(value instanceof StaticCall)) throw diagnostic.apply(statement, "expected a native call");
         var discarded = new Local(prefix + "discarded" + locals.size(), value.type());
         locals.add(discarded);

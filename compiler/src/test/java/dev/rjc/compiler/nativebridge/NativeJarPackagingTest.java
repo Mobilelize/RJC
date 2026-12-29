@@ -577,12 +577,12 @@ class NativeJarPackagingTest {
                 + "public long take(Box other) { return other.get(); }", "one native object cannot be passed twice");
         holding.put("private final Box box; public Outer(int x) { box = new Box(x); } "
                 + "public long both(Box other, dev.rjc.rust.primitive.slice.SliceI32 values) { return other.get(); }",
-                "a method of a native object that takes an array or a slice (such as int[] or SliceI32) takes no native object");
+                "a method of a native object that takes a String, an array or a slice (such as int[] or SliceI32) takes no native object");
         holding.put("private final Box box; public Outer(int x) { box = new Box(x); } "
                 + "public long both(dev.rjc.runtime.bridge.SharedArray<Integer> shared, dev.rjc.rust.primitive.slice.SliceI32 values) { return 1; }",
                 "use a SharedArray instead");
         holding.put("private final Box box; public Outer(int x) { box = new Box(x); } public long both(Box other, int[] values) { return other.get(); }",
-                "a method of a native object that takes an array or a slice (such as int[] or SliceI32) takes no native object");
+                "a method of a native object that takes a String, an array or a slice (such as int[] or SliceI32) takes no native object");
 
         holding.put("private final Box box; public Outer(Box other) { box = new Box(1); } public long read() { return 1; }",
                 "a method of a native object takes primitives, native objects, shared arrays");

@@ -513,6 +513,11 @@ final class RustRegionSource {
 
     /** With object, the struct of a native object, the first parameter is the address of the object the method belongs to. */
     static String sliceExport(NativeSignature abi, String method, String target, Signature signature, String object) {
+        return sliceExport(abi, method, target, signature, object, null, false);
+    }
+
+    /** With initial, the function of a constructor (see objectExport), which receives no address; fallible: whether target returns a Result. */
+    static String sliceExport(NativeSignature abi, String method, String target, Signature signature, String object, String initial, boolean fallible) {
         var arguments = new java.util.ArrayList<String>();
         var passed = new java.util.ArrayList<String>();
         var slices = new StringBuilder();
@@ -520,7 +525,7 @@ final class RustRegionSource {
         for (int index = 0; index < signature.parameters().size(); index++) {
             var type = signature.parameters().get(index);
             var slice = SliceParameter.of(type);
-            if (object != null && index == 0) {
+            if (object != null && index == 0 && initial == null) {
                 // Safety: as for every method of a native object; see objectExport.
                 arguments.add("handle: i64");
                 slices.append("    let this = unsafe { &mut *(handle as *mut ").append(object).append(") };\n");
@@ -557,6 +562,7 @@ final class RustRegionSource {
             }
             passed.add("slice" + index);
         }
+        if (initial != null) passed.addFirst("&mut object");
         String call = target + "(" + String.join(", ", passed) + ")";
         boolean unit = !(signature.result() instanceof Primitive) && !handedResult(signature);
         boolean checked = abi == NativeSignature.CHECKED_SCALAR;
@@ -567,6 +573,10 @@ final class RustRegionSource {
                     }
                 """.formatted(call, resultBits(signature, "value"))
                 : unit ? "    " + call + ";\n    0\n" : "    " + resultBits(signature, call) + "\n";
+        if (initial != null) {
+            body = "    let mut object = " + initial + ";\n" + (fallible ? "    if let Err(fault) = __rjc_guard(|| " + call + ") {\n        return RjcResult::fault(fault);\n    }\n" : "    " + call + ";\n")
+                    + "    RjcResult::ok(Box::into_raw(Box::new(object)) as i64)\n";
+        }
         return "\n" + (pointerSized ? "const _: () = assert!(core::mem::size_of::<usize>() == 8);\n" : "")
                 + """
                 // Safety: for every slice the generated binding passes memory that holds len initialized

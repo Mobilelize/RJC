@@ -484,7 +484,7 @@ public final class RustKernelEmitter {
                     var owner = emitter.in(units.get(index));
                     for (var method : methods.get(index)) {
                         if (method.getBody() == null || !(owner.element(method) instanceof ExecutableElement symbol) || annotated(symbol, JVM)) continue;
-                        boolean called = !symbol.getModifiers().contains(Modifier.PRIVATE) && (index == 0 || emitter.entries().contains(symbol)) || owner.ofObject(symbol);
+                        boolean called = !symbol.getModifiers().contains(Modifier.PRIVATE) && (index == 0 || emitter.entries().contains(symbol)) || owner.ofObject(symbol) && !symbol.getModifiers().contains(Modifier.PRIVATE);
                         all.add(new NullFlow.Source(method, symbol, owner::element, owner::typeOf, owner::givesNull, type -> owner.boxType(type) != null, called));
                     }
                 }
@@ -923,7 +923,7 @@ public final class RustKernelEmitter {
             return type;
         }
         if (allowRecord && type.getKind() == Tree.Kind.RECORD && type.getMembers().stream()
-                .allMatch(member -> member instanceof MethodTree method && method.getReturnType() != null && method.getModifiers().getAnnotations().stream()
+                .allMatch(member -> member instanceof MethodTree method && method.getModifiers().getAnnotations().stream()
                         .anyMatch(annotation -> Set.of("Jvm", JVM).contains(annotation.getAnnotationType().toString())) || constantField(member) || member instanceof VariableTree component
                         && !component.getModifiers().getFlags().contains(Modifier.STATIC)
                         && component.getModifiers().getAnnotations().isEmpty())) {
@@ -956,6 +956,7 @@ public final class RustKernelEmitter {
     private static boolean policyImport(com.sun.source.tree.ImportTree imported) {
         // Policy annotations, the generated Rust library classes, which are packaged with every JAR, and what native code throws.
         String name = imported.getQualifiedIdentifier().toString();
+        if (name.equals("java.util.Objects")) return true;
         if (GUARANTEE_TYPES.contains(imported.isStatic() ? name.substring(0, name.lastIndexOf('.')) : name)) return true;
         if (imported.isStatic() && JavaLibrary.covers(name.substring(0, name.lastIndexOf('.')))) return true;
         return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, COLUMNAR, SAME_LENGTH, SHARED_ARRAY, SHARED_VIEW, SHARED_COLUMNS, SHARED_COLUMNS_VIEW, SHARED_IDS, "dev.rjc.runtime.NativeObject").contains(name)
@@ -1087,7 +1088,8 @@ public final class RustKernelEmitter {
             boolean writable = type.getQualifiedName().contentEquals(SHARED_ARRAY);
             if (valueType(declared.getTypeArguments().getFirst()) instanceof Primitive primitive) return new Slice(primitive, true, writable);
             var element = record(declared.getTypeArguments().getFirst());
-            if (element == null || element.layout().texts()) return null;
+            // Java reads an element with the constructor of the record, native code without it.
+            if (element == null || element.layout().texts() || RecordConstructors.within(trees, declared.getTypeArguments().getFirst())) return null;
             var symbol = (TypeElement) ((DeclaredType) declared.getTypeArguments().getFirst()).asElement();
             layouts.computeIfAbsent(symbol, ignored -> sharedLayout(symbol, element));
             return new Slice(element.layout(), true, writable);
@@ -1125,6 +1127,9 @@ public final class RustKernelEmitter {
 
         private Bundle columns(NativeRecord representation, boolean writable) {
             if (representation.layout().texts()) throw new InvalidIr("a record with a String has no columns");
+            if (!representation.columnar() && RecordConstructors.within(trees, representation.components().getFirst().getEnclosingElement().asType())) {
+                throw new InvalidIr("a record that writes its constructor has no columns");
+            }
             var fields = new ArrayList<Type>();
             for (int index = 0; index < representation.components().size(); index++) {
                 var component = representation.components().get(index).asType();
@@ -1532,6 +1537,7 @@ public final class RustKernelEmitter {
         private Expr recordValue(ExpressionTree expression, NativeRecord representation, Map<Element, Local> names,
                                  Collection<ExecutableElement> callees) {
             while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
+            if (required(expression) instanceof ExpressionTree given) return recordValue(given, representation, names, callees);
             if (matched.get(expression) instanceof Expr before) return value(before);
             if (holdsBox(expression)) return value(boxed(expression, names, callees));
             // condition ? a : b of a record: Rust's if, which evaluates the chosen arm only, as Java does.
@@ -1560,6 +1566,16 @@ public final class RustKernelEmitter {
             // An element of a Java list.
             var element = javaCollection(expression, names, callees);
             if (element != null && element.type().equals(representation.layout())) return element;
+            // f(x).name(): a record in a record that has no name.
+            if (expression instanceof MethodInvocationTree call && call.getArguments().isEmpty() && call.getMethodSelect() instanceof MemberSelectTree select
+                    && record(typeOf(select.getExpression())) instanceof NativeRecord whole) {
+                for (int index = 0; index < whole.components().size(); index++) {
+                    if (whole.accessor(index, element(call)) && whole.layout().fields().get(index).equals(representation.layout())) {
+                        return new StaticCall("(|value: " + whole.layout().name() + "| value.field" + index + ")", new Signature(representation.layout(), List.of(whole.layout())),
+                                List.of(recordValue(select.getExpression(), whole, names, callees)));
+                    }
+                }
+            }
             return constructRecord(expression, representation, names, callees);
         }
 
@@ -2061,14 +2077,15 @@ public final class RustKernelEmitter {
                     || !policyAnnotationsOnly(method.getModifiers()) || !method.getTypeParameters().isEmpty()
                     || !symbol.getThrownTypes().stream().allMatch(Lowering::unchecked) || method.getBody() == null || symbol.isVarArgs()
                     || !constructor && !asciiIdentifier(method.getName().toString())
-                    || !constructor && returned.getKind() != TypeKind.VOID && Primitive.from(returned.getKind()) == null
+                    || !constructor && !nulls.contains(symbol) && returned.getKind() != TypeKind.VOID && Primitive.from(returned.getKind()) == null
                             && recordResult(returned) == null && !textResult(symbol) && (exported ? !handedResult(symbol) : ownResult(returned) == null)
-                    || symbol.getParameters().stream().anyMatch(parameter -> Primitive.from(parameter.asType().getKind()) == null
+                    || symbol.getParameters().stream().anyMatch(parameter -> Primitive.from(parameter.asType().getKind()) == null && !nulls.contains(parameter)
+                            && !(constructor && (TextJoins.text(parameter.asType()) || record(parameter.asType()) != null && bundle(parameter.asType()) == null))
                             && !(!constructor && (!exported || lentArray(parameter.asType())) && parameter.asType() instanceof ArrayType && helperType(parameter.asType(), true) != null)
                             && (constructor || objectReference(parameter.asType()) == null && carriedType(parameter.asType()) == null
                                     && RustRegionSource.SliceParameter.of(valueType(parameter.asType())) == null))) {
                 throw unsupported(method, "a method of a native object takes primitives, native objects, shared arrays and views, "
-                        + "records, arrays of numbers or char and slices of primitives; its constructor primitives; a public method returns a primitive, a String, an array, a record or nothing, "
+                        + "records, arrays of numbers or char and slices of primitives; its constructor primitives, Strings and records; a public method returns a primitive, a String, an array, a record or nothing, "
                         + "a private one also a Rust library value that it made, and takes arrays too");
             }
             if (exported && symbol.getParameters().stream().anyMatch(parameter -> record(parameter.asType()) != null && record(parameter.asType()).layout().texts())
@@ -2078,27 +2095,23 @@ public final class RustKernelEmitter {
             boolean slices = symbol.getParameters().stream()
                     .anyMatch(parameter -> exported && lentArray(parameter.asType()) || RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null);
             if (slices && symbol.getParameters().stream().anyMatch(parameter -> objectReference(parameter.asType()) != null
-                    || carriedType(parameter.asType()) != null)) {
-                throw unsupported(method, "a method of a native object that takes an array or a slice (such as int[] or SliceI32) takes no native object, "
-                        + "shared array or record: use a SharedArray instead");
+                    || carriedType(parameter.asType()) != null && recordResult(parameter.asType()) == null)) {
+                throw unsupported(method, "a method of a native object that takes a String, an array or a slice (such as int[] or SliceI32) takes no native object, "
+                        + "shared array or record of shared arrays: use a SharedArray instead");
             }
             var names = tables.names(objects.get(symbol.getEnclosingElement()).members());
             for (int index = 0; index < symbol.getParameters().size(); index++) {
                 var parameter = symbol.getParameters().get(index);
                 var received = objectReference(parameter.asType());
-                names.put(parameter, new Local("arg" + index, parameter.asType().getKind().isPrimitive()
+                names.put(parameter, new Local("arg" + index, nulls.contains(parameter) ? boxType(parameter.asType()) : parameter.asType().getKind().isPrimitive()
                         ? Primitive.from(parameter.asType().getKind()) : received != null ? received
                         : parameter.asType() instanceof ArrayType ? parameterType(parameter)
                         : carriedType(parameter.asType()) != null ? carriedType(parameter.asType()) : valueType(parameter.asType())));
             }
-            Type result = constructor || returned.getKind() == TypeKind.VOID ? UNIT
+            Type result = constructor || returned.getKind() == TypeKind.VOID ? UNIT : nulls.contains(symbol) ? boxType(returned)
                     : textResult(symbol) ? RustRegionSource.TEXT_RESULT
                     : exported && handedResult(symbol) ? helperType(returned, false)
                     : returned.getKind().isPrimitive() ? Primitive.from(returned.getKind()) : recordResult(returned) != null ? recordResult(returned) : ownResult(returned);
-            if (slices && result instanceof ValueRecord) {
-                throw unsupported(method, "a method of a native object that takes an array or a slice (such as int[] or SliceI32) returns no record: "
-                        + "use a SharedArray instead");
-            }
             requireSameValues(method, names);
             var callees = calls.get(symbol);
             // javac puts the call of Object's constructor first; it has nothing to do in native code.
@@ -2123,9 +2136,9 @@ public final class RustKernelEmitter {
             String rustName = rustNames.get(symbol);
             var object = objects.get(symbol.getEnclosingElement());
             String declaration = "#[allow(unused_variables)]\nfn " + rustName + "(this: &mut " + object.struct() + own.stream()
-                    .map(parameter -> ", " + parameter.name() + ": " + RustRegionSource.type(parameter.type())).collect(Collectors.joining())
+                    .map(parameter -> ", " + parameter.name() + ": " + (ownedBox(parameter.type()) ? "&mut " : "") + RustRegionSource.type(parameter.type())).collect(Collectors.joining())
                     + ") -> " + (fallible ? "Result<" + result + ", JavaFault>" : result);
-            generated.append(withPrologue(RustRegionSource.flow(declaration, graph, checked, fallible), declaration, first + columnLengths(symbol, fallible)));
+            generated.append(withPrologue(RustRegionSource.flow(declaration, graph, checked, fallible), declaration, first + received(own) + columnLengths(symbol, fallible)));
             if (constructor) {
                 // `new` in native code: the object is a value, owned by the local or field it is assigned to.
                 String passed = own.stream().map(parameter -> ", " + parameter.name()).collect(Collectors.joining());
@@ -2137,6 +2150,7 @@ public final class RustKernelEmitter {
                         .append(";\n    ").append(fallible ? "Ok(value)" : "value").append("\n}\n");
             }
             if (!kernel.entry()) return;
+            requireSameAgain(method, symbol.getReturnType());
             String name = object.prefix() + (constructor ? "new" : method.getName().toString());
             var abi = constructor || fallible ? NativeSignature.CHECKED_SCALAR : NativeSignature.SCALAR;
             // A native object crosses the boundary as its address; a shared array as its address and length,
@@ -2150,9 +2164,9 @@ public final class RustKernelEmitter {
                 carried.add(received != null ? Primitive.I64 : lentSlice(java) != null ? lentSlice(java) : parameter.type());
             }
             var signature = new Signature(graph.signature().result(), carried);
-            boolean parts = inParts(signature);
+            boolean encodes = encodes(symbol);
+            boolean parts = inParts(signature) || encodes && signature.result() instanceof ValueRecord;
             if (parts) {
-                boolean encodes = encodes(symbol);
                 RustRegionSource.inParts(generated, rustName + "_parts", rustName, signature, own.stream().map(Local::type).toList(), encodes, fallible, object.struct());
                 rustName += "_parts";
                 signature = RustRegionSource.inParts(signature, encodes);
@@ -2205,21 +2219,23 @@ public final class RustKernelEmitter {
                 int start = Math.toIntExact(trees.getSourcePositions().getStartPosition(unit, method.getBody()));
                 int end = Math.toIntExact(trees.getSourcePositions().getEndPosition(unit, method.getBody()));
                 bindings.add(new Binding(name, abi, passedArguments, start + 1, end, 0, new Signature(signature.result(), bindingTypes),
-                        List.copyOf(passedTypes), "method", symbol.getEnclosingElement().getSimpleName().toString(),
+                        List.copyOf(passedTypes), constructor ? "new" : "method", symbol.getEnclosingElement().getSimpleName().toString(),
                         encoded(symbol) ? decoded(symbol.getReturnType()) : javaRecord, encoded(symbol) ? Binding.ENCODED : slots));
                 return;
             }
-            boolean named = parts && RustRegionSource.hasSlices(signature);
+            boolean named = RustRegionSource.hasSlices(signature) && (parts || signature.parameters().stream().anyMatch(ValueRecord.class::isInstance));
             var javaTypes = named ? new ArrayList<>(passedTypes) : new ArrayList<>(IntStream.range(0, own.size()).mapToObj(index -> structs.get(index) == null
                     ? lentSlice(symbol.getParameters().get(index)) instanceof RustValue lent ? sliceClass(lent) : symbol.getParameters().get(index).asType().toString() : "long").toList());
             if (RustRegionSource.hasSlices(signature)) {
                 // The address of the object goes first, as one more primitive, and the arrays follow the slice rules.
-                abi = fallible ? NativeSignature.CHECKED_SCALAR : NativeSignature.SCALAR;
-                var withHandle = new ArrayList<Type>(List.of(Primitive.I64));
-                withHandle.addAll(signature.parameters());
-                signature = new Signature(signature.result(), withHandle);
-                javaTypes.addFirst("long");
-                generated.append(RustRegionSource.sliceExport(abi, name, rustName, signature, object.struct()));
+                if (!constructor) {
+                    abi = fallible ? NativeSignature.CHECKED_SCALAR : NativeSignature.SCALAR;
+                    var withHandle = new ArrayList<Type>(List.of(Primitive.I64));
+                    withHandle.addAll(signature.parameters());
+                    signature = new Signature(signature.result(), withHandle);
+                    javaTypes.addFirst("long");
+                }
+                generated.append(RustRegionSource.sliceExport(abi, name, rustName, signature, object.struct(), initial, fallible));
             } else {
                 generated.append(RustRegionSource.objectExport(abi, name, rustName, signature, fallible, initial, object.struct(), structs));
             }
@@ -2227,7 +2243,7 @@ public final class RustKernelEmitter {
             var arguments = named ? passedArguments : new ArrayList<>(symbol.getParameters().stream().map(parameter -> parameter.getSimpleName().toString()).toList());
             checkArgumentNames(method, symbol);
             if (named) {
-                var withHandle = new ArrayList<Type>(List.of(Primitive.I64));
+                var withHandle = new ArrayList<Type>(constructor ? List.of() : List.of(Primitive.I64));
                 withHandle.addAll(bindingTypes);
                 signature = new Signature(signature.result(), withHandle);
                 if (withHandle.size() > NativeSignature.MAX_SCALAR_PARAMETERS) throw unsupported(method, "too many native parameters");
@@ -2293,7 +2309,7 @@ public final class RustKernelEmitter {
                         ? NativeSignature.TWO_INTS : fallible ? NativeSignature.CHECKED_SCALAR : NativeSignature.SCALAR;
                 boolean compact = kernel.entry() && abi == NativeSignature.TWO_INTS;
                 var params = region.parameters().stream()
-                        .map(param -> param.name() + ": " + RustRegionSource.type(param.type())).collect(Collectors.joining(", "));
+                        .map(param -> param.name() + ": " + (ownedBox(param.type()) ? "&mut " : "") + RustRegionSource.type(param.type())).collect(Collectors.joining(", "));
                 String result = RustRegionSource.type(region.signature().result());
                 String declaration = (compact ? "#[no_mangle]\npub extern \"C\" " : "") + declaration(rustName, params, result, fallible);
                 String lengths = sameLengths(method, symbol, region.parameters());
@@ -2301,9 +2317,9 @@ public final class RustKernelEmitter {
                     throw unsupported(method, "@SameLength needs a body of statements, such as a loop: a method that only returns one expression is compiled another way");
                 }
                 generated.append(switch (region) {
-                    case ScalarRegion simple -> withPrologue(RustRegionSource.scalar(declaration, simple, checked, fallible), declaration, first);
+                    case ScalarRegion simple -> withPrologue(RustRegionSource.scalar(declaration, simple, checked, fallible), declaration, first + received(region.parameters()));
                     case ScalarFlow.Graph flow -> withPrologue(RustRegionSource.flow(declaration, flow, checked, fallible), declaration,
-                            first + lengths + columnLengths(symbol, fallible));
+                            first + received(region.parameters()) + lengths + columnLengths(symbol, fallible));
                 });
                 if (sliceEntry) {
                     generated.append(sliceBridge(method.getName().toString(), rustName));
@@ -2438,8 +2454,15 @@ public final class RustKernelEmitter {
             return signature.result() instanceof ValueRecord record && record.texts() || signature.parameters().stream().anyMatch(RustRegionSource::texts);
         }
 
+        /** Java makes a record that native code gives it again, with its constructor. */
+        private void requireSameAgain(MethodTree method, TypeMirror given) {
+            var changing = RecordConstructors.changing(trees, given);
+            if (changing != null) throw unsupported(method, changing.getSimpleName() + RecordConstructors.CHANGES);
+        }
+
         void addBinding(Kernel kernel, NativeSignature abi, List<Binding> bindings) {
             var method = kernel.method();
+            requireSameAgain(method, kernel.symbol().getReturnType());
             var arguments = kernel.symbol().getParameters().stream().map(parameter -> parameter.getSimpleName().toString()).toList();
             if (arguments.stream().anyMatch(name -> !asciiIdentifier(name) || name.startsWith("__RjcNative_"))) {
                 throw unsupported(method, "native-JAR parameter names must be ASCII and outside the generated binding namespace");
@@ -2652,9 +2675,10 @@ public final class RustKernelEmitter {
             return receives(symbol.getReturnType()) && !((ArrayType) symbol.getReturnType()).getComponentType().getKind().isPrimitive();
         }
 
-        /** A method of a native object that takes a String in a record gives any record as bytes: its export has the form for slices. */
+        /** A method of a native object that takes a String, also in a record, or an array gives any record as bytes: its export has the form for slices. */
         private boolean encodes(ExecutableElement symbol) {
-            return ofObject(symbol) && symbol.getParameters().stream().anyMatch(parameter -> record(parameter.asType()) != null && record(parameter.asType()).layout().texts());
+            return ofObject(symbol) && symbol.getParameters().stream().anyMatch(parameter -> record(parameter.asType()) != null && record(parameter.asType()).layout().texts()
+                    || lentArray(parameter.asType()) || RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null);
         }
 
         /** The Java expression that reads a value, with the texts in it, from the RustBytes {@code __rjc_read}. */
@@ -3290,6 +3314,7 @@ public final class RustKernelEmitter {
 
         private Expr scalar(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             if (expression instanceof ParenthesizedTree grouped) return scalar(grouped.getExpression(), names, callees);
+            if (required(expression) instanceof ExpressionTree given) return scalar(given, names, callees);
             if (matched.get(expression) instanceof Expr before) return value(before);
             // An element of a String[] is only looked at: no copy of it.
             if (expression instanceof ArrayAccessTree access && textArray(typeOf(access.getExpression()))) return javaText(expression, names, callees);
@@ -3451,101 +3476,8 @@ public final class RustKernelEmitter {
                         new Signature(valueType(constructor.getEnclosingElement().asType()), parameters), arguments);
             }
             // A method of a native object: of this one (the object is passed on) or of one held in a local or field.
-            if (expression instanceof MethodInvocationTree call && element(call) instanceof ExecutableElement target
-                    && rustNames.containsKey(target) && ofObject(target)
-                    && target.getKind() == javax.lang.model.element.ElementKind.METHOD && !target.isVarArgs()) {
-                Expr receiver;
-                if (call.getMethodSelect() instanceof IdentifierTree || JavaScalarControlFlow.thisField(call.getMethodSelect())) {
-                    var self = names.values().stream().filter(local -> local.name().equals("this")).findFirst().orElse(null);
-                    if (self == null || !self.type().equals(objects.get(target.getEnclosingElement()).members().values().iterator().next().type())) {
-                        throw unsupported(call, "a static method has no native object to call this method on");
-                    }
-                    receiver = new Read(self);
-                } else {
-                    var holder = ((MemberSelectTree) call.getMethodSelect()).getExpression();
-                    while (holder instanceof ParenthesizedTree grouped) holder = grouped.getExpression();
-                    var local = holder instanceof IdentifierTree || JavaScalarControlFlow.thisField(holder) ? names.get(element(holder)) : null;
-                    // all.get(i).x(): a copy that has no name, so nothing sees it after the call.
-                    boolean unnamed = local == null && columnar(typeOf(holder)) && (holder instanceof NewClassTree || holder instanceof MethodInvocationTree);
-                    if (!unnamed && (local == null || !local.type().equals(valueType(target.getEnclosingElement().asType()))
-                            && !local.type().equals(objectReference(target.getEnclosingElement())))) {
-                        throw unsupported(call, "a method of a native object is called on a local or a field that holds the object");
-                    }
-                    receiver = unnamed ? scalar(holder, names, callees) : new Read(local);
-                }
-                var arguments = new ArrayList<Expr>(List.of(receiver));
-                var parameters = new ArrayList<Type>(List.of(receiver.type()));
-                for (int index = 0; index < call.getArguments().size(); index++) {
-                    var declared = target.getParameters().get(index).asType();
-                    var type = Primitive.from(declared.getKind());
-                    Expr value;
-                    if (type != null) {
-                        value = PrimitiveSemantics.convert(scalar(call.getArguments().get(index), names, callees), type);
-                    } else if (declared instanceof ArrayType && parameterType(target.getParameters().get(index)) instanceof Slice wanted) {
-                        value = arrayArgument(call.getArguments().get(index), wanted, names, callees);
-                        var held = value instanceof Read read ? read.place().base() : value instanceof Borrow borrow && borrow.array() instanceof Read read ? read.place().base() : null;
-                        if (held != null && RustRegionSource.member(held) && receiver instanceof Read self && self.place().base().name().equals("this")) {
-                            throw unsupported(call.getArguments().get(index), "a method of the object uses the array of its field by itself: "
-                                    + "pass an array of a local, or make the method static");
-                        }
-                    } else if (objectReference(declared) != null) {
-                        // Another native object: lent for the call. Rust allows one exclusive reference, so it
-                        // is not the receiver, not part of the receiver, and not passed twice.
-                        ExpressionTree given = call.getArguments().get(index);
-                        while (given instanceof ParenthesizedTree grouped) given = grouped.getExpression();
-                        var local = given instanceof IdentifierTree || JavaScalarControlFlow.thisField(given) ? names.get(element(given)) : null;
-                        // all.get(i) of a Columnar class: a copy without a name, which only this call sees.
-                        boolean unnamed = local == null && columnar(declared) && (given instanceof NewClassTree || given instanceof MethodInvocationTree);
-                        if (!unnamed && (local == null || !local.type().equals(valueType(declared)) && !local.type().equals(objectReference(declared)))) {
-                            throw unsupported(given, "a native object is passed from a local, a parameter or a field that holds it");
-                        }
-                        String receiverName = receiver instanceof Read read ? read.place().base().name() : "";
-                        boolean overlaps = !unnamed && (local.name().equals(receiverName)
-                                || receiverName.equals("this") && local.name().startsWith("this.")
-                                || arguments.stream().anyMatch(other -> other instanceof Read read && read.place().base().name().equals(local.name())));
-                        if (overlaps) {
-                            throw unsupported(given, "one native object cannot be passed twice to a call, or be passed to a method of the object that holds it");
-                        }
-                        value = unnamed ? scalar(given, names, callees) : new Read(local);
-                    } else if (bundle(declared) != null) {
-                        // A record of shared arrays goes on in parts, as to a static helper.
-                        var given = component(call.getArguments().get(index), names);
-                        if (given == null) throw unsupported(call.getArguments().get(index), "a record that holds shared arrays is passed on as the method received it");
-                        for (var part : Bundle.flat(List.of(given))) {
-                            arguments.add(new Read(part));
-                            parameters.add(part.type());
-                        }
-                        continue;
-                    } else if (carriedType(declared) != null) {
-                        // A shared array, a view or a record: rustc checks that a shared array is not lent twice.
-                        var lent = sharedElements(declared) != null ? sharedLocal(call.getArguments().get(index), names) : null;
-                        value = lent != null ? new Read(lent) : scalar(call.getArguments().get(index), names, callees);
-                        if (!carriedType(declared).equals(value.type())) {
-                            throw unsupported(call.getArguments().get(index), "the argument must have the parameter's type");
-                        }
-                    } else {
-                        var slice = valueType(declared);
-                        value = scalar(call.getArguments().get(index), names, callees);
-                        if (RustRegionSource.SliceParameter.of(slice) == null || !slice.equals(value.type())) {
-                            throw unsupported(call.getArguments().get(index), "the argument must have the parameter's slice type");
-                        }
-                    }
-                    arguments.add(value);
-                    parameters.add(value.type());
-                }
-                if (!textResult(target) && !target.getModifiers().contains(Modifier.PRIVATE) && handedResult(target)) {
-                    throw unsupported(call, "a method of a native object that returns an array gives it to Java: "
-                            + "native code calls a private method that returns the Vec or array itself");
-                }
-                var returned = target.getReturnType().getKind();
-                Type result = returned == TypeKind.VOID ? UNIT : returned.isPrimitive() ? Primitive.from(returned)
-                        : textResult(target) ? RustRegionSource.TEXT_RESULT
-                        : recordResult(target.getReturnType()) != null ? recordResult(target.getReturnType()) : ownResult(target.getReturnType());
-                if (result == null) throw unsupported(call, "a method of a native object returns a primitive, a record or nothing, a private one also a Rust library value that it made");
-                callees.add(target);
-                var made = new StaticCall(rustNames.get(target), new Signature(result, parameters), arguments);
-                return textResult(target) ? RustRegionSource.textOf(made) : made;
-            }
+            var ofObject = objectCall(expression, names, callees);
+            if (ofObject != null) return ofObject;
             // map.get(x ? "a" : "b"): the choice has the type of the parameter, which is Object.
             if (expression instanceof ConditionalExpressionTree select && (valueType(typeOf(expression)) instanceof RustValue
                     || TextJoins.text(typeOf(select.getTrueExpression())) && TextJoins.text(typeOf(select.getFalseExpression())))) {
@@ -5489,7 +5421,7 @@ public final class RustKernelEmitter {
                             && element(select.getExpression()) instanceof TypeElement)) return null;
             boolean valued = !target.getReturnType().getKind().isPrimitive() && target.getReturnType().getKind() != TypeKind.VOID;
             if (file == null && !valued && target.getReturnType().getKind() != TypeKind.VOID && target.getParameters().stream().allMatch(parameter -> parameter.asType().getKind().isPrimitive()
-                    || RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null)) return null;
+                    || !nulls.contains(parameter) && RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null)) return null;
             Type result = nulls.contains(target) ? boxType(target.getReturnType()) : file != null && textResult(target) || givesText(target) ? RustRegionSource.TEXT_RESULT : valued ? helperType(target.getReturnType(), false)
                     : target.getReturnType().getKind() == TypeKind.VOID ? UNIT : Primitive.from(target.getReturnType().getKind());
             if (file != null && !file.direct()) {
@@ -5533,7 +5465,6 @@ public final class RustKernelEmitter {
                 }
                 if (nulls.contains(target.getParameters().get(index))) {
                     var given = boxed(argument, declared, names, callees);
-                    if (RustValue.Access.OWNED == ((RustValue) given.type()).access()) throw unsupported(argument, "a String or a record with one that may be null is not passed to a method of native code yet: ask for null before the call");
                     arguments.add(given);
                     parameters.add(given.type());
                     continue;
@@ -5612,6 +5543,27 @@ public final class RustKernelEmitter {
             return found[0];
         }
 
+        /** The value of Objects.requireNonNull(value): each use of a value that may be null has that test. Null for another expression. */
+        private ExpressionTree required(ExpressionTree expression) {
+            if (!(expression instanceof MethodInvocationTree call) || !(element(call) instanceof ExecutableElement target) || !target.getSimpleName().contentEquals("requireNonNull")
+                    || !target.getEnclosingElement().toString().equals("java.util.Objects")) return null;
+            var value = call.getArguments().getFirst();
+            if (value.getKind() == Tree.Kind.NULL_LITERAL) throw unsupported(call, "null is null: throw the exception");
+            if (call.getArguments().size() == 2 && (mayBeNull(value) || !(call.getArguments().get(1).getKind() == Tree.Kind.STRING_LITERAL))) {
+                throw unsupported(call, "requireNonNull with a message has a native form only for a value that is never null, and with a text written there: test for null with if, and throw the exception");
+            }
+            return value;
+        }
+
+        /** A String, or a record with one, that may be null: a method receives a copy. */
+        private static boolean ownedBox(Type type) { return JavaCollections.boxed(type) && ((RustValue) type).owned(); }
+
+        /** Takes the copies out of the parameters that receive them. */
+        private static String received(List<Local> parameters) {
+            return parameters.stream().filter(parameter -> ownedBox(parameter.type())).map(parameter -> "    #[allow(unused_mut, unused_variables)]\n    let mut " + parameter.name() + " = " + parameter.name()
+                    + ".take();\n").collect(Collectors.joining());
+        }
+
         /** What a box holds, with Java's NullPointerException when it is empty; any other value as it is. */
         private Expr value(Expr given) {
             if (given.type().equals(RustRegionSource.TEXT_RESULT) && given instanceof StaticCall) return RustRegionSource.textOf(given);
@@ -5666,6 +5618,7 @@ public final class RustKernelEmitter {
                         : expression instanceof ArrayAccessTree access && textArray(typeOf(access.getExpression())) ? textBox(access, names, callees)
                         : expression instanceof MethodInvocationTree ? javaCollection(expression, names, callees) : null;
                 if (given == null && expression instanceof MethodInvocationTree) given = helperCall(expression, names, callees);
+                if (given == null) given = objectCall(expression, names, callees);
                 if (given == null || !JavaCollections.boxed(given.type())) throw unsupported(expression, "native code cannot follow where this null comes from");
                 if (!given.type().equals(box)) throw unsupported(expression, "this value that may be null has another type than what it is given to");
                 return box.owned() && given instanceof Read ? new StaticCall("__rjc_copied", new Signature(box, List.of(box)), List.of(given)) : given;
@@ -5703,6 +5656,109 @@ public final class RustKernelEmitter {
             }
             var local = box instanceof Read ? box : ((StaticCall) box).arguments().getFirst();
             return new StaticCall("__rjc_box_view", new Signature(new RustValue("RjcBox<&str>", "None"), List.of(box.type())), List.of(local));
+        }
+
+        /** A call of a method of a native object, or null. */
+        private Expr objectCall(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            if (expression instanceof MethodInvocationTree call && element(call) instanceof ExecutableElement target
+                    && rustNames.containsKey(target) && ofObject(target)
+                    && target.getKind() == javax.lang.model.element.ElementKind.METHOD && !target.isVarArgs()) {
+                Expr receiver;
+                if (call.getMethodSelect() instanceof IdentifierTree || JavaScalarControlFlow.thisField(call.getMethodSelect())) {
+                    var self = names.values().stream().filter(local -> local.name().equals("this")).findFirst().orElse(null);
+                    if (self == null || !self.type().equals(objects.get(target.getEnclosingElement()).members().values().iterator().next().type())) {
+                        throw unsupported(call, "a static method has no native object to call this method on");
+                    }
+                    receiver = new Read(self);
+                } else {
+                    var holder = ((MemberSelectTree) call.getMethodSelect()).getExpression();
+                    while (holder instanceof ParenthesizedTree grouped) holder = grouped.getExpression();
+                    var local = holder instanceof IdentifierTree || JavaScalarControlFlow.thisField(holder) ? names.get(element(holder)) : null;
+                    // all.get(i).x(): a copy that has no name, so nothing sees it after the call.
+                    boolean unnamed = local == null && columnar(typeOf(holder)) && (holder instanceof NewClassTree || holder instanceof MethodInvocationTree);
+                    if (!unnamed && (local == null || !local.type().equals(valueType(target.getEnclosingElement().asType()))
+                            && !local.type().equals(objectReference(target.getEnclosingElement())))) {
+                        throw unsupported(call, "a method of a native object is called on a local or a field that holds the object");
+                    }
+                    receiver = unnamed ? scalar(holder, names, callees) : new Read(local);
+                }
+                var arguments = new ArrayList<Expr>(List.of(receiver));
+                var parameters = new ArrayList<Type>(List.of(receiver.type()));
+                for (int index = 0; index < call.getArguments().size(); index++) {
+                    var declared = target.getParameters().get(index).asType();
+                    var type = Primitive.from(declared.getKind());
+                    Expr value;
+                    if (nulls.fixed(target.getParameters().get(index)) && type == null && mayBeNull(call.getArguments().get(index))) throw unsupported(call.getArguments().get(index), NULL_OUTSIDE);
+                    if (nulls.contains(target.getParameters().get(index))) {
+                        value = boxed(call.getArguments().get(index), declared, names, callees);
+                    } else if (type != null) {
+                        value = PrimitiveSemantics.convert(scalar(call.getArguments().get(index), names, callees), type);
+                    } else if (declared instanceof ArrayType && parameterType(target.getParameters().get(index)) instanceof Slice wanted) {
+                        value = arrayArgument(call.getArguments().get(index), wanted, names, callees);
+                        var held = value instanceof Read read ? read.place().base() : value instanceof Borrow borrow && borrow.array() instanceof Read read ? read.place().base() : null;
+                        if (held != null && RustRegionSource.member(held) && receiver instanceof Read self && self.place().base().name().equals("this")) {
+                            throw unsupported(call.getArguments().get(index), "a method of the object uses the array of its field by itself: "
+                                    + "pass an array of a local, or make the method static");
+                        }
+                    } else if (objectReference(declared) != null) {
+                        // Another native object: lent for the call. Rust allows one exclusive reference, so it
+                        // is not the receiver, not part of the receiver, and not passed twice.
+                        ExpressionTree given = call.getArguments().get(index);
+                        while (given instanceof ParenthesizedTree grouped) given = grouped.getExpression();
+                        var local = given instanceof IdentifierTree || JavaScalarControlFlow.thisField(given) ? names.get(element(given)) : null;
+                        // all.get(i) of a Columnar class: a copy without a name, which only this call sees.
+                        boolean unnamed = local == null && columnar(declared) && (given instanceof NewClassTree || given instanceof MethodInvocationTree);
+                        if (!unnamed && (local == null || !local.type().equals(valueType(declared)) && !local.type().equals(objectReference(declared)))) {
+                            throw unsupported(given, "a native object is passed from a local, a parameter or a field that holds it");
+                        }
+                        String receiverName = receiver instanceof Read read ? read.place().base().name() : "";
+                        boolean overlaps = !unnamed && (local.name().equals(receiverName)
+                                || receiverName.equals("this") && local.name().startsWith("this.")
+                                || arguments.stream().anyMatch(other -> other instanceof Read read && read.place().base().name().equals(local.name())));
+                        if (overlaps) {
+                            throw unsupported(given, "one native object cannot be passed twice to a call, or be passed to a method of the object that holds it");
+                        }
+                        value = unnamed ? scalar(given, names, callees) : new Read(local);
+                    } else if (bundle(declared) != null) {
+                        // A record of shared arrays goes on in parts, as to a static helper.
+                        var given = component(call.getArguments().get(index), names);
+                        if (given == null) throw unsupported(call.getArguments().get(index), "a record that holds shared arrays is passed on as the method received it");
+                        for (var part : Bundle.flat(List.of(given))) {
+                            arguments.add(new Read(part));
+                            parameters.add(part.type());
+                        }
+                        continue;
+                    } else if (carriedType(declared) != null) {
+                        // A shared array, a view or a record: rustc checks that a shared array is not lent twice.
+                        var lent = sharedElements(declared) != null ? sharedLocal(call.getArguments().get(index), names) : null;
+                        value = lent != null ? new Read(lent) : scalar(call.getArguments().get(index), names, callees);
+                        if (!carriedType(declared).equals(value.type())) {
+                            throw unsupported(call.getArguments().get(index), "the argument must have the parameter's type");
+                        }
+                    } else {
+                        var slice = valueType(declared);
+                        value = scalar(call.getArguments().get(index), names, callees);
+                        if (RustRegionSource.SliceParameter.of(slice) == null || !slice.equals(value.type())) {
+                            throw unsupported(call.getArguments().get(index), "the argument must have the parameter's slice type");
+                        }
+                    }
+                    arguments.add(value);
+                    parameters.add(value.type());
+                }
+                if (!textResult(target) && !target.getModifiers().contains(Modifier.PRIVATE) && handedResult(target)) {
+                    throw unsupported(call, "a method of a native object that returns an array gives it to Java: "
+                            + "native code calls a private method that returns the Vec or array itself");
+                }
+                var returned = target.getReturnType().getKind();
+                Type result = nulls.contains(target) ? boxType(target.getReturnType()) : returned == TypeKind.VOID ? UNIT : returned.isPrimitive() ? Primitive.from(returned)
+                        : textResult(target) ? RustRegionSource.TEXT_RESULT
+                        : recordResult(target.getReturnType()) != null ? recordResult(target.getReturnType()) : ownResult(target.getReturnType());
+                if (result == null) throw unsupported(call, "a method of a native object returns a primitive, a record or nothing, a private one also a Rust library value that it made");
+                callees.add(target);
+                var made = new StaticCall(rustNames.get(target), new Signature(result, parameters), arguments);
+                return textResult(target) && !nulls.contains(target) ? RustRegionSource.textOf(made) : made;
+            }
+            return null;
         }
 
         /** The row of the table for a call on a Java collection, or null. */

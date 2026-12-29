@@ -287,11 +287,31 @@ final class TextJoins {
                     throw diagnostic.apply(leaf, NOT_JOINED.formatted(type));
                 }
                 constant(constant, parts, leaf, diagnostic);
+                // name + next(): the method has the whole object, and may give the field another text.
+                if (callsOwn(leaf)) parts.replaceAll(before -> ofField(before) ? RustRegionSource.textOf(RustRegionSource.copyText(before)) : before);
                 parts.add(part);
             }
         }
         constant(constant, parts, whole, diagnostic);
         return parts;
+    }
+
+    /** Whether a part is the text in a field, looked at where it is. */
+    private static boolean ofField(Expr part) {
+        return part.type().equals(Text.TYPE) && part instanceof NativeIr.StaticCall view && view.arguments().size() == 1 && view.arguments().getFirst() instanceof Read read
+                && RustRegionSource.member(read.place().base());
+    }
+
+    /** Whether an expression may call a method of the object that the code is in. */
+    private static boolean callsOwn(ExpressionTree part) {
+        boolean[] found = {false};
+        new TreeScanner<Void, Void>() {
+            @Override public Void visitMethodInvocation(com.sun.source.tree.MethodInvocationTree call, Void ignored) {
+                found[0] |= call.getMethodSelect() instanceof IdentifierTree || JavaScalarControlFlow.thisField(call.getMethodSelect());
+                return super.visitMethodInvocation(call, ignored);
+            }
+        }.scan(part, null);
+        return found[0];
     }
 
     private static void constant(StringBuilder constant, List<Expr> parts, Tree at, BiFunction<Tree, String, ? extends IllegalArgumentException> diagnostic) {

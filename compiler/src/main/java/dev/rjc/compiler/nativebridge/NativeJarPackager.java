@@ -796,6 +796,19 @@ public final class NativeJarPackager {
         return handles;
     }
 
+    /** The binding that frees the object that the constructor name made. */
+    private static void closeBinding(StringBuilder code, String name, String runtime) {
+        String close = name.substring(0, name.length() - 3) + "close";
+        code.append("  private static final java.lang.invoke.MethodHandle handle_").append(close).append(" = ").append(runtime)
+                .append(".bindScalar(LIB, ").append(NativeSignature.class.getCanonicalName()).append(".SCALAR, \"").append(close)
+                .append("\", 1);\n")
+                .append("  static void call_").append(close).append("(long handle) {\n")
+                .append("    try { long freed = (long) handle_").append(close).append(".invokeExact(handle); }\n")
+                .append("    catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
+                .append("    catch (java.lang.Throwable failure) { throw dev.rjc.runtime.bridge.JavaCalls.unchecked(failure); }\n")
+                .append("  }\n");
+    }
+
     private static void objectBinding(StringBuilder code, RustKernelEmitter.Binding method, String runtime) {
         boolean constructor = method.role().equals("new");
         boolean checked = method.signature() == NativeSignature.CHECKED_SCALAR;
@@ -826,16 +839,7 @@ public final class NativeJarPackager {
                 .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
                 .append("    catch (java.lang.Throwable failure) { throw dev.rjc.runtime.bridge.JavaCalls.unchecked(failure); }\n")
                 .append("  }\n");
-        if (!constructor) return;
-        String close = name.substring(0, name.length() - 3) + "close";
-        code.append("  private static final java.lang.invoke.MethodHandle handle_").append(close).append(" = ").append(runtime)
-                .append(".bindScalar(LIB, ").append(NativeSignature.class.getCanonicalName()).append(".SCALAR, \"").append(close)
-                .append("\", 1);\n")
-                .append("  static void call_").append(close).append("(long handle) {\n")
-                .append("    try { long freed = (long) handle_").append(close).append(".invokeExact(handle); }\n")
-                .append("    catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
-                .append("    catch (java.lang.Throwable failure) { throw dev.rjc.runtime.bridge.JavaCalls.unchecked(failure); }\n")
-                .append("  }\n");
+        if (constructor) closeBinding(code, name, runtime);
     }
 
     /**
@@ -867,7 +871,8 @@ public final class NativeJarPackager {
         boolean text = RustRegionSource.handedResult(method.scalar());
         // A method of a native object has the address of the object before its own parameters.
         int leading = parameters.size() - method.arguments().size();
-        code.append("  static ").append(RustRegionSource.javaResult(method.scalar())).append(" call_").append(name).append("(")
+        boolean constructor = method.role().equals("new");
+        code.append("  static ").append(constructor ? "long" : RustRegionSource.javaResult(method.scalar())).append(" call_").append(name).append("(")
                 .append(IntStream.range(0, parameters.size()).mapToObj(i -> slices.containsKey(i) && slices.get(i).text()
                                 ? "java.lang.String text" + i : method.javaTypes().get(i) + " arg" + i)
                         .collect(Collectors.joining(", "))).append(") {\n");
@@ -926,10 +931,11 @@ public final class NativeJarPackager {
             }
             code.append("          }\n");
         }
-        code.append("        }\n      }\n      ").append(text || result != null ? "return " + resultFromBits(method.scalar()) + ";" : "").append("\n")
+        code.append("        }\n      }\n      ").append(constructor ? "return bits;" : text || result != null ? "return " + resultFromBits(method.scalar()) + ";" : "").append("\n")
                 .append("    } catch (java.lang.RuntimeException | java.lang.Error failure) { throw failure; }\n")
                 .append("    catch (java.lang.Throwable failure) { throw dev.rjc.runtime.bridge.JavaCalls.unchecked(failure); }\n")
                 .append("  }\n");
+        if (constructor) closeBinding(code, name, runtime);
     }
 
     /** The meters of a binding class: METERS[n] says whether long arrays are lent to its n-th method with slices. */

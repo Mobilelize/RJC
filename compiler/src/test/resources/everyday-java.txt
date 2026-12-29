@@ -104,3 +104,6 @@ no|synchronized|private static final Object L = new Object(); public static int 
 no|assert|public static int f(int x) { assert x > 0; return x; }
 ok|record with a String|record P(String n, int s) {} public static String f(int x) { P p = new P("a" + x, x); return p.n() + p + p.equals(new P("a1", 1)); }
 ok|record with a String to Java|public record P(String n, int s) {} public static P f(int x) { return new P("a", x); }
+ok|record with a compact constructor|record P(String n, int s) { P { if (s < 0) throw new IllegalArgumentException("s"); n = n.trim(); } } public static String f(int x) { return "" + new P(" a", x); }
+ok|record with a second constructor|record P(String n, int s) { P(String n) { this(n, 7); } } public static String f(int x) { return "" + new P("a" + x); }
+ok|null given to a method|private static int len(String s) { return s == null ? -1 : s.length(); } public static int f(int x) { return len(x > 1 ? null : "ab"); }

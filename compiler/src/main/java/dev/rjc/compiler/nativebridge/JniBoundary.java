@@ -79,6 +79,10 @@ final class JniBoundary {
             }
             boolean checked = method.signature() == NativeSignature.CHECKED_SCALAR;
             String symbol = method.signature().symbol(method.name());
+            if (method.role().equals("new")) {
+                String close = method.name().substring(0, method.name().length() - 3) + "close";
+                exports.add(new Export(close, NativeSignature.SCALAR.symbol(close), 1, false, "i64"));
+            }
             if (RustRegionSource.hasSlices(method.scalar())) {
                 exports.add(new Export(method.name(), symbol, checked, "i64",
                         method.scalar().parameters().stream().map(RustRegionSource.SliceParameter::of).toList()));
@@ -86,10 +90,6 @@ final class JniBoundary {
             }
             exports.add(new Export(method.name(), symbol,
                     method.scalar().parameters().size() + (method.role().equals("method") ? 1 : 0), checked, "i64"));
-            if (method.role().equals("new")) {
-                String close = method.name().substring(0, method.name().length() - 3) + "close";
-                exports.add(new Export(close, NativeSignature.SCALAR.symbol(close), 1, false, "i64"));
-            }
         }
         if (!translation.api().types().isEmpty()) exports.add(new Export("__rjc_api", "rjc_api", 2, false, "i64"));
         if (!translation.api().imports().isEmpty()) exports.add(new Export("__rjc_import", "rjc_import", 2, false, "i64"));
@@ -406,6 +406,11 @@ final class JniBoundary {
             var parameters = method.scalar().parameters();
             var result = method.scalar().result() instanceof Primitive primitive ? primitive : null;
             boolean constructor = method.role().equals("new");
+            if (constructor) {
+                String close = method.name().substring(0, method.name().length() - 3) + "close";
+                code.append("  private static native long n_").append(close).append("(long a0);\n")
+                        .append("  static void call_").append(close).append("(long handle) { n_").append(close).append("(handle); }\n");
+            }
             boolean text = RustRegionSource.handedResult(method.scalar());
             String returned = constructor ? "long" : RustRegionSource.javaResult(method.scalar());
             String finish = constructor ? "return bits; " : text || result != null
@@ -485,11 +490,6 @@ final class JniBoundary {
             code.append("  static ").append(returned).append(" call_")
                     .append(method.name()).append("(").append(String.join(", ", declared)).append(") { long bits = n_")
                     .append(method.name()).append("(").append(String.join(", ", passed)).append("); ").append(finish).append("}\n");
-            if (constructor) {
-                String close = method.name().substring(0, method.name().length() - 3) + "close";
-                code.append("  private static native long n_").append(close).append("(long a0);\n")
-                        .append("  static void call_").append(close).append("(long handle) { n_").append(close).append("(handle); }\n");
-            }
         }
         // The library registers n___rjc_time where any of its functions takes an array, also an int[] or the bytes of a result.
         if (exports(translation).stream().anyMatch(Export::hasSlices)) code.append("  private static native long n___rjc_time(long a0);\n");

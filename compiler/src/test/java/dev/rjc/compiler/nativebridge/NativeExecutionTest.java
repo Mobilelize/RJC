@@ -170,6 +170,7 @@ class NativeExecutionTest {
                         List.of("shapes/PileApp.java"), false),
                 new Example(SHAPES, "demo.nativejar.shapes.ShapesApp", List.of("shapes/Shape.java", "shapes/Circle.java", "shapes/Box.java", "shapes/Dot.java"),
                         List.of("shapes/ShapesApp.java"), true),
+                new Example("values/Desk.java", "demo.nativejar.values.DeskApp", List.of(), List.of("values/DeskApp.java"), false),
                 new Example("values/Shop.java", "demo.nativejar.values.ShopApp", List.of(), List.of("values/ShopApp.java"), true),
                 new Example("values/Purse.java", "demo.nativejar.values.PurseApp", List.of(), List.of("values/PurseApp.java"), false),
                 new Example(PATTERNS, "demo.nativejar.arrays.PatternsApp",

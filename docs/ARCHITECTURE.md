@@ -333,13 +333,23 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-28-12 — Constructors of records, objects made with Strings, null in private methods
+
+- **Records:** compact constructors, constructors that assign `this.name`, and others that start with `this(...)`, also in records with enums. Each becomes a static method of `RjcForms` (`JavaForms.constructor`), which native code calls for `new`.
+- **The same value in Java:** Java makes a record that native code returns again, with its constructor. The build refuses that result unless the constructor only looks at the components: no assignment to them, and only calls of `String`, `Math`, `Objects` and the boxes (`RecordConstructors`). Such a record is in no shared array or columns, because Java would run the constructor on memory that nothing has filled.
+- **Native objects:** the constructor that Java calls takes Strings and records too. A method takes them together, and beside arrays, and may then return a record.
+- **null:** a String, a record or a box that may be null goes to and comes from private methods, static or of a native object. The method receives a copy. `Objects.requireNonNull` works; with a message only for a value that is never null.
+- **Fixed, failed builds:** a String that may be null given to a method that returns a number; a sealed type of which only some records have a String; `name + ownMethod()` in a native object, where the text of the field is now copied first; code of a `@Jvm` class among the native sources that makes such a record.
+- **Limits:** no early `return` in a constructor of a record and no call of its methods there. A constructor of a native object takes no enum, array or other object. A native object has one constructor.
+- **Checked:** `JavaCollectionsTest#constructorsOfRecordsGiveTheResultsOfJava` (110 lines), example `values/Desk` on FFM and JNI, four refusals. Speed was not measured.
+
 ### D-2026-12-28-11 — Records with Strings between Java and native code
 
 - **What works:** a public native method, static or of a native object, takes and returns records with Strings, also with records, enums and sealed types in them, and returns `P[]` and `P[][]` of them.
 - **To native code:** a generated function `<name>_parts` takes the parts of the record; each String crosses as any String parameter does (UTF-8, lent or copied) and becomes the record's own text.
 - **To Java:** as the bytes of D-2026-12-25-13, a text with its length before it. The class that Java sees reads them with `RustBytes` and calls the constructor of the record. A method of a native object that takes such a record returns every record this way.
 - **null:** a null String in a record is a `NullPointerException` before native code runs, also where plain Java would not look at it.
-- **Limits:** no array or list of records from Java to native code; a constructor of a native object still takes only primitives; such a method takes no other native object; native code of another JAR does not call these methods.
+- **Limits:** no array or list of records from Java to native code; such a method takes no other native object; native code of another JAR does not call these methods.
 - **Checked:** example `values/Shop` against plain Java, on FFM and on JNI with older JVMs, among it a text of 100,000 chars and texts beyond ASCII.
 - **Speed**, one run on Java 25 and Windows with a text of 14 chars, in ns per call: record in 39 to 43, record back 55 to 98, both 92 to 107. For comparison, a record of two ints both ways 6 to 12, a String in 27 to 50.
 
@@ -350,7 +360,7 @@ equivalent enough to support performance claims.
 - **equals, hashCode, toString** that Java gives a record work for every record, and `"" + record` too. One with an enum has only `equals`; its hash is another number in every run of Java.
 - **Fixed, a wrong result:** `builder.append(kind)`, `String.valueOf(kind)` and `String.format("%s", kind)` wrote the number of an enum instead of its name (since D-2026-12-28-09).
 - **Fixed, a failed build:** a call of one of Rust's own `split` functions pulled in the Java collections, whose trait `RjcItem` met another of that name; it is `RjcElement` now.
-- **Limits:** the String of a record is never null. Such a record is not in a shared array; it goes between Java and native code since D-2026-12-28-11. No compact constructor that changes a component. An own `equals(Object)` is refused, as is a native object class inside another class.
+- **Limits:** the String of a record is never null. Such a record is not in a shared array; it goes between Java and native code since D-2026-12-28-11. An own `equals(Object)` is refused, as is a native object class inside another class.
 - **Checked:** `JavaCollectionsTest#recordsWithStringsGiveTheResultsOfJava` (147 lines), a record in the native object `Page`, three refusals; `everyday-java.txt` has two more cases, 70 of 104 are taken. Speed was not measured.
 
 ### D-2026-12-28-09 — Ordinary Java in native code: String, StringBuilder and the boxes

@@ -83,6 +83,12 @@ class JavaCollectionsTest {
         same("Records", "shapes.RecordsMain");
     }
 
+    /** The constructors that records write, requireNonNull, and values that may be null as parameters and results of private methods. */
+    @Test void constructorsOfRecordsGiveTheResultsOfJava() throws Exception {
+        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
+        same("Makers", "shapes.MakersMain");
+    }
+
     /** Records with Strings, alone, in each other, in arrays and in collections, with the equals, hashCode and toString of Java. */
     @Test void recordsWithStringsGiveTheResultsOfJava() throws Exception {
         assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
@@ -205,6 +211,11 @@ class JavaCollectionsTest {
         cases.put("N n = new N(null); return n.s().length();", "is never null in native code");
         cases.put("return (\"\" + new M(1)).length();", "a toString of its own");
         cases.put("return new N(\"a\").equals(new R(1)) ? 1 : 0;", "is another type than");
+        // Java would run these constructors a second time for the result.
+        cases.put("return 1; } public record T(String s) { public T { s = s + 1; } } public static T give(int x) { return new T(\"a\");", "Java runs it again");
+        cases.put("return 1; } public static int look(int a) { return a; } record L(int a) { L { Refused.look(a); } } public record T(L l) { } public static T[] give(int x) { return new T[] {new T(new L(x))};", "Java runs it again");
+        cases.put("return new T(x).a(); } record T(int a) { T { a = twice(a); } int twice(int b) { return b * 2; }", "calls no method of the record that it makes");
+        cases.put("return 1; } record T(int a) { T { if (a < 0) throw new RuntimeException(); } } public static int give(dev.rjc.runtime.bridge.SharedArray<T> all) { return all.get(0).a();", "");
         cases.put("Set<R> s = new TreeSet<>(); s.add(new R(x)); return s.size();", "no compareTo in native code");
         for (var entry : cases.entrySet()) {
             Path source = Files.writeString(directory.resolve("Refused.java"), "import java.util.*;\n"

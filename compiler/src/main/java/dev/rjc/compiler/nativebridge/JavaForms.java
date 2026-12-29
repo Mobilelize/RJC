@@ -204,7 +204,7 @@ final class JavaForms {
     private static boolean form(ClassTree type) {
         if (type.getKind() == Tree.Kind.INTERFACE || type.getKind() == Tree.Kind.ENUM) return true;
         boolean record = type.getKind() == Tree.Kind.RECORD;
-        return record && !type.getImplementsClause().isEmpty() || again(type) || type.getMembers().stream().anyMatch(member -> started(type, member)) || type.getMembers().stream().anyMatch(member -> ConstantTables.field(member) || member instanceof MethodTree many && !jvm(many) && variable(many) || member instanceof MethodTree method
+        return record && (!type.getImplementsClause().isEmpty() || type.getMembers().stream().anyMatch(member -> member instanceof MethodTree method && method.getReturnType() == null)) || again(type) || type.getMembers().stream().anyMatch(member -> started(type, member)) || type.getMembers().stream().anyMatch(member -> ConstantTables.field(member) || member instanceof MethodTree many && !jvm(many) && variable(many) || member instanceof MethodTree method
                 && !jvm(method) && method.getReturnType() != null && (record || !method.getTypeParameters().isEmpty()));
     }
 
@@ -237,6 +237,11 @@ final class JavaForms {
         return method.getModifiers().getAnnotations().stream().anyMatch(annotation -> Set.of("Jvm", JVM).contains(annotation.getAnnotationType().toString()));
     }
 
+    /** Whether Java runs the method: it says so, or its class does. */
+    private static boolean jvm(Unit unit, MethodTree method) {
+        return jvm(method) || unit.type.getModifiers().getAnnotations().stream().anyMatch(annotation -> Set.of("Jvm", JVM).contains(annotation.getAnnotationType().toString()));
+    }
+
     private Result run(List<Path> additional, List<CompilationUnitTree> jvmUnits, Path output) throws IOException {
         var main = natives.getFirst();
         for (var unit : natives) {
@@ -247,19 +252,20 @@ final class JavaForms {
             if (unit.type.getKind() != Tree.Kind.RECORD && unit.type.getKind() != Tree.Kind.CLASS) continue;
             for (var method : unit.authored) {
                 var symbol = symbol(unit, method);
-                if (!jvm(method) && symbol.getModifiers().contains(Modifier.PUBLIC) && unit.type.getKind() == Tree.Kind.CLASS && method.getTypeParameters().isEmpty()
+                if (!jvm(unit, method) && symbol.getModifiers().contains(Modifier.PUBLIC) && unit.type.getKind() == Tree.Kind.CLASS && method.getTypeParameters().isEmpty()
                         && (crosses(symbol.getReturnType()) || symbol.getParameters().stream().anyMatch(parameter -> crosses(parameter.asType())))) {
                     boolean interfaces = choice(symbol.getReturnType()) != null || symbol.getParameters().stream().anyMatch(parameter -> choice(parameter.asType()) != null);
                     if (method.getReturnType() == null || interfaces && (!unit.type.getImplementsClause().isEmpty() || !symbol.getModifiers().contains(Modifier.STATIC))) {
                         throw unsupported(unit, method, "a public method or constructor of a native object takes and returns no interface, and a constructor no enum: use a private method, or a static method of the primary source");
                     }
+                    requireSameAgain(unit, method, symbol.getReturnType());
                     converted.add(symbol);
                 }
             }
             if (unit.type.getKind() != Tree.Kind.CLASS) continue;
             var numbers = new HashMap<String, Integer>();
             for (var method : unit.authored) {
-                if (jvm(method) || method.getReturnType() == null || !method.getTypeParameters().isEmpty()) continue;
+                if (jvm(unit, method) || method.getReturnType() == null || !method.getTypeParameters().isEmpty()) continue;
                 var symbol = symbol(unit, method);
                 int number = numbers.merge(method.getName().toString(), 1, Integer::sum);
                 if (symbol.getModifiers().contains(Modifier.PUBLIC) && (number > 1 || symbol.isVarArgs())) converted.add(symbol);
@@ -278,16 +284,16 @@ final class JavaForms {
         while (!waiting.isEmpty()) waiting.remove().run();
         for (var unit : natives) {
             for (var method : unit.authored) {
-                if (method.getTypeParameters().isEmpty() || jvm(method)) continue;
+                if (method.getTypeParameters().isEmpty() || jvm(unit, method)) continue;
                 if (unit.type.getKind() == Tree.Kind.CLASS && !used.contains(symbol(unit, method))) {
                     throw unsupported(unit, method, "no native code calls the generic method " + method.getName() + ", so there are no types to compile it for: call it, or mark it @" + JVM);
                 }
             }
         }
         for (var unit : jvmUnits) tablesInJvm(unit, unit, null);
-        for (var unit : natives) for (var method : unit.authored) if (jvm(method)) tablesInJvm(unit.tree, method, unit.symbol);
+        for (var unit : natives) for (var method : unit.authored) if (jvm(unit, method)) tablesInJvm(unit.tree, method, unit.symbol);
         for (var unit : jvmUnits) fromJvm(unit, unit);
-        for (var unit : natives) for (var method : unit.authored) if (jvm(method)) fromJvm(unit.tree, method);
+        for (var unit : natives) for (var method : unit.authored) if (jvm(unit, method)) fromJvm(unit.tree, method);
 
         Path made = Files.createTempDirectory(Files.createDirectories(output.toAbsolutePath()), "forms-");
         var lines = new HashMap<String, List<String>>();
@@ -446,8 +452,13 @@ final class JavaForms {
         if (type.getKind() == TypeKind.BOOLEAN) return "false";
         if (type.getKind().isPrimitive()) return "(" + type + ") 0";
         var record = recordOf(type);
+        // A String that this record does not have; nothing reads it.
+        if (type.toString().equals("java.lang.String")) return "\"\"";
         // The compiler of native code refuses such a component, with its place.
         if (record == null) return "null";
+        if (RecordConstructors.own(trees, record) instanceof MethodTree own) {
+            throw unsupported(owners.get(record), own, "a sealed interface of native code has a place for this record also in the values without one, and this constructor may refuse the zeros there: use a static method in its place");
+        }
         return record.getRecordComponents().stream().map(component -> zero(component.asType())).collect(Collectors.joining(", ", "new " + record.getQualifiedName() + "(", ")"));
     }
 
@@ -572,6 +583,48 @@ final class JavaForms {
         });
     }
 
+    /**
+     * What makes a record: {@code new}, which gives the components their values and does nothing else in native code, or the static form of
+     * the constructor that the record writes itself.
+     */
+    private String constructor(TypeElement record, ExecutableElement constructor) {
+        var tree = authored.get(constructor);
+        if (tree == null) return "new " + name(record.asType(), false);
+        var unit = owners.get(record);
+        if (jvm(tree)) throw unsupported(unit, tree, "native code makes values of this record, so its constructor cannot be @" + JVM);
+        if (constructor.isVarArgs()) throw unsupported(unit, tree, "a constructor of a record with a variable number of arguments has no native form: use a static method");
+        return FORMS + "." + form("new " + record + constructor, record.getSimpleName() + "_new", name -> () -> {
+            var path = TreePath.getPath(unit.tree, tree);
+            var body = new TreePath(path, tree.getBody());
+            String type = name(record.asType(), false);
+            var components = record.getRecordComponents().stream().map(component -> component.getSimpleName().toString()).toList();
+            boolean compact = !unit.text.substring(start(unit, tree), start(unit, tree.getBody())).stripTrailing().endsWith(")") && tree.getThrows().isEmpty();
+            boolean other = !compact && tree.getBody().getStatements().stream().anyMatch(statement -> statement.toString().startsWith("this("));
+            var copy = new Copy(unit, Map.of(), null, true, constructor);
+            copy.making = record;
+            copy.canonical = !compact && !other;
+            for (var statement : tree.getBody().getStatements()) {
+                // javac writes super() and, after a compact constructor, this.name = name.
+                if (statement.toString().replaceAll("[;\\s]", "").equals("super()") || compact && statement.toString().startsWith("this.")) continue;
+                copy.scan(new TreePath(body, statement), null);
+            }
+            String parameters = constructor.getParameters().stream().map(parameter -> name(parameter.asType(), false) + " " + parameter.getSimpleName()).collect(Collectors.joining(", "));
+            String text = copy.text(start(unit, tree.getBody()) + 1, end(unit, tree.getBody()) - 1);
+            String first = compact || other ? "" : record.getRecordComponents().stream().map(component -> name(component.asType(), false) + " " + component.getSimpleName() + MADE + "; ").collect(Collectors.joining());
+            String last = other ? MADE : "new " + type + components.stream().map(component -> compact ? component : component + MADE).collect(Collectors.joining(", ", "(", ")"));
+            forms.add(new Chunk("static " + type + " " + name + "(" + parameters + ") { " + first + text + " return " + last + "; }", places(unit, tree.getBody())));
+        });
+    }
+
+    /** Ends the name of the variable for a component that a constructor assigns; alone, the record that this(...) made. */
+    private static final String MADE = "made__";
+
+    /** Java makes a record that native code gives it again, with its constructor. */
+    private void requireSameAgain(Unit unit, MethodTree method, TypeMirror given) {
+        var changing = RecordConstructors.changing(trees, given);
+        if (changing != null) throw unsupported(unit, method, changing.getSimpleName() + RecordConstructors.CHANGES);
+    }
+
     private static String flatten(String text) {
         return text.replaceAll("//[^\n]*\n", " ").replaceAll("\\s+", " ");
     }
@@ -579,7 +632,12 @@ final class JavaForms {
     /** A record: its methods are the JVM's, and native code has copies of them. */
     private void record(Unit unit, List<Edit> edits) {
         for (var method : unit.authored) {
-            if (jvm(method) || method.getReturnType() == null) continue;
+            if (method.getReturnType() == null) {
+                constructor(unit.symbol, symbol(unit, method));
+                edits.add(new Edit(start(unit, method), start(unit, method), "@" + JVM + " "));
+                continue;
+            }
+            if (jvm(method)) continue;
             var symbol = symbol(unit, method);
             if (accessor(unit.symbol, symbol) >= 0) throw unsupported(unit, method, "a record of native code keeps the accessor that Java gives it: " + method.getName() + " needs another name");
             if (!method.getTypeParameters().isEmpty()) throw unsupported(unit, method, GENERIC_MEMBER);
@@ -607,7 +665,7 @@ final class JavaForms {
         boolean constructed = false;
         for (var member : unit.type.getMembers()) {
             if (member instanceof MethodTree method) {
-                if (!unit.authored.contains(method) || jvm(method)) continue;
+                if (!unit.authored.contains(method) || jvm(unit, method)) continue;
                 if (!method.getTypeParameters().isEmpty()) {
                     if (!symbol(unit, method).getModifiers().contains(Modifier.STATIC)) throw unsupported(unit, method, "a generic method of native code is static");
                     edits.add(new Edit(start(unit, method), end(unit, method), ""));
@@ -994,7 +1052,6 @@ final class JavaForms {
 
     private String twinText(Unit unit) {
         var record = unit.symbol;
-        for (var method : unit.authored) if (method.getReturnType() == null) throw unsupported(unit, method, "a record that holds an enum has no constructor of its own in native code");
         var components = record.getRecordComponents();
         String open = record.getModifiers().contains(Modifier.PUBLIC) ? "public " : "", type = record.getQualifiedName().toString(), name = twinName(record);
         return "/** Generated: a value of " + record.getSimpleName() + " in native code. */ " + open + "record " + name + "(" + components.stream()
@@ -1101,6 +1158,9 @@ final class JavaForms {
         private final List<Edit> edits = new ArrayList<>();
         private final Map<Element, Bound> patterns = new HashMap<>();
         private Set<Element> assigned;
+        /** The record of a constructor that becomes a static method; canonical: one that gives each component its value. */
+        private TypeElement making;
+        private boolean canonical;
         /** The types that a return and a yield give; an empty one for a lambda. */
         private final ArrayDeque<java.util.Optional<TypeMirror>> results = new ArrayDeque<>(), yields = new ArrayDeque<>();
 
@@ -1215,6 +1275,7 @@ final class JavaForms {
         }
 
         @Override public Void visitReturn(ReturnTree ret, Void ignored) {
+            if (making != null && ret.getExpression() == null && results.size() == 1) throw refused(ret, "a constructor of a record in native code ends at its end: use else in place of return");
             give(ret.getExpression(), results.peek().orElse(null));
             return null;
         }
@@ -1262,7 +1323,11 @@ final class JavaForms {
         }
 
         @Override public Void visitNewClass(NewClassTree creation, Void ignored) {
-            scan(creation.getIdentifier(), null);
+            if (trees.getElement(getCurrentPath()) instanceof ExecutableElement own && authored.containsKey(own) && recordOf(trees.getTypeMirror(getCurrentPath())) instanceof TypeElement record) {
+                edits.add(new Edit(start(unit, creation), end(unit, creation.getIdentifier()), constructor(record, own)));
+            } else {
+                scan(creation.getIdentifier(), null);
+            }
             order(trees.getElement(getCurrentPath()) instanceof ExecutableElement one ? one : null, null, creation.getArguments());
             var constructor = trees.getElement(getCurrentPath()) instanceof ExecutableElement one ? one : null;
             for (int index = 0; index < creation.getArguments().size(); index++) {
@@ -1350,6 +1415,10 @@ final class JavaForms {
 
         @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
             var element = trees.getElement(getCurrentPath());
+            if (making != null && (name.getName().contentEquals("this") || element != null && making.equals(element.getEnclosingElement()) && element.getKind() == ElementKind.FIELD
+                    && !element.getModifiers().contains(Modifier.STATIC))) {
+                throw refused(name, "a constructor of a record in native code uses its parameters: the record is there when it has ended");
+            }
             if (element == null) return null;
             if (patterns.get(element) instanceof Bound pattern) {
                 replace(name, value(pattern));
@@ -1390,6 +1459,10 @@ final class JavaForms {
 
         @Override public Void visitMemberSelect(MemberSelectTree select, Void ignored) {
             var element = trees.getElement(getCurrentPath());
+            if (canonical && select.getExpression().toString().equals("this") && element instanceof VariableElement) {
+                replace(select, select.getIdentifier() + MADE);
+                return null;
+            }
             if (choices.containsKey(element) || element instanceof TypeElement named && (enumOf(named.asType()) != null || twin(recordOf(named.asType())))) {
                 replace(select, name(element.asType(), getCurrentPath().getParentPath().getLeaf() instanceof ParameterizedTypeTree));
                 return null;
@@ -1445,6 +1518,20 @@ final class JavaForms {
         @Override public Void visitMethodInvocation(MethodInvocationTree call, Void ignored) {
             var chosen = call.getMethodSelect();
             if (!(trees.getElement(getCurrentPath()) instanceof ExecutableElement target)) return super.visitMethodInvocation(call, ignored);
+            if (target.getSimpleName().contentEquals("requireNonNull") && target.getEnclosingElement().toString().equals("java.util.Objects") && enumOf(type(call.getArguments().getFirst())) instanceof TypeElement type) {
+                if (target.getParameters().size() > 1) throw refused(call, "requireNonNull of an enum has no message in native code: test for null with if, and throw the exception");
+                replace(call.getMethodSelect(), checkedName(type));
+                scan(call.getArguments(), null);
+                return null;
+            }
+            if (making != null && call.getMethodSelect().toString().equals("this")) {
+                replace(call.getMethodSelect(), name(making.asType(), false) + " " + MADE + " = " + constructor(making, target));
+                arguments(call, target);
+                return null;
+            }
+            if (making != null && call.getMethodSelect() instanceof IdentifierTree && !target.getModifiers().contains(Modifier.STATIC)) {
+                throw refused(call, "a constructor of a record in native code calls no method of the record that it makes: make " + target.getSimpleName() + " static");
+            }
             var tree = authored.get(target);
             var receiver = chosen instanceof MemberSelectTree select ? select.getExpression() : null;
             order(target, target.getModifiers().contains(Modifier.STATIC) ? null : receiver, call.getArguments());
