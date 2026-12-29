@@ -215,6 +215,61 @@ final class RustRegionSource {
         return signature.result().equals(TEXT_RESULT);
     }
 
+    /** Whether a type is a record with a String, or an array of such records. */
+    static boolean texts(Type type) {
+        return type instanceof ValueRecord record ? record.texts() : type instanceof OwnedArray array && texts(array.element());
+    }
+
+    /**
+     * The signature with which a record that has a String crosses: its parts are parameters, each String as any String parameter,
+     * and a record result is an array of one record, which crosses as bytes. encodes: for a record without a String too.
+     */
+    static Signature inParts(Signature signature, boolean encodes) {
+        var parameters = new java.util.ArrayList<Type>();
+        for (var type : signature.parameters()) {
+            if (texts(type)) parts((ValueRecord) type, parameters);
+            else parameters.add(type);
+        }
+        boolean one = signature.result() instanceof ValueRecord && (encodes || texts(signature.result()));
+        return new Signature(one ? new OwnedArray(signature.result()) : signature.result(), parameters);
+    }
+
+    private static void parts(ValueRecord record, List<Type> parts) {
+        for (var field : record.fields()) {
+            if (field instanceof ValueRecord nested) parts(nested, parts);
+            else parts.add(field.equals(ValueRecord.TEXT) ? NativeIr.Text.TYPE : field);
+        }
+    }
+
+    private static String fromParts(ValueRecord record, int[] next) {
+        var fields = new java.util.ArrayList<String>();
+        for (int index = 0; index < record.fields().size(); index++) {
+            var field = record.fields().get(index);
+            fields.add("field" + index + ": " + (field instanceof ValueRecord nested ? fromParts(nested, next)
+                    : field.equals(ValueRecord.TEXT) ? "RjcText::from(arg" + next[0]++ + ")" : "arg" + next[0]++));
+        }
+        return record.name() + " { " + String.join(", ", fields) + " }";
+    }
+
+    /** A function with the signature of {@link #inParts} that calls target. parameters: the Rust types that target takes. */
+    static void inParts(StringBuilder generated, String adapter, String target, Signature signature, List<Type> parameters, boolean encodes,
+                        boolean fallible, String receiver) {
+        var crossing = inParts(new Signature(signature.result(), parameters), encodes);
+        var declared = new java.util.ArrayList<String>();
+        var passed = new java.util.ArrayList<String>();
+        if (receiver != null) {
+            declared.add("this: &mut " + receiver);
+            passed.add("this");
+        }
+        for (int index = 0; index < crossing.parameters().size(); index++) declared.add("arg" + index + ": " + type(crossing.parameters().get(index)));
+        int[] next = {0};
+        for (var type : parameters) passed.add(texts(type) ? fromParts((ValueRecord) type, next) : "arg" + next[0]++);
+        String result = type(crossing.result()), call = target + "(" + String.join(", ", passed) + ")" + (fallible ? "?" : "");
+        if (!crossing.result().equals(signature.result())) call = "vec![" + call + "]";
+        generated.append("\n#[allow(clippy::all)]\nfn ").append(adapter).append("(").append(String.join(", ", declared)).append(") -> ")
+                .append(fallible ? "Result<" + result + ", JavaFault>" : result).append(" {\n    ").append(fallible ? "Ok(" + call + ")" : call).append("\n}\n");
+    }
+
     /** Whether Java receives an array of records, or of arrays: as bytes, from which the binding makes the array. */
     static boolean encodedResult(Signature signature) {
         return signature.result() instanceof OwnedArray array && !array.fixed() && !(array.element() instanceof Primitive);
@@ -250,6 +305,11 @@ final class RustRegionSource {
             if (rows) element = ((OwnedArray) element).element();
             var put = new StringBuilder();
             int bytes = put(put, element, "item");
+            // The size of a text differs, so that the number of records must be written.
+            if (texts(element) && !rows) {
+                rows = true;
+                value = "vec![" + value + "]";
+            }
             return (rows ? "__rjc_rows_put(" : "__rjc_items_put(") + value + ", " + bytes + ", |item, out| {" + put + " })";
         }
         if (arrayResult(signature) != null) return "__rjc_array_put(" + value + ")";
@@ -262,6 +322,10 @@ final class RustRegionSource {
             int bytes = 0;
             for (int index = 0; index < record.fields().size(); index++) bytes += put(code, record.fields().get(index), value + ".field" + index);
             return bytes;
+        }
+        if (type.equals(ValueRecord.TEXT)) {
+            code.append(" out.extend_from_slice(&(").append(value).append(".view().len() as i32).to_ne_bytes()); out.extend_from_slice(").append(value).append(".view().as_bytes());");
+            return 4;
         }
         if (type == Primitive.BOOL) code.append(" out.push(").append(value.equals("item") ? "*item" : value).append(" as u8);");
         else code.append(" out.extend_from_slice(&").append(value).append(".to_ne_bytes());");

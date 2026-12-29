@@ -2071,6 +2071,10 @@ public final class RustKernelEmitter {
                         + "records, arrays of numbers or char and slices of primitives; its constructor primitives; a public method returns a primitive, a String, an array, a record or nothing, "
                         + "a private one also a Rust library value that it made, and takes arrays too");
             }
+            if (exported && symbol.getParameters().stream().anyMatch(parameter -> record(parameter.asType()) != null && record(parameter.asType()).layout().texts())
+                    && symbol.getParameters().stream().anyMatch(parameter -> objectReference(parameter.asType()) != null)) {
+                throw unsupported(method, "a method of a native object that Java gives a record with a String takes no other native object: pass the parts of the record");
+            }
             boolean slices = symbol.getParameters().stream()
                     .anyMatch(parameter -> exported && lentArray(parameter.asType()) || RustRegionSource.SliceParameter.of(valueType(parameter.asType())) != null);
             if (slices && symbol.getParameters().stream().anyMatch(parameter -> objectReference(parameter.asType()) != null
@@ -2146,6 +2150,14 @@ public final class RustKernelEmitter {
                 carried.add(received != null ? Primitive.I64 : lentSlice(java) != null ? lentSlice(java) : parameter.type());
             }
             var signature = new Signature(graph.signature().result(), carried);
+            boolean parts = inParts(signature);
+            if (parts) {
+                boolean encodes = encodes(symbol);
+                RustRegionSource.inParts(generated, rustName + "_parts", rustName, signature, own.stream().map(Local::type).toList(), encodes, fallible, object.struct());
+                rustName += "_parts";
+                signature = RustRegionSource.inParts(signature, encodes);
+                while (structs.size() < signature.parameters().size()) structs.add(null);
+            }
             String initial = !constructor ? null : object.struct() + "::rjc_initial()";
             var passedArguments = new ArrayList<String>();
             var bindingTypes = new ArrayList<Type>();
@@ -2197,7 +2209,8 @@ public final class RustKernelEmitter {
                         encoded(symbol) ? decoded(symbol.getReturnType()) : javaRecord, encoded(symbol) ? Binding.ENCODED : slots));
                 return;
             }
-            var javaTypes = new ArrayList<>(IntStream.range(0, own.size()).mapToObj(index -> structs.get(index) == null
+            boolean named = parts && RustRegionSource.hasSlices(signature);
+            var javaTypes = named ? new ArrayList<>(passedTypes) : new ArrayList<>(IntStream.range(0, own.size()).mapToObj(index -> structs.get(index) == null
                     ? lentSlice(symbol.getParameters().get(index)) instanceof RustValue lent ? sliceClass(lent) : symbol.getParameters().get(index).asType().toString() : "long").toList());
             if (RustRegionSource.hasSlices(signature)) {
                 // The address of the object goes first, as one more primitive, and the arrays follow the slice rules.
@@ -2211,10 +2224,16 @@ public final class RustKernelEmitter {
                 generated.append(RustRegionSource.objectExport(abi, name, rustName, signature, fallible, initial, object.struct(), structs));
             }
             if (!packaged) return;
-            var arguments = new ArrayList<>(symbol.getParameters().stream().map(parameter -> parameter.getSimpleName().toString()).toList());
+            var arguments = named ? passedArguments : new ArrayList<>(symbol.getParameters().stream().map(parameter -> parameter.getSimpleName().toString()).toList());
             checkArgumentNames(method, symbol);
+            if (named) {
+                var withHandle = new ArrayList<Type>(List.of(Primitive.I64));
+                withHandle.addAll(bindingTypes);
+                signature = new Signature(signature.result(), withHandle);
+                if (withHandle.size() > NativeSignature.MAX_SCALAR_PARAMETERS) throw unsupported(method, "too many native parameters");
+            }
             // The class the JVM sees passes the handle of each object, checked as its own is.
-            for (int index = 0; index < arguments.size(); index++) {
+            for (int index = 0; !named && index < arguments.size(); index++) {
                 if (structs.get(index) != null) arguments.set(index, arguments.get(index) + ".__rjc.use()");
                 else if (lentSlice(symbol.getParameters().get(index)) instanceof RustValue lent) arguments.set(index, sliceOf(lent, arguments.get(index)));
             }
@@ -2299,6 +2318,11 @@ public final class RustKernelEmitter {
                     fallible = true;
                 }
                 var crossing = kernel.entry() && packaged ? crossing(symbol, region.signature()) : region.signature();
+                if (kernel.entry() && inParts(crossing)) {
+                    RustRegionSource.inParts(generated, rustName + "_parts", rustName, crossing, crossing.parameters(), false, fallible, null);
+                    rustName += "_parts";
+                    crossing = RustRegionSource.inParts(crossing, false);
+                }
                 if (kernel.entry() && crossing.result() instanceof ValueRecord returned && RustRegionSource.packed(returned)) {
                     var packed = RustRegionSource.recordPacked(generated, rustName + "_packed", rustName, crossing, fallible, null);
                     generated.append(RustRegionSource.hasSlices(packed) || RustRegionSource.carriesParts(packed)
@@ -2326,7 +2350,7 @@ public final class RustKernelEmitter {
             // A region over an owned array or a reduction is written inside its export.
             String root = function ? rustName : exported(text, rustName);
             boolean primitives = !ofObject(symbol) && !fallible && kernel.entry() && kernel.scalar() != null && !kernel.ownedFlow()
-                    && (kernel.scalar().signature().result() instanceof Primitive || kernel.scalar().signature().result() instanceof ValueRecord)
+                    && (kernel.scalar().signature().result() instanceof Primitive || kernel.scalar().signature().result() instanceof ValueRecord whole && !whole.texts())
                     && kernel.scalar().signature().parameters().stream().allMatch(Primitive.class::isInstance);
             long start = trees.getSourcePositions().getStartPosition(unit, kernel.method());
             return new GuaranteeCheck.Method(name, unit.getSourceFile().getName() + ":" + unit.getLineMap().getLineNumber(start),
@@ -2409,6 +2433,11 @@ public final class RustKernelEmitter {
             return (files.containsKey(method) || entries.contains(method)) && !rustNames.get(method).equals("rjc_" + name) ? method.getEnclosingElement().getSimpleName() + "_" + name : name;
         }
 
+        /** Whether a record with a String goes between Java and the method, which is then called through a function that takes its parts. */
+        private static boolean inParts(Signature signature) {
+            return signature.result() instanceof ValueRecord record && record.texts() || signature.parameters().stream().anyMatch(RustRegionSource::texts);
+        }
+
         void addBinding(Kernel kernel, NativeSignature abi, List<Binding> bindings) {
             var method = kernel.method();
             var arguments = kernel.symbol().getParameters().stream().map(parameter -> parameter.getSimpleName().toString()).toList();
@@ -2436,7 +2465,7 @@ public final class RustKernelEmitter {
                 for (var parameter : kernel.symbol().getParameters()) {
                     carry(parameter, passed, carried, carriedTypes);
                 }
-                Type result = signature.result();
+                Type result = RustRegionSource.inParts(signature, false).result();
                 if (result instanceof ValueRecord returned && RustRegionSource.packed(returned)) {
                     slots = Binding.PACKED;
                     record = javaPacked(kernel.symbol().getReturnType(), new int[1]);
@@ -2619,11 +2648,35 @@ public final class RustKernelEmitter {
         }
 
         private boolean encoded(ExecutableElement symbol) {
+            if (record(symbol.getReturnType()) instanceof NativeRecord record) return record.layout().texts() || encodes(symbol);
             return receives(symbol.getReturnType()) && !((ArrayType) symbol.getReturnType()).getComponentType().getKind().isPrimitive();
+        }
+
+        /** A method of a native object that takes a String in a record gives any record as bytes: its export has the form for slices. */
+        private boolean encodes(ExecutableElement symbol) {
+            return ofObject(symbol) && symbol.getParameters().stream().anyMatch(parameter -> record(parameter.asType()) != null && record(parameter.asType()).layout().texts());
+        }
+
+        /** The Java expression that reads a value, with the texts in it, from the RustBytes {@code __rjc_read}. */
+        private String readElement(TypeMirror type) {
+            if (type.toString().equals("java.lang.String")) return "__rjc_read.getText()";
+            if (Primitive.from(type.getKind()) instanceof Primitive primitive) {
+                return "__rjc_read.get" + Character.toUpperCase(primitive.javaType.charAt(0)) + primitive.javaType.substring(1) + "()";
+            }
+            return record(type).made(type.toString()) + record(type).components().stream().map(component -> readElement(component.asType())).collect(Collectors.joining(", ")) + ")";
         }
 
         /** The Java statements that make an array of records or of arrays from the bytes of RustRegionSource.resultBits; null for another result. */
         private String decoded(TypeMirror type) {
+            String reader = "dev.rjc.runtime.bridge.RustBytes __rjc_read = new dev.rjc.runtime.bridge.RustBytes(__rjc_bytes); ";
+            if (record(type) != null) return reader + (record(type).layout().texts() ? "__rjc_read.getLong(); " : "") + "return " + readElement(type) + ";";
+            if (type instanceof ArrayType texts && RustRegionSource.texts(elementType(texts))) {
+                boolean nested = texts.getComponentType() instanceof ArrayType;
+                var one = nested ? ((ArrayType) texts.getComponentType()).getComponentType() : texts.getComponentType();
+                String each = one + "[] __rjc_each = new " + one + "[__rjc_read.getInt()]; for (int __rjc_i = 0; __rjc_i < __rjc_each.length; __rjc_i++) { __rjc_each[__rjc_i] = " + readElement(one) + "; } ";
+                return reader + (nested ? one + "[][] __rjc_all = new " + one + "[__rjc_read.getInt()][]; for (int __rjc_row = 0; __rjc_row < __rjc_all.length; __rjc_row++) { "
+                        + each + "__rjc_all[__rjc_row] = __rjc_each; } return __rjc_all;" : "__rjc_read.getInt(); " + each + "return __rjc_each;");
+            }
             if (!receives(type) || ((ArrayType) type).getComponentType().getKind().isPrimitive()) return null;
             var component = ((ArrayType) type).getComponentType();
             boolean rows = component instanceof ArrayType;
@@ -2760,10 +2813,6 @@ public final class RustKernelEmitter {
         }
 
         private Kernel method(MethodTree method, boolean packaged, boolean exported, boolean reduction) {
-            if (exported && element(method) instanceof ExecutableElement crossing && java.util.stream.Stream.concat(java.util.stream.Stream.of(crossing.getReturnType()),
-                    crossing.getParameters().stream().map(VariableElement::asType)).anyMatch(type -> record(type) != null && record(type).layout().texts())) {
-                throw unsupported(method, "a record with a String does not go between Java and native code yet: make the method private, and pass the parts of the record");
-            }
             if (element(method) instanceof ExecutableElement member && ofObject(member)) {
                 return objectMethod(method, member, exported);
             }

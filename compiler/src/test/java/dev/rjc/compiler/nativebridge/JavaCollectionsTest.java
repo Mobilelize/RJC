@@ -205,7 +205,6 @@ class JavaCollectionsTest {
         cases.put("N n = new N(null); return n.s().length();", "is never null in native code");
         cases.put("return (\"\" + new M(1)).length();", "a toString of its own");
         cases.put("return new N(\"a\").equals(new R(1)) ? 1 : 0;", "is another type than");
-        cases.put("return 1; } public static N give(int x) { return new N(\"a\");", "does not go between Java and native code yet");
         cases.put("Set<R> s = new TreeSet<>(); s.add(new R(x)); return s.size();", "no compareTo in native code");
         for (var entry : cases.entrySet()) {
             Path source = Files.writeString(directory.resolve("Refused.java"), "import java.util.*;\n"
