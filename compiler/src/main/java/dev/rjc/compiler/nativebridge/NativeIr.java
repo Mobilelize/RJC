@@ -44,7 +44,7 @@ final class NativeIr {
          * only a borrow of a collection makes; its initial value is {@link #ASSIGNED}). rustc
          * requires that the local is assigned before it is read, as javac does.
          */
-        boolean inferred() { return rust.contains(", _>") || initial.equals(ASSIGNED); }
+        boolean inferred() { return rust.contains(", _>") || initial.equals(ASSIGNED) || rust.startsWith("RjcShared<"); }
 
         /** The initial value of a type that has none: a local of it starts unassigned. */
         static final String ASSIGNED = "<assigned before use>";
@@ -159,7 +159,7 @@ final class NativeIr {
 
         /** Whether a record in it or itself has a String, so that a copy is a clone() and it has no form for Java. */
         boolean texts() {
-            return fields.stream().anyMatch(field -> field.equals(TEXT) || field instanceof ValueRecord nested && nested.texts());
+            return fields.stream().anyMatch(field -> field.equals(TEXT) || JavaShared.is(field) || field instanceof ValueRecord nested && nested.texts());
         }
 
         private static final int MAX_INLINE_BYTES = 4096;
@@ -177,7 +177,7 @@ final class NativeIr {
             if (fields.isEmpty()) throw new InvalidIr("a native record needs one or more value fields");
             int bytes = 0;
             for (var field : fields) {
-                if (!field.equals(TEXT)) requireValue(field);
+                if (!field.equals(TEXT) && !JavaShared.is(field)) requireValue(field);
                 bytes = align(bytes, alignment(field)) + size(field);
                 if (bytes > MAX_INLINE_BYTES) throw new InvalidIr("inline record exceeds 4096 bytes");
             }
@@ -191,6 +191,7 @@ final class NativeIr {
             case Primitive primitive -> primitive.bytes;
             case ValueRecord record -> record.bytes();
             case RustValue text when text.equals(ValueRecord.TEXT) -> 16;
+            case RustValue whole when JavaShared.is(whole) -> 8;
             default -> throw new InvalidIr("storage requires an inline value");
         };
     }
@@ -418,7 +419,7 @@ final class NativeIr {
         boolean indexedRead() {
             return (base.type() instanceof OwnedArray || base.type() instanceof Slice slice && slice.stableStorage())
                     && !projections.isEmpty() && projections.getFirst() instanceof Index
-                    && (type() instanceof Primitive || type() instanceof ValueRecord || type().equals(ValueRecord.TEXT));
+                    && (type() instanceof Primitive || type() instanceof ValueRecord || type().equals(ValueRecord.TEXT) || JavaShared.is(type()));
         }
 
         private static Type projectedType(Local base, List<Projection> path) {

@@ -1381,14 +1381,20 @@ final class JavaScalarControlFlow {
         ExpressionTree source = repeat.getExpression();
         while (source instanceof ParenthesizedTree grouped) source = grouped.getExpression();
         Local array = source instanceof IdentifierTree || thisField(source) ? names.get(element.apply(source)) : null;
+        // for (T item : map.get(key)) by a variable: Java's exception when it is null.
+        if (array != null && JavaCollections.boxed(array.type())) array = null;
         boolean named = array != null;
         var view = types == null ? null : JavaCollections.view(source, types);
         if (view != null) {
             ExpressionTree map = view.map();
             while (map instanceof ParenthesizedTree grouped) map = grouped.getExpression();
             array = map instanceof IdentifierTree || thisField(map) ? names.get(element.apply(map)) : null;
+            if (array != null && JavaCollections.boxed(array.type())) array = null;
             named = array != null;
-            if (!named) array = keep(expression(map), output);
+            if (!named || JavaShared.is(array.type())) {
+                array = keep(expression(map), output);
+                named = false;
+            }
             walk(label, repeat, array, named, view.owner(), output);
             return;
         }
@@ -1396,6 +1402,11 @@ final class JavaScalarControlFlow {
         if (!named) {
             var value = expression(source);
             if (value.type() instanceof OwnedArray || value.type() instanceof Slice && value instanceof Borrow) array = keep(value, output);
+        }
+        // The collection may get another name in the loop, or none: the loop keeps its own.
+        if (named && JavaShared.is(array.type())) {
+            array = keep(new Read(array), output);
+            named = false;
         }
         if (!named && array == null) {
             var value = expression(source);
@@ -1494,7 +1505,6 @@ final class JavaScalarControlFlow {
         var place = keep(call.apply("start", List.of()), output);
         if (view.equals("EntrySet")) {
             loops.put(variable, on);
-            refuseKept(repeat, variable);
         }
         var target = new Target(label, labels++, labels++, true);
         targets.add(target);
@@ -1515,25 +1525,6 @@ final class JavaScalarControlFlow {
         if (target.continued) iteration.add(new Scope(target.next, statements));
         else iteration.addAll(statements);
         output.add(new Loop(target.exit, iteration, line(repeat)));
-    }
-
-    /**
-     * The variable of a loop over entrySet() stands for a place in the map, so it is only asked for its key and value. After the body
-     * put a new key or removed one, the place may be another's: RjcMap::at ends the program's call with a message then.
-     */
-    private void refuseKept(EnhancedForLoopTree repeat, Element entry) {
-        new TreeScanner<Void, Void>() {
-            @Override public Void visitMemberSelect(com.sun.source.tree.MemberSelectTree select, Void ignored) {
-                return select.getExpression() instanceof IdentifierTree name && entry.equals(element.apply(name)) ? null : super.visitMemberSelect(select, ignored);
-            }
-
-            @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
-                if (entry.equals(element.apply(name))) {
-                    throw diagnostic.apply(name, "the entry of a loop is asked for its key and value in native code, and not kept or given away: keep the key and the value");
-                }
-                return null;
-            }
-        }.scan(repeat.getStatement(), null);
     }
 
     /**
@@ -1734,6 +1725,12 @@ final class JavaScalarControlFlow {
         }
         if (statement instanceof CompoundAssignmentTree assignment && text(assignment)) {
             var place = destination(assignment.getVariable());
+            if (JavaCollections.boxed(place.type()) && ((RustValue) place.type()).rust().equals("RjcBox<String>")) {
+                // A String that may be null, and then adds the text null.
+                var all = new ArrayList<Expr>(List.of(new StaticCall("__rjc_box_view", new Signature(new RustValue("RjcBox<&str>", "None"), List.of(place.type())), List.of(new Read(place)))));
+                all.addAll(parts(assignment.getExpression()));
+                return store(place, null, new StaticCall("__rjc_box", new Signature(place.type(), List.of(RustRegionSource.TEXT_RESULT)), List.of(RustRegionSource.ownText(TextJoins.join(all))), false, StaticCall.Moves.ALL));
+            }
             if (!place.type().equals(RustRegionSource.TEXT_RESULT)) throw diagnostic.apply(statement, "native code joins a text to a String variable of the method");
             var parts = parts(assignment.getExpression());
             if (parts.isEmpty()) return discarded(new StaticCall("core::convert::identity", new Signature(TextJoins.NOTHING, List.of()), List.of()));

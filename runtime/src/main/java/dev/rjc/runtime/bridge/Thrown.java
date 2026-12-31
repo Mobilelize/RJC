@@ -32,7 +32,9 @@ public enum Thrown {
     /** Also what a call of native code of an optional JAR ends with when that JAR is missing (NativeApi). New ones stand last: the position is part of the ABI. */
     NO_CLASS_DEF_FOUND(NoClassDefFoundError.class, NoClassDefFoundError::new),
     /** A native method that calls itself too often (stack.rs, RJC_KIND_STACK_OVERFLOW). */
-    STACK_OVERFLOW(StackOverflowError.class, StackOverflowError::new);
+    STACK_OVERFLOW(StackOverflowError.class, StackOverflowError::new),
+    /** An exception class of the program: generated Java code makes it from the message. */
+    PROGRAM(ProgramError.class, ProgramError::new);
 
     private final Class<? extends Throwable> type;
     private final Function<String, Throwable> maker;

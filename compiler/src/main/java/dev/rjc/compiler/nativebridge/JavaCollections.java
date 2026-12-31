@@ -123,7 +123,7 @@ final class JavaCollections {
             List.listIterator() = RjcList::iterator
             List.listIterator(int) = RjcList::iterator_at?
             List.copyOf(Collection) = static& RjcList::copy_of?
-            List.toString() - no text of a list in native code yet: join its elements in a loop
+            List.toString() = &RjcList::whole
             List.stream() - no streams in native code yet: write the loop
             List.parallelStream() - no streams in native code yet: write the loop
             List.spliterator() - no streams in native code yet: write the loop
@@ -218,7 +218,7 @@ final class JavaCollections {
             Map.tailMap(Object,boolean) - a second view of one collection, which its one owner in native code excludes: go over all of it and test the element
             Map.subMap(Object,Object) - a second view of one collection, which its one owner in native code excludes: go over all of it and test the element
             Map.subMap(Object,boolean,Object,boolean) - a second view of one collection, which its one owner in native code excludes: go over all of it and test the element
-            Map.toString() - no text of a collection in native code yet: join its elements in a loop
+            Map.toString() = &RjcMap::whole
             Map.clone() - it gives an Object: write a new collection from this one
             HashSet.<init>() = static RjcMap::hash
             HashSet.<init>(int) = static RjcMap::hash_sized?
@@ -280,7 +280,7 @@ final class JavaCollections {
             Set.toArray() - native code has no array of Object: write a loop into an array
             Set.toArray(Object[]) - native code has no array of Object: write a loop into an array
             Set.toArray(IntFunction) - native code has no array of Object: write a loop into an array
-            Set.toString() - no text of a collection in native code yet: join its elements in a loop
+            Set.toString() = &RjcMap::whole
             Set.clone() - it gives an Object: write a new collection from this one
             KeySet.size() = &RjcMap::size
             KeySet.isEmpty() = &RjcMap::is_empty
@@ -300,7 +300,7 @@ final class JavaCollections {
             KeySet.toArray() - native code has no array of Object: write a loop into an array
             KeySet.toArray(Object[]) - native code has no array of Object: write a loop into an array
             KeySet.toArray(IntFunction) - native code has no array of Object: write a loop into an array
-            KeySet.toString() - no text of a collection in native code yet: join its elements in a loop
+            KeySet.toString() - copy the keys: new ArrayList<>(map.keySet()).toString()
             KeySet.clone() - it gives an Object: write a new collection from this one
             Values.size() = &RjcMap::size
             Values.isEmpty() = &RjcMap::is_empty
@@ -325,7 +325,7 @@ final class JavaCollections {
             Entry.setValue(Object) = &RjcEntry::set_value?
             Entry.equals(Object) = &RjcEntry::same_entry
             Entry.hashCode() = &RjcEntry::entry_hash
-            Entry.toString() - no text of a mapping in native code yet: join its key and value
+            Entry.toString() = &RjcEntry::whole
             Entry.comparingByKey() - native code sorts no mappings yet: sort the keys
             Entry.comparingByKey(Comparator) - native code sorts no mappings yet: sort the keys
             Entry.comparingByValue() - native code sorts no mappings yet: sort the keys by map.get
@@ -405,7 +405,7 @@ final class JavaCollections {
             Queue.toArray() - native code has no array of Object: write a loop into an array
             Queue.toArray(Object[]) - native code has no array of Object: write a loop into an array
             Queue.toArray(IntFunction) - native code has no array of Object: write a loop into an array
-            Queue.toString() - no text of a collection in native code yet: join its elements in a loop
+            Queue.toString() = &RjcQueue::whole
             Queue.clone() - it gives an Object: write a new collection from this one
 
             Collections.sort(List) = static RjcList::sort?
@@ -430,7 +430,7 @@ final class JavaCollections {
     private static final Map<String, Method> METHODS = new HashMap<>();
     /** The arguments that are only read, as function#position: a receiver, and every list that is not the first. */
     private static final Set<String> READING = new java.util.HashSet<>(Set.of("RjcList::changes#0", "RjcList::size#0", "RjcList::step#0",
-            "RjcMap::keys#0", "RjcMap::values#0", "RjcMap::key_at#1", "RjcMap::value_at#1", "RjcMap::set_at#1", "__rjc_held#0", "__rjc_held_text#0", "__rjc_copied#0", "__rjc_box_view#0", "__rjc_none_in#0"));
+            "RjcEntry::whole#0", "RjcMap::keys#0", "RjcMap::values#0", "RjcMap::key_at#1", "RjcMap::value_at#1", "RjcMap::set_at#1", "RjcList::whole#0", "RjcMap::whole#0", "RjcQueue::whole#0", "RjcMap::entries#0", "RjcMap::entry_at#0", "RjcMap::entry_at#1", "__rjc_held#0", "__rjc_held_text#0", "__rjc_copied#0", "__rjc_box_view#0", "__rjc_none_in#0"));
 
     static {
         for (String type : List.of("RjcMap", "RjcQueue")) {
@@ -480,7 +480,7 @@ final class JavaCollections {
     /** The Rust type of a collection without its arguments, also of one that a helper method received; null for any other type. */
     static String kind(NativeIr.Type type) {
         if (!(type instanceof RustValue value)) return null;
-        String rust = value.rust().replaceFirst("^&(mut )?", "");
+        String rust = value.rust().replaceFirst("^&(mut )?", "").replaceFirst("^RjcShared<", "");
         for (String kind : List.of("RjcList", "RjcMap", "RjcQueue")) if (rust.startsWith(kind + "<")) return kind;
         return null;
     }
@@ -488,7 +488,7 @@ final class JavaCollections {
     /** RjcBox of a type: a reference that may be null. */
     static RustValue box(NativeIr.Type type) {
         return new RustValue("RjcBox<" + RustRegionSource.type(type) + ">", "None",
-                type instanceof RustValue value && value.access() != RustValue.Access.COPY || type instanceof NativeIr.ValueRecord record && record.texts() ? RustValue.Access.OWNED : RustValue.Access.COPY);
+                type instanceof RustValue value && value.access() != RustValue.Access.COPY || JavaShared.is(type) || type instanceof NativeIr.ValueRecord record && record.texts() ? RustValue.Access.OWNED : RustValue.Access.COPY);
     }
 
     static boolean boxed(NativeIr.Type type) {
@@ -500,11 +500,34 @@ final class JavaCollections {
 
     /** The call of a function without a receiver of its own, or on a collection. */
     static StaticCall call(String rustName, NativeIr.Type result, List<NativeIr.Expr> arguments, boolean fallible, StaticCall.Moves moves) {
+        if (JavaShared.is(result) && MADE.matcher(rustName).matches()) {
+            return (StaticCall) JavaShared.made(call(rustName, JavaShared.inside(result), arguments, fallible, moves));
+        }
+        if (arguments.stream().anyMatch(JavaShared::part)) {
+            String function = rustName;
+            java.util.function.IntPredicate reads = index -> READING.contains(function + "#" + index);
+            java.util.function.IntPredicate collections = index -> reads.test(index) && index > 0 && !arguments.get(index).type().equals(AT) || index == 0 && !arguments.isEmpty() && kind(arguments.getFirst().type()) != null
+                    && (function.startsWith(kind(arguments.getFirst().type()) + "::") || reads.test(0)) || index == 0 && reads.test(0);
+            if (java.util.stream.IntStream.range(0, arguments.size()).anyMatch(index -> collections.test(index) && JavaShared.part(arguments.get(index)))) {
+                return JavaShared.call(rustName, result, arguments, fallible, collections, reads);
+            }
+        }
         // Where nothing else says it (new ArrayList<Integer>().size()), rustc needs the type of the elements.
         if (kind(result) != null && ((RustValue) result).owned() && rustName.startsWith(kind(result) + "::") && (arguments.isEmpty() || kind(arguments.getFirst().type()) == null)) {
             rustName = rustName.replace("::", "::" + ((RustValue) result).rust().substring(kind(result).length()) + "::");
         }
         return new StaticCall(rustName, new NativeIr.Signature(result, arguments.stream().map(NativeIr.Expr::type).toList()), arguments, fallible, moves);
+    }
+
+    /** The functions that give a new collection. */
+    private static final Pattern MADE = Pattern.compile("Rjc(List|Map|Queue)::(new|sized|copied|copy_of|copies|fixed|hash\\w*|linked\\w*|tree\\w*|set_copy_of|array\\w*|heap\\w*)");
+
+    /** A collection as a part of a joined text. */
+    static NativeIr.Expr shown(NativeIr.Expr part) {
+        String kind = kind(part.type());
+        if (kind == null || JavaShared.is(part.type())) return part;
+        String rust = ((RustValue) part.type()).rust().replaceFirst("^&(mut )?", "");
+        return call(kind + "::whole", new RustValue("&" + rust, RustValue.ASSIGNED, RustValue.Access.REBORROW), List.of(part), false, StaticCall.Moves.NONE);
     }
 
     /** null in a joined text. */
@@ -523,13 +546,34 @@ final class JavaCollections {
 
     /** The Rust behind the types, when the library names one of them. */
     static void write(StringBuilder generated, List<String> items) {
-        var used = Pattern.compile("\\bRjc(Element|List|Cursor|Map|Entry|Queue|Box|Walker|Backward)\\b").matcher(generated).results().map(java.util.regex.MatchResult::group).collect(java.util.stream.Collectors.toSet());
+        var used = Pattern.compile("\\bRjc(Element|Ref|Hold|Monitor|Shared|List|Cursor|Map|Entry|Queue|Box|Walker|Backward)\\b").matcher(generated).results().map(java.util.regex.MatchResult::group).collect(java.util.stream.Collectors.toSet());
         if (used.isEmpty()) return;
         boolean joins = generated.indexOf("trait RjcJoined") >= 0;
         generated.append(RustSources.text("java_list"));
         if (used.contains("RjcMap") || used.contains("RjcEntry")) generated.append(RustSources.text("java_map"));
         if (used.contains("RjcQueue")) generated.append(RustSources.text("java_queue"));
-        if (joins) generated.append(JOINED);
+        if (used.contains("RjcRef") || used.contains("RjcHold") || used.contains("RjcMonitor")) generated.append(RustSources.text("java_ref"));
+        boolean counted = used.contains("RjcShared"), maps = used.contains("RjcMap") || used.contains("RjcEntry"), queues = used.contains("RjcQueue");
+        if (counted) {
+            generated.append(RustSources.text("java_shared"));
+            if (maps) generated.append(RustSources.text("java_shared_map"));
+            if (queues) generated.append(RustSources.text("java_shared_queue"));
+            if (generated.indexOf("RjcShared<RjcBuilder>") >= 0) generated.append(RustSources.text("java_shared_text"));
+        }
+        if (joins) {
+            generated.append(JOINED).append(RustSources.text("java_said"));
+            if (maps) generated.append(RustSources.text("java_said_map"));
+            if (queues) generated.append(RustSources.text("java_said_queue"));
+            if (counted) generated.append(RustSources.text("java_said_shared"));
+            if (generated.indexOf("RjcShared<RjcBuilder>") >= 0) generated.append("\nimpl<'a> RjcJoined for &'a RjcBuilder {\n    fn most(&self) -> usize { 16 }\n    fn join(&self, text: &mut String) { text.push_str(&self.text()); }\n}\n");
+            if (used.contains("RjcRef")) generated.append("\nimpl<C: RjcClass> RjcJoined for RjcRef<C> {\n    fn most(&self) -> usize { 16 }\n    fn join(&self, text: &mut String) { text.push_str(&C::text(self)); }\n}\n");
+        }
+        if (generated.indexOf("__rjc_cross_") >= 0) {
+            generated.append(RustSources.text("java_cross_list"));
+            if (maps) generated.append(RustSources.text("java_cross_map"));
+            if (queues) generated.append(RustSources.text("java_cross_queue"));
+            if (counted) generated.append(RustSources.text("java_cross_shared"));
+        }
         items.forEach(generated::append);
         if (generated.indexOf("struct RjcText(") >= 0) generated.append(RustSources.text("record_text_item"));
     }

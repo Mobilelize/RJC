@@ -114,6 +114,16 @@ final class JavaForms {
     }
 
     private record Unit(Path path, CompilationUnitTree tree, String text, ClassTree type, TypeElement symbol, List<MethodTree> authored) {}
+
+    /** For the text of a value inside a collection: each record with its parts and the places that they have; a star when it writes its own text. */
+    private static String kinds(Choice choice) {
+        return choice.records.stream().map(record -> (record.getEnclosedElements().stream().anyMatch(member -> member instanceof ExecutableElement method && method.getSimpleName().contentEquals("toString") && !isGiven(method)) ? "*" : "")
+                + OpenTypes.said(record.getSimpleName().toString().substring(record.getSimpleName().toString().lastIndexOf('$') + 1))
+                + java.util.stream.IntStream.range(0, record.getRecordComponents().size()).mapToObj(index -> " " + record.getRecordComponents().get(index).getSimpleName() + ":" + choice.places.get(record).get(index)).collect(Collectors.joining()))
+                .collect(Collectors.joining(";", "/* rjc kinds " + choice.name + "=", " */ "));
+    }
+
+    private static boolean isGiven(ExecutableElement method) { return method.getModifiers().contains(Modifier.FINAL); }
     private record Edit(int start, int end, String text) {}
     private record Chunk(String text, List<String> lines) {}
 
@@ -252,7 +262,7 @@ final class JavaForms {
             if (unit.type.getKind() != Tree.Kind.RECORD && unit.type.getKind() != Tree.Kind.CLASS) continue;
             for (var method : unit.authored) {
                 var symbol = symbol(unit, method);
-                if (!jvm(unit, method) && symbol.getModifiers().contains(Modifier.PUBLIC) && unit.type.getKind() == Tree.Kind.CLASS && method.getTypeParameters().isEmpty()
+                if (!jvm(unit, method) && symbol.getModifiers().contains(Modifier.PUBLIC) && !JavaIdioms.written(unit.symbol) && unit.type.getKind() == Tree.Kind.CLASS && method.getTypeParameters().isEmpty()
                         && (crosses(symbol.getReturnType()) || symbol.getParameters().stream().anyMatch(parameter -> crosses(parameter.asType())))) {
                     boolean interfaces = choice(symbol.getReturnType()) != null || symbol.getParameters().stream().anyMatch(parameter -> choice(parameter.asType()) != null);
                     if (method.getReturnType() == null || interfaces && (!unit.type.getImplementsClause().isEmpty() || !symbol.getModifiers().contains(Modifier.STATIC))) {
@@ -268,7 +278,7 @@ final class JavaForms {
                 if (jvm(unit, method) || method.getReturnType() == null || !method.getTypeParameters().isEmpty()) continue;
                 var symbol = symbol(unit, method);
                 int number = numbers.merge(method.getName().toString(), 1, Integer::sum);
-                if (symbol.getModifiers().contains(Modifier.PUBLIC) && (number > 1 || symbol.isVarArgs())) converted.add(symbol);
+                if (symbol.getModifiers().contains(Modifier.PUBLIC) && !JavaIdioms.written(unit.symbol) && (number > 1 || symbol.isVarArgs())) converted.add(symbol);
                 String last = (converted.contains(symbol) ? ENTRY : number > 1 ? "__" : "") + (number > 1 ? number : "");
                 if (!last.isEmpty()) renamed.put(symbol, method.getName() + last);
             }
@@ -285,7 +295,7 @@ final class JavaForms {
         for (var unit : natives) {
             for (var method : unit.authored) {
                 if (method.getTypeParameters().isEmpty() || jvm(unit, method)) continue;
-                if (unit.type.getKind() == Tree.Kind.CLASS && !used.contains(symbol(unit, method))) {
+                if (unit.type.getKind() == Tree.Kind.CLASS && !JavaIdioms.written(unit.symbol) && !used.contains(symbol(unit, method))) {
                     throw unsupported(unit, method, "no native code calls the generic method " + method.getName() + ", so there are no types to compile it for: call it, or mark it @" + JVM);
                 }
             }
@@ -419,7 +429,7 @@ final class JavaForms {
 
     private String flat(Choice choice) {
         String open = choice.type.getModifiers().contains(Modifier.PUBLIC) ? "public " : "", type = choice.type.getQualifiedName().toString();
-        var text = new StringBuilder("/** Generated: a value of ").append(choice.type.getSimpleName()).append(" in native code. */ ").append(open).append("record ").append(choice.name).append("(int kind");
+        var text = new StringBuilder("/** Generated: a value of ").append(choice.type.getSimpleName()).append(" in native code. */ ").append(kinds(choice)).append(open).append("record ").append(choice.name).append("(int kind");
         for (int slot = 0; slot < choice.slots.size(); slot++) text.append(", ").append(choice.slots.get(slot)).append(" c").append(slot);
         text.append(") {\n  @").append(JVM).append(" static ").append(choice.name).append(" of(").append(type).append(" given) {\n    java.util.Objects.requireNonNull(given);\n");
         for (var record : choice.records) {
@@ -558,6 +568,7 @@ final class JavaForms {
                     && method.getParameters().size() == parameters) return false;
         }
         return record.getRecordComponents().stream().map(component -> component.asType()).allMatch(type -> type.getKind().isPrimitive() || type.toString().equals("java.lang.String")
+                || type instanceof DeclaredType whole && ((TypeElement) whole.asElement()).getQualifiedName().toString().startsWith("java.util.")
                 || name.equals("equals") && enumOf(type) != null || recordOf(type) instanceof TypeElement nested && given(nested, name, parameters));
     }
 
@@ -756,7 +767,7 @@ final class JavaForms {
             copy.edits.add(new Edit(named, named + method.getSimpleName().length(), name));
             // Public would be a method that Java calls.
             var modifiers = Pattern.compile("\\bpublic\\b").matcher(unit.text).region(start(unit, tree), open);
-            if (modifiers.find()) copy.edits.add(new Edit(modifiers.start(), modifiers.end(), ""));
+            if (!JavaIdioms.written(unit.symbol) && modifiers.find()) copy.edits.add(new Edit(modifiers.start(), modifiers.end(), ""));
             appended.computeIfAbsent(unit, ignored -> new ArrayList<>()).add(new Chunk(copy.text(start(unit, tree), end(unit, tree)), places(unit, tree)));
         });
     }
@@ -767,6 +778,7 @@ final class JavaForms {
         return switch (type) {
             case null -> null;
             case TypeVariable variable when bound.containsKey(variable.asElement()) -> bound.get(variable.asElement());
+            case javax.lang.model.type.WildcardType wild when wild.getExtendsBound() != null || wild.getSuperBound() != null -> substitute(wild.getExtendsBound() != null ? wild.getExtendsBound() : wild.getSuperBound(), bound);
             case ArrayType array -> types.getArrayType(substitute(array.getComponentType(), bound));
             case DeclaredType declared when !declared.getTypeArguments().isEmpty() -> types.getDeclaredType((TypeElement) declared.asElement(),
                     declared.getTypeArguments().stream().map(argument -> substitute(argument, bound)).toArray(TypeMirror[]::new));
@@ -776,7 +788,11 @@ final class JavaForms {
 
     /** What each type parameter in the declared type stands for in the actual one. */
     private void unify(TypeMirror declared, TypeMirror actual, Map<Element, TypeMirror> found) {
-        if (declared instanceof TypeVariable variable && variable.asElement() instanceof TypeParameterElement) {
+        if (declared instanceof javax.lang.model.type.WildcardType wild) {
+            // List<? extends T> of a List<Integer>: T is Integer.
+            var part = wild.getExtendsBound() != null ? wild.getExtendsBound() : wild.getSuperBound();
+            if (part != null && actual != null) unify(part, actual instanceof javax.lang.model.type.WildcardType other ? other.getExtendsBound() != null ? other.getExtendsBound() : other.getSuperBound() : actual, found);
+        } else if (declared instanceof TypeVariable variable && variable.asElement() instanceof TypeParameterElement) {
             found.putIfAbsent(variable.asElement(), actual);
         } else if (declared instanceof ArrayType left && actual instanceof ArrayType right) {
             unify(left.getComponentType(), right.getComponentType(), found);
@@ -1212,7 +1228,8 @@ final class JavaForms {
                 return;
             }
             var given = type(value);
-            if (given == null || given.getKind() == TypeKind.NULL) throw refused(value, "native code has no null: a " + choice.type.getSimpleName() + " is always one of its records");
+            // The struct that stands for the interface may be null as any record may.
+            if (given == null || given.getKind() == TypeKind.NULL) return;
             var record = recordOf(given);
             if (record == null || !choice.records.contains(record)) {
                 scan(value, null);
@@ -1371,7 +1388,7 @@ final class JavaForms {
                 sides.forEach(this::written);
                 return null;
             }
-            if (equality) {
+            if (equality && binary.getLeftOperand().getKind() != Tree.Kind.NULL_LITERAL && binary.getRightOperand().getKind() != Tree.Kind.NULL_LITERAL) {
                 for (var side : List.of(binary.getLeftOperand(), binary.getRightOperand())) {
                     var declared = trees.getTypeMirror(new TreePath(getCurrentPath(), side));
                     if (declared instanceof TypeVariable || choice(declared) != null) {
@@ -1413,6 +1430,15 @@ final class JavaForms {
             return null;
         }
 
+        @Override public Void visitWildcard(com.sun.source.tree.WildcardTree wild, Void ignored) {
+            // ? extends T, where this copy knows T.
+            if (wild.getBound() instanceof IdentifierTree name && bound.get(trees.getElement(new TreePath(getCurrentPath(), name))) instanceof TypeMirror type) {
+                replace(wild, name(type, true));
+                return null;
+            }
+            return super.visitWildcard(wild, ignored);
+        }
+
         @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
             var element = trees.getElement(getCurrentPath());
             if (making != null && (name.getName().contentEquals("this") || element != null && making.equals(element.getEnclosingElement()) && element.getKind() == ElementKind.FIELD
@@ -1431,7 +1457,7 @@ final class JavaForms {
                 replace(name, field(self, field) + "(" + SELF + ")");
             } else if (bound.containsKey(element)) {
                 var above = getCurrentPath().getParentPath().getLeaf();
-                replace(name, name(bound.get(element), above instanceof ParameterizedTypeTree));
+                replace(name, name(bound.get(element), above instanceof ParameterizedTypeTree || above instanceof com.sun.source.tree.WildcardTree));
             } else if (choices.containsKey(element)) {
                 replace(name, name(element.asType(), false));
             } else if (self != null && name.getName().contentEquals("this")) {
@@ -1558,6 +1584,8 @@ final class JavaForms {
                 } else if (moved && receiver == null) {
                     replace(chosen, ((TypeElement) target.getEnclosingElement()).getQualifiedName() + "." + target.getSimpleName());
                 } else {
+                    // Crossing.<List<Color>>given(bytes): what native code has for the types.
+                    if (tree == null) for (var given : call.getTypeArguments()) replace(given, name(type(given), true));
                     scan(chosen, null);
                 }
                 arguments(call, target);
@@ -1813,10 +1841,21 @@ final class JavaForms {
             return element != null && (element.getKind() == ElementKind.PARAMETER || element.getKind() == ElementKind.LOCAL_VARIABLE) && !assigned.contains(element);
         }
 
+        /** The interface whose default method this copy is of, when the value is this. */
+        private Choice around(ExpressionTree tested) {
+            while (tested instanceof ParenthesizedTree grouped) tested = grouped.getExpression();
+            return tested instanceof IdentifierTree name && name.getName().contentEquals("this") && self != null && member != null
+                    && member.getEnclosingElement().getKind() == ElementKind.INTERFACE ? choice(member.getEnclosingElement().asType()) : null;
+        }
+
         /** The text of the tested value: a variable that keeps its value, since the names of a pattern are read from it later. */
         private String operand(ExpressionTree tested, boolean binds) {
             while (tested instanceof ParenthesizedTree grouped) tested = grouped.getExpression();
-            if (tested instanceof IdentifierTree name && name.getName().contentEquals("this") && self != null) return null;
+            if (tested instanceof IdentifierTree name && name.getName().contentEquals("this") && self != null) {
+                // A default method, copied for a record: this is the record there, which the interface's value holds.
+                var choice = around(tested);
+                return choice != null && choice.records.contains(self) ? wrap(choice, self) + "(" + SELF + ")" : null;
+            }
             if (binds && !steady(tested)) {
                 throw refused(tested, "native code reads the parts of an interface's value where they are used: give the value a variable of its own that is assigned once");
             }
@@ -1857,7 +1896,7 @@ final class JavaForms {
         }
 
         @Override public Void visitInstanceOf(InstanceOfTree test, Void ignored) {
-            var choice = choice(type(test.getExpression()));
+            var choice = around(test.getExpression()) instanceof Choice own ? own : choice(type(test.getExpression()));
             var tested = test.getPattern() != null ? test.getPattern() : test.getType();
             if (choice == null) return super.visitInstanceOf(test, ignored);
             String operand = operand(test.getExpression(), binds(tested));
@@ -1865,7 +1904,7 @@ final class JavaForms {
             // The answer needs no value then, but Java still evaluates what is tested.
             boolean whole = test.getPattern() instanceof BindingPatternTree all ? choice(trees.getTypeMirror(new TreePath(new TreePath(getCurrentPath(), all), all.getVariable()))) != null
                     : test.getPattern() == null && recordOf(type(tested)) == null;
-            if (whole && !steady(test.getExpression())) throw refused(test, "this is always true: give the value a variable of its own");
+            if (whole && !steady(test.getExpression()) && around(test.getExpression()) == null) throw refused(test, "this is always true: give the value a variable of its own");
             var record = test.getPattern() != null ? bind(new TreePath(getCurrentPath(), tested), choice, operand) : recordOf(type(tested));
             replace(test, record == null ? "true" : "(" + operand + ".kind() == " + choice.records.indexOf(record) + ")");
             return null;

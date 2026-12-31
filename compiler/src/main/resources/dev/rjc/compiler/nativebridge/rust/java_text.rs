@@ -723,7 +723,7 @@ impl RjcSeen {
 
 /** A StringBuilder. As long as all is ASCII it is the bytes, where a unit is a byte; then the units themselves. */
 #[allow(dead_code)]
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct RjcBuilder {
     text: Vec<u8>,
     units: Vec<u16>,

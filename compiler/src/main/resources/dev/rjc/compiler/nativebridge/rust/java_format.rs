@@ -229,3 +229,11 @@ fn __rjc_f_line() -> &'static str {
 fn __rjc_f_char(point: i32) -> Result<String, JavaFault> {
     __rjc_c_text(point)
 }
+/** A width or a precision that the program computes. Java's exceptions for a wrong format text are IllegalArgumentExceptions. */
+#[allow(dead_code)]
+fn __rjc_f_size(size: i32, least: i32) -> Result<i32, JavaFault> {
+    if size < least {
+        return Err(__rjc_thrown(1, Some(&[&"the format text has the size ", &size])));
+    }
+    Ok(size)
+}

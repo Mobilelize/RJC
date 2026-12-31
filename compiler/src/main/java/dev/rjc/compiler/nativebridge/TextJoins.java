@@ -102,8 +102,8 @@ final class TextJoins {
             }
 
             @Override public Void visitEnhancedForLoop(com.sun.source.tree.EnhancedForLoopTree repeat, Void ignored) {
-                // A text of an array that may be this method's own.
-                if (String.valueOf(types.apply(repeat.getExpression())).equals(STRING + "[]")) fresh.add(element.apply(repeat.getVariable()));
+                // A text of an array that may be this method's own, or that a collection gives to one step of the loop.
+                if (element.apply(repeat.getVariable()) instanceof Element each && text(each.asType())) fresh.add(element.apply(repeat.getVariable()));
                 return super.visitEnhancedForLoop(repeat, ignored);
             }
 
@@ -207,11 +207,18 @@ final class TextJoins {
             @Override public Void visitMethodInvocation(MethodInvocationTree call, Void ignored) {
                 if (element.apply(call) instanceof ExecutableElement target && text(target.getReturnType())) {
                     found[0] |= JavaTexts.makes(target);
+                    // The text of a collection, a record or a number.
+                    found[0] |= target.getSimpleName().contentEquals("toString") && call.getMethodSelect() instanceof MemberSelectTree select && !text(types.apply(select.getExpression()));
                     String owner = target.getEnclosingElement().toString();
                     // A method of the program, of a Rust file or of another JAR; and the text of a RustString without a name.
                     found[0] |= !owner.startsWith("java.") && !owner.startsWith("dev.rjc.") || converts(target) || target.getSimpleName().contentEquals("getMessage")
                             || target.getSimpleName().contentEquals("asStr") && call.getMethodSelect() instanceof MemberSelectTree select
                                     && bare(select.getExpression()) instanceof MethodInvocationTree;
+                }
+                // A String that a collection gives away, or one of a collection that a field or a call gives: its place ends with the method.
+                if (element.apply(call) instanceof ExecutableElement target && !text(target.getReturnType()) && text(types.apply(call)) && target.getEnclosingElement().toString().startsWith("java.util.")
+                        && call.getMethodSelect() instanceof MemberSelectTree select) {
+                    found[0] |= !(bare(select.getExpression()) instanceof IdentifierTree) || target.getSimpleName().toString().matches("(remove|poll|pop|put|replace|merge|compute).*");
                 }
                 return super.visitMethodInvocation(call, ignored);
             }
@@ -245,7 +252,7 @@ final class TextJoins {
 
     private static final Set<String> BOXES = Set.of("java.lang.Integer", "java.lang.Long", "java.lang.Short", "java.lang.Byte", "java.lang.Character",
             "java.lang.Boolean", "java.lang.Float", "java.lang.Double");
-    private static final String NOT_JOINED = "+ joins Strings, RustStrings, numbers, chars, booleans and records in native code, not %s: join what it holds, or use Fmt.format";
+    private static final String NOT_JOINED = "+ joins Strings, RustStrings, numbers, chars, booleans, records and collections in native code, not %s: join what it holds, or use Fmt.format";
 
     /**
      * The parts that {@code +} joins, from left to right; constants beside each other become one.
@@ -269,7 +276,7 @@ final class TextJoins {
             Expr part;
             var type = types.apply(leaf);
             if (type != null && !type.getKind().isPrimitive() && !text(type) && !type.toString().equals(RUST_STRING) && !BOXES.contains(type.toString()) && JavaTexts.type(type.toString()) == null
-                    && !record(type)) {
+                    && !record(type) && !(type instanceof javax.lang.model.type.DeclaredType declared && JavaCollections.owner(declared.asElement().toString()) != null)) {
                 throw diagnostic.apply(leaf, NOT_JOINED.formatted(type));
             }
             if (type != null && type.toString().equals(RUST_STRING)) {
@@ -283,7 +290,8 @@ final class TextJoins {
             } else if (part instanceof Constant own) {
                 constant.append(own.type() == Primitive.U16 && own.value() instanceof Number unit ? String.valueOf((char) unit.intValue()) : String.valueOf(own.value()));
             } else {
-                if (!part.type().equals(Text.TYPE) && !(part.type() instanceof Primitive) && !(part.type() instanceof NativeIr.ValueRecord) && !JavaCollections.boxed(part.type())) {
+                part = JavaCollections.shown(part);
+                if (!part.type().equals(Text.TYPE) && !(part.type() instanceof RustValue held && held.rust().matches("&?Rjc(List|Map|Queue|Shared|Entry)<.*")) && !(part.type() instanceof Primitive) && !(part.type() instanceof NativeIr.ValueRecord) && !JavaCollections.boxed(part.type())) {
                     throw diagnostic.apply(leaf, NOT_JOINED.formatted(type));
                 }
                 constant(constant, parts, leaf, diagnostic);

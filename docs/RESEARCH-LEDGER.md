@@ -3258,3 +3258,9 @@ OpenJDK jdk8u-dev, `jdk/src/solaris/native/sun/nio/fs/UnixNativeDispatcher.c`, `
 rust-lang/rust 1.94.1, `compiler/rustc_monomorphize/src/collector.rs`, `check_recursion_limit` (line 654): rustc makes one copy of a generic function for each use with other types and ends an endless chain with `RecursionLimit`. `JavaForms` does the same with
 limits of its own (types nested 20 deep, 2,000 copies). OpenJDK `jdk-25+36`, `comp/TransPatterns.java` (lines 437 to 458, 522): javac writes a pattern `switch` as a `switch` over the number that `typeSwitch` gives, which tests the classes in turn. The number that
 says the class in RJC's record needs no test. Both were read for their method; no code is copied. D-2026-12-27-06.
+
+## Ordinary Java classes and functions (2026-12-31)
+
+No upstream code is copied. `java.util.Random`: the generator and the methods follow the algorithm that its Java documentation states; the `log` in `nextGaussian` follows `e_log.c` of FDLIBM 5.3 with its notice (`THIRD-PARTY.md`), and
+`EverydayProgramsTest` compares the numbers with the JDK's. An object of a plain class is an `Arc` of rust-lang/rust 1.94.1 with cells for its fields, so circles of objects are not freed, as with `Arc` in Rust. JDK 22's javac leaves inference variables
+in the type of a generic method whose argument is a call with a lambda; JDK 25's does not, and `OpenTypes` takes the types from the call and its arguments then. D-2026-12-31-13.

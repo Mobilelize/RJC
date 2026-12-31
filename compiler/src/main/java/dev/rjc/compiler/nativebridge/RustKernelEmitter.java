@@ -334,6 +334,10 @@ public final class RustKernelEmitter {
         String made(String type) { return "new " + type + "(" + (columnar() ? "this, " : ""); }
     }
     private record ArrayParameter(int index, Type element) {}
+    private static boolean crosses(ValueRecord record) {
+        return record.fields().stream().allMatch(field -> field instanceof ValueRecord nested ? crosses(nested) : field instanceof Primitive || field.equals(ValueRecord.TEXT) || JavaShared.is(field));
+    }
+
     private record Kernel(Lowering owner, MethodTree method, ExecutableElement symbol, boolean entry, String specialized,
                           ScalarBody scalar, OwnedRegion owned) {
         Kernel(Lowering owner, MethodTree method, ExecutableElement symbol, boolean entry,
@@ -448,7 +452,14 @@ public final class RustKernelEmitter {
                 if (types.get(index).getImplementsClause().isEmpty() && types.get(index).getKind() == Tree.Kind.CLASS && !columnar(types.get(index))) requireConstants(units.get(index), types.get(index), trees);
             }
             var emitter = new Lowering(trees, unit, new LinkedHashMap<>(), new LinkedHashMap<>(),
-                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), packaged ? new JavaMethodCalls() : null, new NativeApi(jars, optional), new TextJoins(), new HashSet<>(), new ConstantTables(), new NullFlow(), new LinkedHashMap<>());
+                    new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>(), packaged ? new JavaMethodCalls() : null, new NativeApi(jars, optional), new TextJoins(), new HashSet<>(), new ConstantTables(), new NullFlow(), new LinkedHashMap<>(), new JavaShared());
+            for (int index = 0; index < nativeUnits; index++) {
+                for (var method : methods.get(index)) {
+                    if (!method.getName().toString().startsWith(JavaIdioms.KINDS)) continue;
+                    for (var parameter : method.getParameters()) emitter.shared().family(emitter.in(units.get(index)).typeOf(parameter.getType()).toString(), method.getName().toString().substring(JavaIdioms.KINDS.length()));
+                }
+            }
+            for (int index = 0; index < nativeUnits; index++) emitter.shared().scan(types.get(index), emitter.in(units.get(index))::element, emitter.in(units.get(index))::typeOf);
             emitter.tables().maker(field -> {
                 var path = trees.getPath(field);
                 if (path == null || !ConstantTables.field(path.getLeaf()) || !(field.asType() instanceof ArrayType array)) return null;
@@ -484,7 +495,9 @@ public final class RustKernelEmitter {
                     var owner = emitter.in(units.get(index));
                     for (var method : methods.get(index)) {
                         if (method.getBody() == null || !(owner.element(method) instanceof ExecutableElement symbol) || annotated(symbol, JVM)) continue;
-                        boolean called = !symbol.getModifiers().contains(Modifier.PRIVATE) && (index == 0 || emitter.entries().contains(symbol)) || owner.ofObject(symbol) && !symbol.getModifiers().contains(Modifier.PRIVATE);
+                        // Java has no objects of the plain classes of native code.
+                        boolean own = emitter.shared().object(symbol.getReturnType()) != null || symbol.getParameters().stream().anyMatch(parameter -> emitter.shared().object(parameter.asType()) != null);
+                        boolean called = !own && !JavaIdioms.inside(symbol) && !symbol.getModifiers().contains(Modifier.PRIVATE) && (index == 0 || emitter.entries().contains(symbol)) || owner.ofObject(symbol) && !JavaIdioms.inside(symbol) && !symbol.getModifiers().contains(Modifier.PRIVATE);
                         all.add(new NullFlow.Source(method, symbol, owner::element, owner::typeOf, owner::givesNull, type -> owner.boxType(type) != null, called));
                     }
                 }
@@ -495,7 +508,7 @@ public final class RustKernelEmitter {
             for (int index = 0; index < nativeUnits; index++) {
                 if (!object(types.get(index))) continue;
                 emitter.in(units.get(index)).registerObject(types.get(index),
-                        index == 0 ? "RjcObject" : "RjcObject" + index, index == 0 ? "" : types.get(index).getSimpleName() + "_");
+                        index == 0 ? "RjcObject" : "RjcObject" + index, index == 0 ? "" : types.get(index).getSimpleName().toString().replace('$', '_') + "_");
             }
             // Records are known before the fields of an object are read: a field may hold one.
             var recordDeclarations = new LinkedHashMap<Element, ClassTree>();
@@ -628,9 +641,9 @@ public final class RustKernelEmitter {
                         nativeMethods.put(symbol, method);
                         // JVM code calls the functions of a Rust file, and the public methods of a native object, in whichever source they are.
                         if (emitter.files().containsKey(symbol)) exports.add(symbol);
-                        if (everyClass && !helperObject && !elements && !type.getSimpleName().contentEquals(JavaForms.FORMS)
+                        if (everyClass && !elements && !type.getSimpleName().contentEquals(JavaForms.FORMS) && !type.getSimpleName().toString().startsWith("Rjc_")
                                 && symbol.getModifiers().containsAll(Set.of(Modifier.PUBLIC, Modifier.STATIC))) {
-                            if (!helperNames.add(method.getName().toString())) throw helper.unsupported(method, "overloaded kernel names");
+                            if (!helperObject && !helperNames.add(method.getName().toString())) throw helper.unsupported(method, "overloaded kernel names");
                             exports.add(symbol);
                             emitter.entries().add(symbol);
                         }
@@ -782,10 +795,28 @@ public final class RustKernelEmitter {
                 for (var entry : emitter.records().entrySet()) {
                     if (entry.getValue().columnar()) continue;
                     String name = entry.getKey().getSimpleName().toString();
-                    generated.append(RustRegionSource.recordJoin(entry.getValue().layout(), name.substring(name.lastIndexOf('$') + 1),
+                    String kinds = kinds(emitter.trees(), entry.getKey());
+                    if (kinds != null) {
+                        if (!kinds.contains("*")) generated.append(RustRegionSource.kindJoin(entry.getValue().layout(), kinds));
+                        continue;
+                    }
+                    generated.append(RustRegionSource.recordJoin(entry.getValue().layout(), OpenTypes.said(name.substring(name.lastIndexOf('$') + 1)),
                             entry.getValue().components().stream().map(component -> component.getSimpleName().toString()).toList()));
                 }
             }
+            emitter.shared().structs(generated, name -> {
+                var method = nativeMethods.keySet().stream().filter(one -> one.getSimpleName().contentEquals(name)).findFirst().orElse(null);
+                if (method == null) return null;
+                String call = emitter.rustNames().get(method) + "(one.clone()" + (method.getParameters().size() > 1 ? emitter.nulls().contains(method.getParameters().getLast()) ? ", Some(other.clone())" : ", other.clone()" : "") + ")";
+                if (checkedNames.contains(emitter.rustNames().get(method))) call = "__rjc_raise(" + call + ")";
+                return name.startsWith("rjcOrder") ? call + ".cmp(&0)" : call;
+            });
+            if (generated.indexOf("__rjc_cross_") >= 0) {
+                generated.append(RustSources.text("java_cross"));
+                if (generated.indexOf("struct RjcText(") >= 0) generated.append(RustSources.text("java_cross_text"));
+                emitter.records().values().stream().filter(record -> !record.columnar() && crosses(record.layout())).forEach(record -> generated.append(RustRegionSource.recordCross(record.layout())));
+            }
+            if (generated.indexOf("enum JavaFault") < 0 && java.util.regex.Pattern.compile("\\bRjc(Hold|Ref|Monitor)\\b").matcher(generated).find()) generated.append(RustRegionSource.FAULTS);
             JavaCollections.write(generated, emitter.records().values().stream().filter(record -> !record.columnar())
                     .map(record -> {
                         var compare = emitter.order(record.layout());
@@ -856,6 +887,7 @@ public final class RustKernelEmitter {
                 generated.append(RustFile.support(rustFiles.values()));
                 for (var file : rustFiles.values()) generated.append(file.rust(recordNames));
             }
+            if (generated.indexOf("enum JavaFault") < 0 && java.util.regex.Pattern.compile("\\bJavaFault\\b").matcher(generated).find()) generated.append(RustRegionSource.FAULTS);
             return new Translation(generated.toString(), unit.getSourceFile().getCharContent(false).toString(),
                     packageName, className, bindings.stream().sorted(java.util.Comparator.comparingInt(Binding::insertionOffset)).toList(),
                     nativeBodies.getOrDefault(unit, List.of()), helperUnits, objectEdits, methodsInRust,
@@ -956,7 +988,8 @@ public final class RustKernelEmitter {
     private static boolean policyImport(com.sun.source.tree.ImportTree imported) {
         // Policy annotations, the generated Rust library classes, which are packaged with every JAR, and what native code throws.
         String name = imported.getQualifiedIdentifier().toString();
-        if (name.equals("java.util.Objects")) return true;
+        // The classes that JavaIdioms replaces, and those that only JVM code of the source uses.
+        if (!imported.isStatic() && name.startsWith("java.")) return true;
         if (GUARANTEE_TYPES.contains(imported.isStatic() ? name.substring(0, name.lastIndexOf('.')) : name)) return true;
         if (imported.isStatic() && JavaLibrary.covers(name.substring(0, name.lastIndexOf('.')))) return true;
         return !imported.isStatic() && (Set.of(JVM, NATIVE_ONLY, COLUMNAR, SAME_LENGTH, SHARED_ARRAY, SHARED_VIEW, SHARED_COLUMNS, SHARED_COLUMNS_VIEW, SHARED_IDS, "dev.rjc.runtime.NativeObject").contains(name)
@@ -992,6 +1025,18 @@ public final class RustKernelEmitter {
                 throw new UnsupportedJava(file + ":" + diagnostic.getLineNumber() + ": " + message
                         + rustFiles.stream().map(rust -> rust.missing(message)).collect(java.util.stream.Collectors.joining()));
             }
+        }
+    }
+
+    /** What JavaForms wrote beside the record that stands for the values of a sealed interface; null for any other. */
+    private static String kinds(Trees trees, Element record) {
+        try {
+            var path = trees.getPath(record);
+            if (path == null) return null;
+            var found = java.util.regex.Pattern.compile("/\\* rjc kinds " + java.util.regex.Pattern.quote(record.getSimpleName().toString()) + "=(.*?) \\*/").matcher(path.getCompilationUnit().getSourceFile().getCharContent(true));
+            return found.find() ? found.group(1) : null;
+        } catch (IOException failure) {
+            throw new java.io.UncheckedIOException(failure);
         }
     }
 
@@ -1072,9 +1117,9 @@ public final class RustKernelEmitter {
     record Lowering(Trees trees, CompilationUnitTree unit, Map<Element, List<ExecutableElement>> calls,
                             Map<Element, String> rustNames, Map<Element, NativeRecord> records,
                             Map<Element, ObjectClass> objects, Map<Element, SharedLayout> layouts, Map<Element, Bundle> bundles,
-                            Map<Element, ColumnLayout> columnLayouts, Map<Tree, Expr> matched, Map<Element, RustFile.Function> files, JavaMethodCalls onJvm, NativeApi others, TextJoins texts, Set<Element> entries, ConstantTables tables, NullFlow nulls, Map<Element, Local> loops) {
+                            Map<Element, ColumnLayout> columnLayouts, Map<Tree, Expr> matched, Map<Element, RustFile.Function> files, JavaMethodCalls onJvm, NativeApi others, TextJoins texts, Set<Element> entries, ConstantTables tables, NullFlow nulls, Map<Element, Local> loops, JavaShared shared) {
         Lowering in(CompilationUnitTree source) {
-            return new Lowering(trees, source, calls, rustNames, records, objects, layouts, bundles, columnLayouts, matched, files, onJvm, others, texts, entries, tables, nulls, loops);
+            return new Lowering(trees, source, calls, rustNames, records, objects, layouts, bundles, columnLayouts, matched, files, onJvm, others, texts, entries, tables, nulls, loops, shared);
         }
 
         /**
@@ -1598,6 +1643,7 @@ public final class RustKernelEmitter {
             var value = record(mirror);
             if (mirror instanceof DeclaredType boxed && BOXES.get(boxed.asElement().toString()) instanceof Primitive primitive) return primitive;
             if (parameter && placeParameter(mirror) != null) return placeParameter(mirror);
+            if (parameter && !columnar(mirror) && objectReference(mirror) != null) return objectReference(mirror);
             return value != null ? value.layout() : helperValue(mirror, parameter);
         }
 
@@ -1925,11 +1971,30 @@ public final class RustKernelEmitter {
             if (arrays.isEmpty()) return;
             int constructors = 0;
             for (var member : type.getMembers()) {
-                if (!(member instanceof MethodTree constructor) || constructor.getReturnType() != null || constructor.getBody() == null) continue;
+                if (!(member instanceof MethodTree constructor) || constructor.getReturnType() != null || constructor.getBody() == null || annotated(element(constructor), JVM)) continue;
                 constructors++;
                 var missing = new java.util.LinkedHashSet<>(arrays);
-                for (var statement : constructor.getBody().getStatements()) {
+                requireArraysFirst(constructor.getBody().getStatements(), missing);
+                if (!missing.isEmpty()) throw arraysFirst(constructor, missing);
+            }
+            if (constructors == 0) throw arraysFirst(type, arrays);
+        }
+
+        private void requireArraysFirst(List<? extends com.sun.source.tree.StatementTree> statements, Set<Element> missing) {
+                for (var statement : statements) {
                     if (missing.isEmpty()) break;
+                    // The constructors of the source, which JavaIdioms wrote as one.
+                    if (statement instanceof com.sun.source.tree.IfTree which && which.getCondition().toString().startsWith("(rjcWhich ==")) {
+                        for (com.sun.source.tree.StatementTree part = which; part != null; ) {
+                            var branch = part instanceof com.sun.source.tree.IfTree choice ? choice.getThenStatement() : part;
+                            var left = new java.util.LinkedHashSet<>(missing);
+                            requireArraysFirst(((com.sun.source.tree.BlockTree) branch).getStatements(), left);
+                            if (!left.isEmpty()) throw arraysFirst(branch, left);
+                            part = part instanceof com.sun.source.tree.IfTree choice ? choice.getElseStatement() : null;
+                        }
+                        missing.clear();
+                        break;
+                    }
                     if (statement instanceof ExpressionStatementTree call && call.getExpression() instanceof MethodInvocationTree invocation
                             && invocation.getMethodSelect().toString().equals("super")) continue;
                     var assignment = statement instanceof ExpressionStatementTree operation && operation.getExpression() instanceof AssignmentTree given
@@ -1955,9 +2020,6 @@ public final class RustKernelEmitter {
                     if (early[0]) throw arraysFirst(statement, missing);
                     if (assignment != null) missing.remove(element(assignment.getVariable()));
                 }
-                if (!missing.isEmpty()) throw arraysFirst(constructor, missing);
-            }
-            if (constructors == 0) throw arraysFirst(type, arrays);
         }
 
         private UnsupportedJava arraysFirst(Tree at, Set<Element> missing) {
@@ -1997,13 +2059,15 @@ public final class RustKernelEmitter {
                     throw unsupported(declaration, "a field of a native object is private, not static, has no initializer, "
                             + "and holds a primitive, a record of plain values, an array of these or of such arrays, a String, a Java collection, a Rust library value that owns its data (such as VecF64) or a native object");
                 }
-                if (value instanceof RustValue unmade && unmade.inferred()) {
+                if (value instanceof RustValue unmade && unmade.inferred() && !unmade.initial().startsWith("RjcShared::of(")) {
                     throw unsupported(declaration, "a field of a native object holds a value before the constructor runs, and a "
                             + symbol.asType() + " has none: keep it in a local of the method that uses it");
                 }
                 members.put(symbol, new Local("this.f" + count++, value));
-                edits.add(new SourceEdit(Math.toIntExact(positions.getStartPosition(unit, declaration)),
-                        Math.toIntExact(positions.getEndPosition(unit, declaration)), ""));
+                int start = Math.toIntExact(positions.getStartPosition(unit, declaration));
+                // private int width, height: both have the place of the first.
+                if (!edits.isEmpty() && edits.getLast().start() == start) edits.removeLast();
+                edits.add(new SourceEdit(start, Math.toIntExact(positions.getEndPosition(unit, declaration)), ""));
             }
             requireArraysFirst(type, arrays);
             String source;
@@ -2080,7 +2144,8 @@ public final class RustKernelEmitter {
                     || !constructor && !nulls.contains(symbol) && returned.getKind() != TypeKind.VOID && Primitive.from(returned.getKind()) == null
                             && recordResult(returned) == null && !textResult(symbol) && (exported ? !handedResult(symbol) : ownResult(returned) == null)
                     || symbol.getParameters().stream().anyMatch(parameter -> Primitive.from(parameter.asType().getKind()) == null && !nulls.contains(parameter)
-                            && !(constructor && (TextJoins.text(parameter.asType()) || record(parameter.asType()) != null && bundle(parameter.asType()) == null))
+                            && !(constructor && (TextJoins.text(parameter.asType()) || record(parameter.asType()) != null && bundle(parameter.asType()) == null || parameter.asType() instanceof ArrayType && lentArray(parameter.asType())
+                                    || carriedType(parameter.asType()) instanceof Primitive))
                             && !(!constructor && (!exported || lentArray(parameter.asType())) && parameter.asType() instanceof ArrayType && helperType(parameter.asType(), true) != null)
                             && (constructor || objectReference(parameter.asType()) == null && carriedType(parameter.asType()) == null
                                     && RustRegionSource.SliceParameter.of(valueType(parameter.asType())) == null))) {
@@ -2446,7 +2511,7 @@ public final class RustKernelEmitter {
         /** The name of a method in the names of its export and its binding: of a Rust file beside another source, with its class. */
         private String exportName(ExecutableElement method) {
             String name = method.getSimpleName().toString();
-            return (files.containsKey(method) || entries.contains(method)) && !rustNames.get(method).equals("rjc_" + name) ? method.getEnclosingElement().getSimpleName() + "_" + name : name;
+            return (files.containsKey(method) || entries.contains(method)) && !rustNames.get(method).equals("rjc_" + name) ? method.getEnclosingElement().getSimpleName().toString().replace('$', '_') + "_" + name : name;
         }
 
         /** Whether a record with a String goes between Java and the method, which is then called through a function that takes its parts. */
@@ -2568,8 +2633,10 @@ public final class RustKernelEmitter {
                     fields.add(resolveRecord(nested.asElement(), declarations, active).layout());
                 } else if (TextJoins.text(component.asType())) {
                     fields.add(ValueRecord.TEXT);
+                } else if (owner.valueType(component.asType()) instanceof RustValue held && JavaShared.is(held)) {
+                    fields.add(held);
                 } else {
-                    throw owner.unsupported(tree, "native record fields require a primitive, a String or an enrolled value record");
+                    throw owner.unsupported(tree, "native record fields require a primitive, a String, a collection or an enrolled value record");
                 }
             }
             active.remove(element);
@@ -2908,7 +2975,7 @@ public final class RustKernelEmitter {
             if (exported && parameters.size() > NativeSignature.MAX_SCALAR_PARAMETERS) {
                 throw unsupported(method, "too many native scalar parameters for the FFM binding");
             }
-            if (method.getBody().getStatements().isEmpty()) {
+            if (exported && method.getBody().getStatements().isEmpty()) {
                 throw unsupported(method, "expected a supported scalar or int[] kernel");
             }
             var statements = method.getBody().getStatements();
@@ -2933,7 +3000,7 @@ public final class RustKernelEmitter {
             ScalarBody body;
             boolean owned = resultType != RustRegionSource.TEXT_RESULT && resultType instanceof RustValue given && given.owned()     // a value given away: the other lowering moves it
                     || resultType instanceof OwnedArray;
-            if (!owned && !JavaCollections.boxed(resultType) && !holdsNull(method) && !statementsOnly(method.getBody()) && statements.getLast() instanceof ReturnTree ret && statements.subList(0, statements.size() - 1).stream()
+            if (!owned && !JavaCollections.boxed(resultType) && !holdsNull(method) && !statementsOnly(method.getBody()) && !statements.isEmpty() && statements.getLast() instanceof ReturnTree ret && statements.subList(0, statements.size() - 1).stream()
                     .allMatch(statement -> statement instanceof VariableTree local && local.getInitializer() != null
                             && !(element(local).asType() instanceof ArrayType && !(local.getInitializer() instanceof NewArrayTree || local.getInitializer() instanceof MethodInvocationTree)))) {
                 var locals = lowerLocals(statements, names, callees);
@@ -3158,6 +3225,11 @@ public final class RustKernelEmitter {
                     fields.add(new StaticCall("RjcText::from", new Signature(ValueRecord.TEXT, List.of(text.type())), List.of(text)));
                     continue;
                 }
+                if (JavaShared.is(representation.layout().fields().get(index))) {
+                    if (TextJoins.bare(argument).getKind() == Tree.Kind.NULL_LITERAL || mayBeNull(argument)) throw unsupported(argument, "the collection of a record is never null in native code: give an empty one");
+                    fields.add(scalar(argument, names, callees));
+                    continue;
+                }
                 fields.add(nested == null
                         ? PrimitiveSemantics.convert(scalar(argument, names, callees), (Primitive) representation.layout().fields().get(index))
                         : recordValue(argument, nested, names, callees));
@@ -3315,9 +3387,12 @@ public final class RustKernelEmitter {
         private Expr scalar(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             if (expression instanceof ParenthesizedTree grouped) return scalar(grouped.getExpression(), names, callees);
             if (required(expression) instanceof ExpressionTree given) return scalar(given, names, callees);
+            if (crossing(expression, names, callees) instanceof Expr crossed) return crossed;
+            if (field(expression, names, callees) instanceof Expr read) return value(read);
             if (matched.get(expression) instanceof Expr before) return value(before);
             // An element of a String[] is only looked at: no copy of it.
             if (expression instanceof ArrayAccessTree access && textArray(typeOf(access.getExpression()))) return javaText(expression, names, callees);
+            if (expression instanceof IdentifierTree name && loops.containsKey(element(name))) return keptEntry(name, names);
             if (holdsBox(expression)) return value(boxed(expression, names, callees));
             if (expression instanceof com.sun.source.tree.SwitchExpressionTree) {
                 throw unsupported(expression, "a switch expression is used in native code in an if, a return, an assignment or a declaration, not in a loop's condition or a lambda without a block");
@@ -3353,6 +3428,8 @@ public final class RustKernelEmitter {
                 if (!(valueType(array) instanceof RustValue)) return arrayValue(expression, array, names, callees);
                 var made = expression instanceof NewArrayTree creation ? itemArray(creation, array, names, callees) : rustLibrary(expression, names, callees);
                 if (made == null && textArray(array)) made = helperCall(expression, names, callees);
+                // A String[] that this method received goes on to the next one.
+                if (made == null && textArray(array) && (expression instanceof IdentifierTree || JavaScalarControlFlow.thisField(expression)) && names.get(element(expression)) instanceof Local held && JavaTexts.array(held.type())) made = new Read(held);
                 if (made != null) return made;
                 throw unsupported(expression, "an array of library values, Places or slices has one local in native code: read its elements, but do not copy the reference");
             }
@@ -3440,6 +3517,7 @@ public final class RustKernelEmitter {
             if (java != null) return java;
             var helper = helperCall(expression, names, callees);
             if (helper != null) return helper;
+            if (shared().contains(typeOf(expression)) && recordProjection(expression, names, callees) instanceof Place whole && JavaShared.is(whole.type())) return new Read(whole);
             if (TextJoins.text(typeOf(expression)) && recordProjection(expression, names, callees) instanceof Place text && text.type().equals(ValueRecord.TEXT)) return component(text);
             var ofRecord = recordMethod(expression, names, callees);
             if (ofRecord != null) return ofRecord;
@@ -3452,7 +3530,8 @@ public final class RustKernelEmitter {
                         return RustRegionSource.textOf(new StaticCall("(|value: " + whole.layout().name() + "| String::from(value.field" + index + ".view()))",
                                 new Signature(RustRegionSource.TEXT_RESULT, List.of(whole.layout())), List.of(recordValue(select.getExpression(), whole, names, callees))));
                     }
-                    if (!(whole.layout().fields().get(index) instanceof Primitive component)) continue;
+                    var component = whole.layout().fields().get(index);
+                    if (!(component instanceof Primitive) && !JavaShared.is(component)) continue;
                     return new StaticCall("(|value: " + whole.layout().name() + "| value.field" + index + ")", new Signature(component, List.of(whole.layout())),
                             List.of(recordValue(select.getExpression(), whole, names, callees)));
                 }
@@ -3467,7 +3546,20 @@ public final class RustKernelEmitter {
                 var parameters = new ArrayList<Type>();
                 for (int index = 0; index < creation.getArguments().size(); index++) {
                     var type = Primitive.from(constructor.getParameters().get(index).asType().getKind());
-                    if (type == null) throw unsupported(creation, "the constructor of a native object takes primitives");
+                    if (type == null) {
+                        var parameter = constructor.getParameters().get(index);
+                        var declared = parameter.asType();
+                        var argument = creation.getArguments().get(index);
+                        if (mayBeNull(argument)) throw unsupported(argument, NULL_OUTSIDE);
+                        var wanted = declared instanceof ArrayType ? parameterType(parameter) : carriedType(declared) != null ? carriedType(declared) : valueType(declared);
+                        var value = wanted instanceof Slice slice ? arrayArgument(argument, slice, names, callees)
+                                : scalar(argument, names, callees);
+                        if (value.type() == RustRegionSource.TEXT_RESULT) value = RustRegionSource.textOf(value);
+                        if (!value.type().equals(wanted) && !(TextJoins.text(declared) && value.type() instanceof RustValue)) throw unsupported(argument, "the argument must have the parameter's type");
+                        arguments.add(value);
+                        parameters.add(value.type());
+                        continue;
+                    }
                     arguments.add(PrimitiveSemantics.convert(scalar(creation.getArguments().get(index), names, callees), type));
                     parameters.add(type);
                 }
@@ -3513,6 +3605,15 @@ public final class RustKernelEmitter {
                     var none = new StaticCall(((RustValue) box.type()).owned() ? "__rjc_none_in" : "__rjc_none", new Signature(Primitive.BOOL, List.of(box.type())), List.of(box));
                     return comparison.getKind() == Tree.Kind.EQUAL_TO ? none : new Unary(PrimitiveOperator.NOT, none);
                 }
+                // No value that reaches it is null (NullFlow). What Java code gives is not known here.
+                if (nothing && Set.of(Tree.Kind.EQUAL_TO, Tree.Kind.NOT_EQUAL_TO).contains(comparison.getKind())) {
+                    boolean unequal = comparison.getKind() == Tree.Kind.NOT_EQUAL_TO;
+                    if (TextJoins.bare(asked) instanceof IdentifierTree name && element(name) instanceof VariableElement variable && variable.getKind() != ElementKind.FIELD && !nulls.fixed(variable)) return new Constant(Primitive.BOOL, unequal);
+                    if (TextJoins.bare(asked) instanceof MethodInvocationTree call && element(call) instanceof ExecutableElement target && rustNames.containsKey(target) && !files.containsKey(target)) {
+                        var value = scalar(asked, names, callees);
+                        return new StaticCall("(|_: " + RustRegionSource.type(value.type()) + "| " + unequal + ")", new Signature(Primitive.BOOL, List.of(value.type())), List.of(value), false, StaticCall.Moves.ALL);
+                    }
+                }
                 boolean references = !left.getKind().isPrimitive() && !right.getKind().isPrimitive()
                         && Set.of(Tree.Kind.EQUAL_TO, Tree.Kind.NOT_EQUAL_TO).contains(comparison.getKind());
                 if (references && !(valueType(left) instanceof Primitive) && !(valueType(right) instanceof Primitive)) {
@@ -3523,8 +3624,16 @@ public final class RustKernelEmitter {
                                 List.of(scalar(comparison.getLeftOperand(), names, callees), scalar(comparison.getRightOperand(), names, callees)));
                         return equal ? same : new Unary(PrimitiveOperator.NOT, same);
                     }
-                    if (left.getKind() == TypeKind.NULL || right.getKind() == TypeKind.NULL) {
+                    if (nothing) {
                         throw unsupported(comparison, "a value in native code is never null: remove the comparison, or use an Option");
+                    }
+                    if ((shared().contains(left) || shared().object(left) != null) && (shared().contains(right) || shared().object(right) != null)) {
+                        var one = scalar(comparison.getLeftOperand(), names, callees);
+                        var other = scalar(comparison.getRightOperand(), names, callees);
+                        if (JavaShared.is(one.type()) && one.type().equals(other.type())) {
+                            var same = new StaticCall("(|one: " + RustRegionSource.type(one.type()) + ", other: " + RustRegionSource.type(one.type()) + "| one.is(&other))", new Signature(Primitive.BOOL, List.of(one.type(), one.type())), List.of(one, other), false, StaticCall.Moves.ALL);
+                            return equal ? same : new Unary(PrimitiveOperator.NOT, same);
+                        }
                     }
                     throw unsupported(comparison, "== on objects asks in Java whether they are one object, which native values cannot answer: "
                             + "compare what they hold (the fields of a record, eq or cmp of a library value)");
@@ -3541,6 +3650,11 @@ public final class RustKernelEmitter {
             }
             if (expression instanceof ArrayAccessTree access) {
                 return new Read(indexedPlace(access, names, callees));
+            }
+            if (expression instanceof MemberSelectTree select && select.getIdentifier().contentEquals("length") && TextJoins.bare(select.getExpression()) instanceof MethodInvocationTree made
+                    && typeOf(made) instanceof ArrayType && !textArray(typeOf(made)) && scalar(made, names, callees) instanceof Expr whole && whole.type() instanceof OwnedArray) {
+                // f().length: the array has no other use.
+                return new StaticCall("(|whole: " + RustRegionSource.type(whole.type()) + "| whole.len() as i32)", new Signature(Primitive.I32, List.of(whole.type())), List.of(whole), false, StaticCall.Moves.ALL);
             }
             if (expression instanceof MemberSelectTree select && select.getIdentifier().contentEquals("length")
                     && trees.getTypeMirror(TreePaths.of(unit, select.getExpression())).getKind() == TypeKind.ARRAY) {
@@ -3971,6 +4085,7 @@ public final class RustKernelEmitter {
             var object = objects.get(type);
             if (object != null) return new RustValue(object.struct(), object.struct() + "::rjc_initial()", RustValue.Access.OWNED);
             if (BOXES.containsKey(name)) return BOXES.get(name);
+            if (shared.object(mirror) instanceof RustValue counted) return counted;
             if (JavaTexts.type(name) != null) return JavaTexts.type(name);
             var java = JavaCollections.type(name);
             if (java != null) {
@@ -3980,10 +4095,10 @@ public final class RustKernelEmitter {
                 for (int index = 0; index < declared.getTypeArguments().size(); index++) {
                     var item = element(bound(declared.getTypeArguments().get(index)));
                     if (item == null) return null;
-                    if (item instanceof RustValue value && value.access() != RustValue.Access.COPY || item instanceof ValueRecord record && record.texts()) access = RustValue.Access.OWNED;
+                    if (item instanceof RustValue value && value.access() != RustValue.Access.COPY || JavaShared.is(item) || item instanceof ValueRecord record && record.texts()) access = RustValue.Access.OWNED;
                     rust = rust.replace("{" + index + "}", RustRegionSource.type(item));
                 }
-                return new RustValue(rust, java.initial(), access);
+                return shared.contains(mirror) ? JavaShared.of(rust) : new RustValue(rust, java.initial(), access);
             }
             var rust = RustIntrinsic.TYPES.get(name);
             if (rust == null || trees.getPath(type) != null || declared.getTypeArguments().size() != type.getTypeParameters().size()) return null;
@@ -4145,7 +4260,7 @@ public final class RustKernelEmitter {
         private Type parameterType(VariableElement parameter) {
             if (nulls.contains(parameter)) return boxType(parameter.asType());
             if (helperType(parameter.asType(), true) instanceof Slice slice && parameter.asType() instanceof ArrayType) return new Slice(slice.element(), true, writesArray(parameter));
-            return helperType(parameter.asType(), true) instanceof RustValue value && value.rust().startsWith("&mut ") && reads(parameter)
+            return helperType(parameter.asType(), true) instanceof RustValue value && value.rust().startsWith("&mut ") && objectReference(parameter.asType()) == null && reads(parameter)
                     ? new RustValue("&" + value.rust().substring("&mut ".length()), value.initial(), value.access()) : helperType(parameter.asType(), true);
         }
 
@@ -4194,6 +4309,14 @@ public final class RustKernelEmitter {
                     return super.visitMethodInvocation(call, ignored);
                 }
 
+                /** A loop over it reads it. */
+                @Override public Void visitEnhancedForLoop(EnhancedForLoopTree loop, Void ignored) {
+                    var over = loop.getExpression();
+                    if (over instanceof MethodInvocationTree call && call.getArguments().isEmpty() && call.getMethodSelect() instanceof MemberSelectTree select && Set.of("keySet", "values", "entrySet").contains(select.getIdentifier().toString())) over = select.getExpression();
+                    if (!given(over)) return super.visitEnhancedForLoop(loop, ignored);
+                    return scan(loop.getStatement(), ignored);
+                }
+
                 private boolean given(ExpressionTree expression) {
                     while (expression instanceof ParenthesizedTree grouped) expression = grouped.getExpression();
                     return expression instanceof IdentifierTree && parameter.equals(owner.element(expression));
@@ -4225,8 +4348,7 @@ public final class RustKernelEmitter {
         /** The element type of a Java collection: a box as its primitive, or a record. */
         private Type element(TypeMirror mirror) {
             var type = record(mirror) != null && !columnar(mirror) ? record(mirror).layout() : valueType(mirror);
-            // A list within a list would be a second owner.
-            return NativeIr.Text.TYPE.equals(type) ? RustRegionSource.TEXT_RESULT : type instanceof RustValue ? null : type;
+            return NativeIr.Text.TYPE.equals(type) ? RustRegionSource.TEXT_RESULT : type instanceof RustValue value && !JavaShared.is(type) && !value.rust().startsWith("RjcEntry<") ? null : type;
         }
 
         /** Whether a type is String[]. */
@@ -4348,6 +4470,17 @@ public final class RustKernelEmitter {
             if (called.equals("RjcBuilder::append") && arguments.getLast().type() == Primitive.U16) called = "RjcBuilder::append_char";
             if (called.equals("RjcBuilder::insert") && arguments.getLast().type() == Primitive.U16) called = "RjcBuilder::insert_char";
             if (called.equals("RjcBuilder::insert_text") && !arguments.getLast().type().equals(NativeIr.Text.TYPE)) called = "RjcBuilder::insert";
+            if (called.equals("__rjc_texts_join_all") && JavaShared.part(arguments.get(1))) {
+                return RustRegionSource.textOf(JavaShared.call(called, RustRegionSource.TEXT_RESULT, arguments, false, index -> index == 1, index -> true));
+            }
+            boolean shared = receiver != null && builds && JavaShared.is(arguments.getFirst().type()) || name.equals("compareTo") && JavaShared.is(arguments.getLast().type());
+            if (shared && method.gives() != JavaTexts.Gives.SELF) {
+                var type = target.getReturnType();
+                var result = method.gives() == JavaTexts.Gives.TEXT ? RustRegionSource.TEXT_RESULT : type.getKind() == TypeKind.VOID ? UNIT : valueType(type);
+                boolean changes = List.of("RjcBuilder::set_length", "RjcBuilder::set_char", "RjcBuilder::ensure", "RjcBuilder::trim").contains(called);
+                var made = JavaShared.call(called, result, arguments, method.fallible(), index -> index == 0 || name.equals("compareTo"), index -> !changes);
+                return method.gives() == JavaTexts.Gives.TEXT ? RustRegionSource.textOf(made) : made;
+            }
             return switch (method.gives()) {
                 case VIEW -> textCall(called, NativeIr.Text.TYPE, arguments, method.fallible());
                 case TEXT -> RustRegionSource.textOf(textCall(called, RustRegionSource.TEXT_RESULT, arguments, method.fallible()));
@@ -4355,9 +4488,11 @@ public final class RustKernelEmitter {
                     var kind = owner.equals("StringBuilder") ? JavaTexts.BUILDER : JavaTexts.JOINER;
                     var made = textCall(called, JavaTexts.lent(kind), arguments, method.fallible());
                     // The end of a chain on a new builder: the builder itself.
+                    if (shared) yield JavaShared.chain(called, arguments, method.fallible());
                     yield chained || root != null ? made : new StaticCall("std::mem::take", new Signature(kind, List.of(made.type())), List.of(made));
                 }
                 case VALUE -> {
+                    if (created && target.getEnclosingElement().toString().equals("java.lang.StringBuffer")) yield JavaShared.made(textCall(called, JavaTexts.BUILDER, arguments, method.fallible()));
                     if (created) {
                         var kind = owner.equals("StringBuilder") ? JavaTexts.BUILDER : JavaTexts.JOINER;
                         yield chained ? textCall("&mut " + called, JavaTexts.lent(kind), arguments, method.fallible()) : textCall(called, kind, arguments, method.fallible());
@@ -4377,7 +4512,7 @@ public final class RustKernelEmitter {
             if (local != null && JavaTexts.builds(local.type())) return new Read(local);
             var chain = textUse(receiver, true, names, callees);
             var on = chain != null ? chain : scalar(receiver, names, callees);
-            if (!JavaTexts.builds(on.type())) throw unsupported(receiver, "native code knows no builder here: give it a variable");
+            if (!JavaTexts.builds(on.type()) && !JavaTexts.type("java.lang.StringBuffer").equals(on.type())) throw unsupported(receiver, "native code knows no builder here: give it a variable");
             return on;
         }
 
@@ -4427,6 +4562,7 @@ public final class RustKernelEmitter {
             if (argument.getKind() == Tree.Kind.NULL_LITERAL) throw unsupported(argument, "write the text \"null\", or leave it out");
             var part = shows ? shown(argument, names, callees) : scalar(argument, names, callees);
             if (JavaCollections.boxed(part.type()) && ((RustValue) part.type()).owned()) part = TextJoins.join(List.of(part));
+            if (shows && (JavaCollections.kind(part.type()) != null || bare(part.type()).startsWith("RjcEntry<"))) part = TextJoins.join(List.of(JavaCollections.shown(part)));
             if (!part.type().equals(NativeIr.Text.TYPE) && !(erased.equals("Object") && part.type() instanceof Primitive) && !(shows && (JavaCollections.boxed(part.type()) || part.type() instanceof ValueRecord))) {
                 throw unsupported(argument, "native code takes a String, a StringBuilder, a number, a char or a boolean here, not " + type);
             }
@@ -4455,6 +4591,7 @@ public final class RustKernelEmitter {
         /** The text of a builder, as toString() gives it. */
         private Expr shownBuilder(ExpressionTree builder, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             var on = textBuilder(builder, names, callees);
+            if (JavaShared.is(on.type())) return RustRegionSource.textOf(JavaShared.call("RjcBuilder::text", RustRegionSource.TEXT_RESULT, List.of(on), false, index -> true, index -> true));
             return RustRegionSource.textOf(textCall(JavaTexts.bare((RustValue) on.type()) + "::text", RustRegionSource.TEXT_RESULT, List.of(on), false));
         }
 
@@ -4510,7 +4647,10 @@ public final class RustKernelEmitter {
             if (locale) textArgument(given.getFirst(), "Locale", false, false, names, callees);
             int first = (locale ? 1 : 0) + (receiver == null ? 1 : 0);
             var text = receiver != null ? receiver : given.get(first - 1);
-            if (!(scalar(text, names, callees) instanceof NativeIr.Text constant)) throw unsupported(text, "the format text is a constant in native code: the compiler reads it");
+            // "%-" + width + "s": the numbers in the text are values, and the rest is a constant.
+            var numbers = new ArrayList<ExpressionTree>();
+            NativeIr.Text constant = formatText(text, numbers, names, callees);
+            if (constant == null) throw unsupported(text, "the format text is a constant in native code: the compiler reads it");
             var values = given.subList(first, given.size());
             var samples = new ArrayList<Object>();
             for (var value : values) {
@@ -4536,6 +4676,10 @@ public final class RustKernelEmitter {
             } catch (IllegalArgumentException wrong) {
                 throw unsupported(expression, wrong.getMessage());
             }
+            if (numbers.size() != pieces.stream().mapToInt(piece -> (piece.width() > NUMBERS ? 1 : 0) + (piece.precision() > NUMBERS ? 1 : 0)).sum()) {
+                throw unsupported(text, "the format text is a constant in native code, or has numbers only as a width or a precision: the compiler reads it");
+            }
+            if (!numbers.isEmpty() && !(numbers.stream().allMatch(Lowering::quiet))) throw unsupported(text, "a width in a format text has no call in native code: give it a variable");
             var used = pieces.stream().map(JavaFormat.Piece::value).filter(value -> value >= 0).toList();
             if (!used.equals(java.util.stream.IntStream.range(0, values.size()).boxed().toList()) && !values.stream().allMatch(Lowering::still)) {
                 throw unsupported(expression, "a format that shows its values in another order, twice or not at all takes variables and constants in native code");
@@ -4544,15 +4688,49 @@ public final class RustKernelEmitter {
             for (var piece : pieces) {
                 if (piece.text() != null) parts.add(new NativeIr.Text(piece.text()));
                 else if (piece.conversion() == 'n') parts.add(textCall("__rjc_f_line", NativeIr.Text.TYPE, List.of(), false));
-                else parts.add(place(values.get(piece.value()), piece, names, callees));
+                else parts.add(place(values.get(piece.value()), piece, numbers, names, callees));
             }
             return TextJoins.join(parts);
         }
 
-        private Expr place(ExpressionTree value, JavaFormat.Piece piece, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+        /** A width or a precision above this one is the place of a number of the program. */
+        private static final int NUMBERS = 900000;
+
+        /** The format text with a number for each value in it; null if it is no such text. */
+        private NativeIr.Text formatText(ExpressionTree text, List<ExpressionTree> numbers, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            while (text instanceof ParenthesizedTree grouped) text = grouped.getExpression();
+            if (TextJoins.text(typeOf(text))) {
+                if (text instanceof BinaryTree both && both.getKind() == Tree.Kind.PLUS && !(scalar(text, names, callees) instanceof NativeIr.Text)) {
+                    var left = formatText(both.getLeftOperand(), numbers, names, callees);
+                    var right = left == null ? null : formatText(both.getRightOperand(), numbers, names, callees);
+                    return right == null ? null : new NativeIr.Text(left.value() + right.value());
+                }
+                return scalar(text, names, callees) instanceof NativeIr.Text constant ? constant : null;
+            }
+            if (typeOf(text).getKind() != TypeKind.INT) return null;
+            numbers.add(text);
+            return new NativeIr.Text(String.valueOf(NUMBERS + numbers.size()));
+        }
+
+        /** A value without a call, which may be read at any time. */
+        private static boolean quiet(ExpressionTree value) {
+            return switch (value) {
+                case ParenthesizedTree grouped -> quiet(grouped.getExpression());
+                case BinaryTree both -> quiet(both.getLeftOperand()) && quiet(both.getRightOperand());
+                case ArrayAccessTree access -> quiet(access.getExpression()) && quiet(access.getIndex());
+                default -> still(value);
+            };
+        }
+
+        private Expr number(int written, List<ExpressionTree> numbers, int least, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            if (written <= NUMBERS) return new Constant(Primitive.I32, written);
+            return textCall("__rjc_f_size", Primitive.I32, List.of(PrimitiveSemantics.convert(scalar(numbers.get(written - NUMBERS - 1), names, callees), Primitive.I32), new Constant(Primitive.I32, least)), true);
+        }
+
+        private Expr place(ExpressionTree value, JavaFormat.Piece piece, List<ExpressionTree> numbers, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             var flags = new Constant(Primitive.I32, piece.flags());
-            var width = new Constant(Primitive.I32, piece.width());
-            var precision = new Constant(Primitive.I32, piece.precision());
+            var width = number(piece.width(), numbers, 1, names, callees);
+            var precision = number(piece.precision(), numbers, 0, names, callees);
             char conversion = piece.conversion();
             if (conversion != 's' && mayBeNull(value)) throw unsupported(value, "a value of a format that may be null has %s in native code");
             Expr given;
@@ -4661,6 +4839,11 @@ public final class RustKernelEmitter {
                 return null;
             }
             var target = (ExecutableElement) element(expression);
+            if (target.getSimpleName().contentEquals("toString") && given.isEmpty() && !owner.equals("Iterator")) {
+                var shown = owner.equals("At") ? scalar(receiver, names, callees) : collection(receiver, true, new java.util.HashMap<>(), names, callees);
+                if (Set.of("KeySet", "Values", "EntrySet").contains(owner)) throw unsupported(expression, "copy the view for its text: new ArrayList<>(map.keySet()).toString()");
+                return TextJoins.join(List.of(JavaCollections.shown(shown)));
+            }
             boolean created = target.getKind() == ElementKind.CONSTRUCTOR;
             String name = target.getSimpleName().toString(), shown = owner + "." + name;
             boolean listed = Set.of("List.of", "Set.of", "Map.of", "Collections.emptyList", "Collections.singletonList", "Collections.emptyMap", "Collections.emptySet",
@@ -4740,6 +4923,15 @@ public final class RustKernelEmitter {
                 requireOrder(expression, created(typeOf(expression)), callees);
             }
             Type gives = method.gives() ? JavaCollections.box(result) : result;
+            if ((called.endsWith("cursor") || called.startsWith("RjcList::iterator")) && JavaShared.is(arguments.getFirst().type())) {
+                // The collection has other names, which may change it between two steps.
+                var item = RustRegionSource.type(elementOf(typeOf(expression)));
+                boolean list = called.startsWith("RjcList::");
+                String type = list ? "RjcFarList<" + item + ">" : called.endsWith("back_cursor") ? "RjcFarBack<" + item + ">" : "RjcFar<" + item + ", " + RustRegionSource.type(JavaShared.inside(arguments.getFirst().type())) + ">";
+                String start = list ? "(|list| RjcFarList::over(list, 0))" : called.endsWith("back_cursor") ? "RjcFarBack::over" : "(|on| RjcFar::over(on, |whole: &mut " + RustRegionSource.type(JavaShared.inside(arguments.getFirst().type())) + "| whole." + called.substring(called.indexOf("::") + 2) + "()))";
+                if (called.equals("RjcList::iterator_at")) start = "RjcFarList::over";
+                return new StaticCall(start, new Signature(new RustValue(type, RustValue.ASSIGNED, RustValue.Access.OWNED), arguments.stream().map(Expr::type).toList()), arguments, true, StaticCall.Moves.ALL);
+            }
             if (called.endsWith("cursor") && arguments.getFirst().type() instanceof RustValue on) {
                 String over = bare(on);
                 var item = RustRegionSource.type(elementOf(typeOf(expression)));
@@ -4747,7 +4939,7 @@ public final class RustKernelEmitter {
             }
             // An iterator over a map, a set or a queue is another one than that of a list.
             if (called.startsWith("RjcCursor::") && arguments.getFirst().type() instanceof RustValue walker && !walker.rust().contains("RjcCursor<")) {
-                called = (walker.rust().contains("RjcWalker<") ? "RjcWalker" : "RjcBackward") + called.substring("RjcCursor".length());
+                called = (walker.rust().contains("RjcFar") ? walker.rust().replaceFirst("^&(mut )?", "").replaceFirst("<.*", "") : walker.rust().contains("RjcWalker<") ? "RjcWalker" : "RjcBackward") + called.substring("RjcCursor".length());
             }
             return JavaCollections.call(called, gives, arguments, method.fallible() && !Set.of("RjcMap::tree", "RjcQueue::heap").contains(called),
                     !moves ? StaticCall.Moves.NONE : receiver != null || JavaCollections.kind(arguments.getFirst().type()) != null ? StaticCall.Moves.REST : StaticCall.Moves.ALL);
@@ -4835,6 +5027,22 @@ public final class RustKernelEmitter {
                 case "naturalOrder" -> { return natural(comparator, new Read(one), new Read(two), callees); }
                 case "reverseOrder" -> { return given.isEmpty() ? natural(comparator, new Read(two), new Read(one), callees) : compared(given.getFirst(), two, one, names, callees); }
                 case "reversed" -> { return compared(receiver, two, one, names, callees); }
+                case "comparingByKey", "comparingByValue" -> {
+                    // An entry is a copy, and so is what it gives.
+                    boolean key = name.equals("comparingByKey");
+                    var parts = new ArrayList<Expr>();
+                    for (var local : List.of(one, two)) {
+                        var type = JavaCollections.boxed(local.type()) ? null : unboxed(RustValue.parts(RustRegionSource.type(local.type())).get(key ? 0 : 1));
+                        if (type == null) throw unsupported(comparator, "the entries that this compares have no native form");
+                        parts.add(JavaCollections.call(key ? "RjcEntry::key" : "RjcEntry::value", type, List.of(new Read(local)), false, StaticCall.Moves.NONE));
+                    }
+                    if (given.isEmpty()) {
+                        requireOrder(comparator, parts.getFirst().type(), callees);
+                        return new StaticCall("__rjc_natural", new Signature(Primitive.I32, List.of(parts.get(0).type(), parts.get(1).type())), parts, false, StaticCall.Moves.ALL);
+                    }
+                    var order = comparator(given.getFirst(), parts.getFirst().type(), names, callees);
+                    return new StaticCall("__rjc_by", new Signature(Primitive.I32, List.of(parts.get(0).type(), parts.get(1).type(), order.type())), List.of(parts.get(0), parts.get(1), order), true, StaticCall.Moves.ALL);
+                }
                 case "comparing", "comparingInt", "comparingLong", "comparingDouble" -> { return keys(call, one, two, names, callees); }
                 case "thenComparing", "thenComparingInt", "thenComparingLong", "thenComparingDouble" -> {
                     boolean whole = given.size() == 1 && erasure(target.getParameters().getFirst().asType()).equals("Comparator");
@@ -4931,26 +5139,92 @@ public final class RustKernelEmitter {
         private Expr collection(ExpressionTree given, boolean reads, Map<Local, Boolean> lent, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             var view = JavaCollections.view(given, this::typeOf);
             if (view != null) {
-                if (view.owner().equals("EntrySet")) throw unsupported(given, "the mappings of a map are gone over in a loop in native code: copy its keys or its values");
-                if (!reads) throw unsupported(given, "keySet() and values() are only read here");
+                if (view.owner().equals("EntrySet")) requireUnchanged(given, view.map());
+                if (!reads) throw unsupported(given, "keySet(), values() and entrySet() are only read here");
                 var map = collection(view.map(), true, lent, names, callees);
-                String kind = view.owner().equals("KeySet") ? "RjcKeys" : "RjcValues";
-                var type = new RustValue(kind + "<'_, " + String.join(", ", RustValue.parts(bare(map.type()))) + ">", RustValue.ASSIGNED, RustValue.Access.OWNED);
-                return new StaticCall(kind.equals("RjcKeys") ? "RjcMap::keys" : "RjcMap::values", new Signature(type, List.of(map.type())), List.of(map));
+                String kind = view.owner().equals("KeySet") ? "RjcKeys" : view.owner().equals("Values") ? "RjcValues" : "RjcEntries";
+                var type = new RustValue(kind + "<'_, " + String.join(", ", RustValue.parts(JavaShared.is(map.type()) ? JavaShared.inside(map.type()).rust() : bare(map.type()))) + ">", RustValue.ASSIGNED, RustValue.Access.OWNED);
+                return new StaticCall(kind.equals("RjcKeys") ? "RjcMap::keys" : kind.equals("RjcValues") ? "RjcMap::values" : "RjcMap::entries", new Signature(type, List.of(map.type())), List.of(map));
             }
             var local = ownedLocal(given, names);
             var value = local != null ? new Read(local) : scalar(given, names, callees);
+            // A collection that may be null: Java's exception when it is.
+            if (JavaCollections.boxed(value.type())) value = value(value);
             if (!(value.type() instanceof RustValue held) || !COLLECTION.matcher(held.rust()).find()) {
                 throw unsupported(given, "native code takes a collection of its own here");
             }
-            if (value instanceof Read read) {
+            if (value instanceof Read read && !JavaShared.is(value.type())) {
                 var before = lent.put(read.place().base(), reads);
                 if (before != null && !(before && reads)) throw unsupported(given, "one list is given twice to a call that changes it: copy it first with new ArrayList<>(list)");
             }
             return value;
         }
 
-        private static final java.util.regex.Pattern COLLECTION = java.util.regex.Pattern.compile("^&?(mut )?Rjc(List|Map|Queue|Cursor|Walker|Backward|Entry)<");
+        private static final String KEPT = "a mapping that is kept is a copy of its key and value in native code, and Java's shows what the map gets later: ";
+        /** The methods of a map that leave it as it is. */
+        private static final Set<String> LOOKS = Set.of("get", "getOrDefault", "containsKey", "containsValue", "size", "isEmpty", "keySet", "values", "entrySet", "forEach", "equals", "hashCode", "toString",
+                "firstKey", "lastKey", "floorKey", "lowerKey", "ceilingKey", "higherKey", "navigableKeySet");
+
+        /** The mapping of a loop as a value, which is a copy: nothing may change the map while the copy may be read. */
+        private Expr keptEntry(IdentifierTree name, Map<Element, Local> names) {
+            var entry = element(name);
+            for (var path = TreePaths.of(unit, name); path != null; path = path.getParentPath()) {
+                if (path.getLeaf() instanceof EnhancedForLoopTree repeat && entry.equals(element(repeat.getVariable()))) requireUnchanged(name, JavaCollections.view(repeat.getExpression(), this::typeOf).map());
+            }
+            var map = loops.get(entry);
+            return JavaCollections.call("RjcMap::entry_at", valueType(typeOf(name)), List.of(new Read(map), new Read(names.get(entry))), true, StaticCall.Moves.NONE);
+        }
+
+        private void requireUnchanged(Tree kept, ExpressionTree map) {
+            while (map instanceof ParenthesizedTree grouped) map = grouped.getExpression();
+            for (var path = TreePaths.of(unit, kept); path != null; path = path.getParentPath()) if (path.getLeaf() instanceof MethodTree found && found.getName().toString().startsWith(JavaIdioms.NOW)) return;
+            if (!(map instanceof IdentifierTree name) || !(element(name) instanceof VariableElement variable) || variable.getKind() == ElementKind.FIELD) {
+                throw unsupported(kept, KEPT + "give the map a local variable, which nothing changes after this");
+            }
+            if (shared.contains(variable.asType())) throw unsupported(kept, KEPT + "this map has other names, which may change it");
+            Tree start = kept;
+            MethodTree method = null;
+            for (var path = TreePaths.of(unit, kept); path != null && method == null; path = path.getParentPath()) {
+                if (path.getLeaf() instanceof MethodTree found) method = found;
+                else if (path.getLeaf() instanceof EnhancedForLoopTree || path.getLeaf() instanceof com.sun.source.tree.ForLoopTree || path.getLeaf() instanceof com.sun.source.tree.WhileLoopTree
+                        || path.getLeaf() instanceof com.sun.source.tree.DoWhileLoopTree) start = path.getLeaf();
+            }
+            // A stream of which the caller uses the mapping at once, and that changes no map.
+            if (method == null || method.getName().toString().startsWith(JavaIdioms.NOW)) return;
+            if (variable.getKind() == ElementKind.PARAMETER && String.valueOf(typeOf(method.getReturnType())).contains("java.util.Map.Entry")) {
+                throw unsupported(kept, KEPT + "this method gives them back while its caller may change the map");
+            }
+            long from = trees.getSourcePositions().getStartPosition(unit, start);
+            new com.sun.source.util.TreeScanner<Void, Void>() {
+                private boolean map(ExpressionTree value) { return value instanceof IdentifierTree one && variable.equals(element(one)) && trees.getSourcePositions().getStartPosition(unit, one) >= from; }
+
+                private IllegalArgumentException refused(Tree at) { return unsupported(at, KEPT + "this may change the map while such a copy is in use"); }
+
+                @Override public Void visitMethodInvocation(MethodInvocationTree call, Void ignored) {
+                    if (call.getMethodSelect() instanceof MemberSelectTree select) {
+                        String called = select.getIdentifier().toString();
+                        if (map(select.getExpression()) && !LOOKS.contains(called)) throw refused(call);
+                        if (select.getExpression() instanceof MethodInvocationTree view && view.getMethodSelect() instanceof MemberSelectTree on && map(on.getExpression())
+                                && (called.startsWith("remove") || called.startsWith("retain") || called.equals("clear") || called.equals("iterator"))) throw refused(call);
+                        if (called.equals("setValue") && trees.getSourcePositions().getStartPosition(unit, call) >= from) throw refused(call);
+                    }
+                    for (var argument : call.getArguments()) {
+                        if (map(argument) && element(call) instanceof ExecutableElement target && trees.getPath(target) != null) {
+                            int index = call.getArguments().indexOf(argument);
+                            if (index >= target.getParameters().size() || !reads(target.getParameters().get(index))) throw refused(call);
+                        }
+                    }
+                    return super.visitMethodInvocation(call, ignored);
+                }
+
+                @Override public Void visitAssignment(com.sun.source.tree.AssignmentTree write, Void ignored) {
+                    if (JavaScalarControlFlow.thisField(write.getVariable()) && String.valueOf(typeOf(write.getVariable())).contains("java.util.Map.Entry")) throw refused(write);
+                    return super.visitAssignment(write, ignored);
+                }
+            }.scan(method.getBody(), null);
+        }
+
+        private static final java.util.regex.Pattern COLLECTION = java.util.regex.Pattern.compile("^&?(mut )?Rjc(Shared|List|Map|Queue|Cursor|Walker|Backward|Far\\w*|Entry)<");
 
         /** List.of(a, b, ...): the elements in their order, then no change. */
         private Expr listOf(ExpressionTree call, ExecutableElement target, List<? extends ExpressionTree> given, Type result, Map<Element, Local> names,
@@ -4960,6 +5234,8 @@ public final class RustKernelEmitter {
             }
             var wanted = elementOf(typeOf(call));
             String kind = JavaCollections.kind(result);
+            var whole = result;
+            if (JavaShared.is(result)) result = JavaShared.inside(result);
             Expr list = JavaCollections.call(kind.equals("RjcMap") ? "RjcMap::linked" : "RjcList::new", result, List.of(), false, StaticCall.Moves.NONE);
             boolean map = typeOf(call) instanceof DeclaredType type && type.getTypeArguments().size() == 2;
             for (int index = 0; index < given.size(); index += map ? 2 : 1) {
@@ -4967,7 +5243,7 @@ public final class RustKernelEmitter {
                 if (map) parts.add(item(given.get(index + 1), element(bound(((DeclaredType) typeOf(call)).getTypeArguments().get(1))), true, names, callees));
                 list = JavaCollections.call(kind + (kind.equals("RjcMap") && !map ? "::with_key" : "::with"), result, parts, true, StaticCall.Moves.ALL);
             }
-            return JavaCollections.call(kind + "::fixed", result, List.of(list), false, StaticCall.Moves.ALL);
+            return JavaCollections.call(kind + "::fixed", whole, List.of(list), false, StaticCall.Moves.ALL);
         }
 
         /**
@@ -5403,7 +5679,145 @@ public final class RustKernelEmitter {
             return tested[0] || texts.gives(target, body, owner::element, owner::typeOf);
         }
 
+        private boolean fields(ExpressionTree expression) {
+            return expression instanceof MethodInvocationTree call && element(call) instanceof ExecutableElement target && target.getEnclosingElement().toString().equals("dev.rjc.runtime.bridge.Fields");
+        }
+
+        /** The calls of Fields that JavaIdioms writes for objects of plain classes and for static fields. Null for any other expression. */
+        private Expr field(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            if (!fields(expression)) return null;
+            var call = (MethodInvocationTree) expression;
+            var target = (ExecutableElement) element(call);
+            var given = call.getArguments();
+            String name = target.getSimpleName().toString();
+            if (name.equals("as")) return scalar(given.getFirst(), names, callees);
+            if (name.equals("make")) {
+                var type = (RustValue) valueType(typeOf(call));
+                var kind = scalar(given.getFirst(), names, callees);
+                return new StaticCall("(|kind: i32| { let mut made = " + type.rust().substring("RjcRef<".length(), type.rust().length() - 1) + "::default(); made.kind = kind; RjcRef::of(made) })", new Signature(type, List.of(kind.type())), List.of(kind));
+            }
+            if (name.equals("sort")) {
+                var part = Primitive.from(((ArrayType) typeOf(given.getFirst())).getComponentType().getKind());
+                var values = arrayArgument(given.getFirst(), new Slice(part, true, true), names, callees);
+                var from = PrimitiveSemantics.convert(scalar(given.get(1), names, callees), Primitive.I32);
+                var to = PrimitiveSemantics.convert(scalar(given.get(2), names, callees), Primitive.I32);
+                String rust = RustRegionSource.type(part);
+                // Double.compare: -0.0 before 0.0, and every NaN last.
+                String order = part == Primitive.F32 || part == Primitive.F64 ? "sort_unstable_by(|one, other| one.is_nan().cmp(&other.is_nan()).then_with(|| if one.is_nan() { std::cmp::Ordering::Equal } else { one.total_cmp(other) }))" : "sort_unstable()";
+                return new StaticCall("(|values: &mut [" + rust + "], from: i32, to: i32| values[from as usize..to as usize]." + order + ")", new Signature(UNIT, List.of(values.type(), from.type(), to.type())), List.of(values, from, to));
+            }
+            if (name.equals("list")) {
+                var type = (RustValue) valueType(typeOf(call));
+                var items = scalar(given.getFirst(), names, callees);
+                boolean counted = JavaShared.is(items.type());
+                return new StaticCall(counted ? "(|list: " + RustRegionSource.type(items.type()) + "| { list.change().map(|mut list| list.sized = true).ok(); list })" : "(|mut list: " + RustRegionSource.type(items.type()) + "| { list.sized = true; list })",
+                        new Signature(type, List.of(items.type())), List.of(items), false, StaticCall.Moves.ALL);
+            }
+            if (name.equals("lock")) {
+                return new StaticCall("(|enter: bool| { static LOCK: RjcMonitor = RjcMonitor::new(); if enter { LOCK.enter() } else { LOCK.leave() } })", new Signature(UNIT, List.of(Primitive.BOOL)), List.of(scalar(given.getFirst(), names, callees)));
+            }
+            // What the type of the field is in native code: the type argument, or the primitive that the name ends with.
+            var primitive = java.util.Arrays.stream(Primitive.values()).filter(one -> one.javaType != null && name.replace("2", "").endsWith(Character.toUpperCase(one.javaType.charAt(0)) + one.javaType.substring(1))).findFirst().orElse(null);
+            String work = primitive == null ? name : name.replace(Character.toUpperCase(primitive.javaType.charAt(0)) + primitive.javaType.substring(1), "");
+            Type type = primitive;
+            if (work.equals("setConstant")) {
+                type = Primitive.I32;
+                work = "set";
+            } else if (work.equals("constant")) {
+                type = Primitive.I32;
+                work = "get";
+            } else if (primitive == null && !work.equals("kind") && !work.equals("length") && !work.equals("lockOf")) {
+                if (work.equals("only")) type = helperType(typeOf(call), false);
+                else type = boxType(typeOf(call.getTypeArguments().getFirst()));
+                if (type == null) throw unsupported(call, "a field of the type " + (call.getTypeArguments().isEmpty() ? typeOf(call) : call.getTypeArguments().getFirst()) + " has no form in native code");
+            }
+            if (work.equals("only") || work.equals("shared")) {
+                var first = given.getLast();
+                String made = "-";
+                if (first instanceof MethodInvocationTree maker && element(maker) instanceof ExecutableElement method && rustNames.containsKey(method)) {
+                    callees.add(method);
+                    made = rustNames.get(method);
+                    // The maker gives the value itself, a field that may be null a box.
+                    if (JavaCollections.boxed(type) && !nulls.contains(method)) throw unsupported(call, "internal error: a static field that may be null starts with a value that is never null");
+                }
+                var arguments = new ArrayList<Expr>();
+                if (work.equals("shared")) {
+                    arguments.add(scalar(given.get(0), names, callees));
+                    arguments.add(primitive != null ? PrimitiveSemantics.convert(scalar(given.get(1), names, callees), primitive) : boxed(given.get(1), (RustValue) type, names, callees));
+                }
+                return new StaticCall("__rjc_static " + work + " " + made + " " + RustRegionSource.type(type), new Signature(type, arguments.stream().map(Expr::type).toList()), arguments, false, StaticCall.Moves.ALL);
+            }
+            var arguments = new ArrayList<Expr>();
+            var object = given.getFirst();
+            while (object instanceof ParenthesizedTree || fields(object) && ((ExecutableElement) element(object)).getSimpleName().contentEquals("as")) {
+                object = object instanceof ParenthesizedTree grouped ? grouped.getExpression() : ((MethodInvocationTree) object).getArguments().getFirst();
+            }
+            var local = object instanceof IdentifierTree named ? names.get(element(named)) : null;
+            Expr one = local != null ? new Read(local) : scalar(object, names, callees);
+            String how = local == null ? "value" : JavaCollections.boxed(local.type()) ? "box" : "place";
+            arguments.add(one);
+            String struct = ((RustValue) one.type()).rust(), field = given.size() < 2 || work.equals("lockOf") ? "-" : (String) ((LiteralTree) given.get(1)).getValue();
+            boolean two = work.endsWith("2");
+            String plain = two ? work.substring(0, work.length() - 1) : work;
+            for (int index = work.equals("lockOf") ? 1 : 2; index < given.size(); index++) {
+                var argument = given.get(index);
+                boolean last = index == given.size() - 1;
+                if (plain.equals("lockOf")) arguments.add(scalar(argument, names, callees));
+                else if (last && (plain.equals("fill") || plain.equals("back"))) arguments.add(textArray(typeOf(argument)) ? textItems(argument, names, callees) : arrayArgument(argument, new Slice(primitive != null ? primitive : elementType(typeOf(call.getTypeArguments().getFirst())), true), names, callees));
+                else if (last && (plain.equals("set") || plain.equals("put"))) {
+                    arguments.add(primitive != null ? PrimitiveSemantics.convert(scalar(argument, names, callees), primitive) : type == Primitive.I32 ? scalar(argument, names, callees) : boxed(argument, (RustValue) type, names, callees));
+                } else arguments.add(PrimitiveSemantics.convert(scalar(argument, names, callees), Primitive.I32));
+            }
+            if (type != null) {
+                String cell = JavaShared.cell(type);
+                if (Set.of("at", "put", "fresh", "fill", "back", "copy").contains(plain)) shared.field(struct, field, two ? "RjcRow<RjcRow<" + cell + ">>" : "RjcRow<" + cell + ">");
+                else if (!plain.equals("kind")) shared.field(struct, field, cell);
+            }
+            if (plain.equals("lockOf")) {
+                field = "rjc_lock";
+                shared.field(struct, field, "RjcMonitor");
+            }
+            Type result = switch (plain) {
+                case "get", "at" -> type;
+                case "kind", "length" -> Primitive.I32;
+                case "copy" -> primitive != null ? new OwnedArray(primitive) : JavaTexts.ARRAY;
+                default -> UNIT;
+            };
+            boolean fails = !how.equals("place") || !Set.of("get", "set", "kind", "lockOf").contains(plain);
+            return new StaticCall(JavaShared.FIELD + work + " " + field + " " + how + " " + (type == null ? "" : RustRegionSource.type(type)), new Signature(result, arguments.stream().map(Expr::type).toList()), arguments, fails, StaticCall.Moves.ALL);
+        }
+
+        /** The calls of Crossing that JavaIdioms writes: a value that goes between Java and native code as bytes. Null for any other expression. */
+        private Expr crossing(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            if (!(expression instanceof MethodInvocationTree call) || !(element(call) instanceof ExecutableElement target)
+                    || !target.getEnclosingElement().toString().equals("dev.rjc.runtime.bridge.Crossing")) return null;
+            var bytes = new OwnedArray(Primitive.I8);
+            if (target.getSimpleName().contentEquals("none")) return new StaticCall("Vec::<i8>::new", new Signature(bytes, List.of()), List.of());
+            if (target.getSimpleName().contentEquals("given")) {
+                var type = typeOf(call);
+                Type result = boxType(type) != null && !(boxType(type) instanceof RustValue) ? boxType(type) : type.toString().equals("java.lang.String") ? RustRegionSource.TEXT_RESULT : helperType(type, false);
+                if (result == null) throw unsupported(call, "Java cannot give native code a " + type + ": it holds a type without a form in native code");
+                var given = arrayArgument(call.getArguments().getFirst(), new Slice(Primitive.I8, true), names, callees);
+                return new StaticCall("__rjc_cross_given::<" + RustRegionSource.type(result) + ">", new Signature(result, List.of(given.type())), List.of(given));
+            }
+            var before = crossing(call.getArguments().getFirst(), names, callees);
+            var tree = call.getArguments().get(1);
+            if (TextJoins.bare(tree) instanceof IdentifierTree name && names.get(element(name)) instanceof Local local && local.type() instanceof RustValue whole && whole.owned()) {
+                return new StaticCall(JavaCollections.boxed(whole) ? "__rjc_cross_some" : "__rjc_cross_put", new Signature(bytes, List.of(bytes, whole)), List.of(before, new Read(local)), false, StaticCall.Moves.ALL);
+            }
+            var value = !tree.getKind().equals(Tree.Kind.BOOLEAN_LITERAL) && typeOf(tree) instanceof ArrayType && !textArray(typeOf(tree)) ? helperOrLocal(tree, names, callees) : scalar(tree, names, callees);
+            boolean text = RustRegionSource.TEXT_RESULT.equals(value.type()) || NativeIr.Text.TYPE.equals(value.type());
+            return new StaticCall(text ? "__rjc_cross_text" : "__rjc_cross_put", new Signature(bytes, List.of(bytes, value.type())), List.of(before, value), false, StaticCall.Moves.ALL);
+        }
+
+        private Expr helperOrLocal(ExpressionTree tree, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            if (TextJoins.bare(tree) instanceof IdentifierTree name && names.get(element(name)) instanceof Local local) return new Read(local);
+            return arrayValue(tree, (ArrayType) typeOf(tree), names, callees);
+        }
+
         private Expr helperCall(ExpressionTree expression, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            if (crossing(expression, names, callees) instanceof Expr crossed) return crossed;
+            if (field(expression, names, callees) instanceof Expr read) return read;
             // A function of a Rust file is called itself, also through the form with Java arrays, which only JVM code runs.
             var file = expression instanceof MethodInvocationTree named ? files.get(element(named)) : null;
             if (onJvm != null && file == null && expression instanceof MethodInvocationTree out && element(out) instanceof ExecutableElement method && annotated(method, JVM)
@@ -5463,6 +5877,11 @@ public final class RustKernelEmitter {
                     parameters.add(given.type());
                     continue;
                 }
+                if (file == null && !columnar(declared) && objectReference(declared) != null) {
+                    arguments.add(lentObject(argument, declared, null, arguments, names, callees));
+                    parameters.add(arguments.getLast().type());
+                    continue;
+                }
                 if (nulls.contains(target.getParameters().get(index))) {
                     var given = boxed(argument, declared, names, callees);
                     arguments.add(given);
@@ -5475,7 +5894,7 @@ public final class RustKernelEmitter {
                 var owner = ownedLocal(argument, names);
                 if (primitive != null) {
                     value = PrimitiveSemantics.convert(scalar(argument, names, callees), primitive);
-                } else if (owner != null && !(JavaCollections.boxed(owner.type()) && record(declared) != null)) {
+                } else if (owner != null && !(JavaCollections.boxed(owner.type()) && (record(declared) != null || JavaShared.is(valueType(declared))))) {
                     boolean reads = reads(target.getParameters().get(index));
                     Boolean before = lent.put(owner, reads);
                     if (before != null && !(before && reads)) throw unsupported(argument, "an owned Rust value is lent twice to one call");
@@ -5511,7 +5930,7 @@ public final class RustKernelEmitter {
             if (!(mirror instanceof DeclaredType declared) || columnar(mirror)) return null;
             boolean entry = declared.asElement() instanceof TypeElement type && type.getQualifiedName().contentEquals("java.util.Map.Entry");
             var inner = entry ? valueType(mirror) : element(mirror);
-            return inner == null || !entry && !(inner instanceof Primitive || inner instanceof ValueRecord || inner == RustRegionSource.TEXT_RESULT) ? null : JavaCollections.box(inner);
+            return inner == null || !entry && !(inner instanceof Primitive || inner instanceof ValueRecord || JavaShared.is(inner) || inner == RustRegionSource.TEXT_RESULT) ? null : JavaCollections.box(inner);
         }
 
         /** A box without a value where a null may be, for an expression that this knows to be one. */
@@ -5526,12 +5945,13 @@ public final class RustKernelEmitter {
 
         /** Whether a call is of a method of a Java collection that gives null at times. */
         private boolean givesNull(MethodInvocationTree call) {
+            if (fields(call)) return Set.of("get", "at", "at2", "shared").contains(((ExecutableElement) element(call)).getSimpleName().toString());
             var method = collectionMethod(call);
             return method != null && method.gives();
         }
 
         private boolean holdsNull(MethodTree method) {
-            boolean[] found = {false};
+            boolean[] found = {element(method) instanceof ExecutableElement gives && nulls.contains(gives)};
             new com.sun.source.util.TreeScanner<Void, Void>() {
                 @Override public Void visitVariable(VariableTree variable, Void ignored) {
                     var symbol = element(variable);
@@ -5545,8 +5965,13 @@ public final class RustKernelEmitter {
 
         /** The value of Objects.requireNonNull(value): each use of a value that may be null has that test. Null for another expression. */
         private ExpressionTree required(ExpressionTree expression) {
+            if (expression instanceof MethodInvocationTree call && fields(call) && ((ExecutableElement) element(call)).getSimpleName().contentEquals("as")) return call.getArguments().getFirst();
             if (!(expression instanceof MethodInvocationTree call) || !(element(call) instanceof ExecutableElement target) || !target.getSimpleName().contentEquals("requireNonNull")
                     || !target.getEnclosingElement().toString().equals("java.util.Objects")) return null;
+            return needed(call);
+        }
+
+        private ExpressionTree needed(MethodInvocationTree call) {
             var value = call.getArguments().getFirst();
             if (value.getKind() == Tree.Kind.NULL_LITERAL) throw unsupported(call, "null is null: throw the exception");
             if (call.getArguments().size() == 2 && (mayBeNull(value) || !(call.getArguments().get(1).getKind() == Tree.Kind.STRING_LITERAL))) {
@@ -5572,8 +5997,8 @@ public final class RustKernelEmitter {
             String inner = box.rust().substring("RjcBox<".length(), box.rust().length() - 1);
             boolean text = inner.equals("String");
             // A local keeps what it holds.
-            if (box.owned() && given instanceof Read && unboxed(inner) instanceof ValueRecord record) {
-                return new StaticCall("__rjc_held_copy", new Signature(record, List.of(box)), List.of(given), true);
+            if (box.owned() && given instanceof Read && (unboxed(inner) instanceof ValueRecord || JavaShared.is(unboxed(inner)))) {
+                return new StaticCall("__rjc_held_copy", new Signature(unboxed(inner), List.of(box)), List.of(given), true);
             }
             if (box.owned() && given instanceof Read) {
                 return new StaticCall(text ? "__rjc_held_text" : "__rjc_held", new Signature(text ? NativeIr.Text.TYPE : new RustValue("&" + inner, RustValue.ASSIGNED, RustValue.Access.REBORROW), List.of(box)), List.of(given), true);
@@ -5587,7 +6012,9 @@ public final class RustKernelEmitter {
             if (rust.equals("String")) return RustRegionSource.TEXT_RESULT;
             for (var primitive : BOXES.values()) if (RustRegionSource.type(primitive).equals(rust)) return primitive;
             for (var record : records.values()) if (record.layout().name().equals(rust)) return record.layout();
-            return new RustValue(rust, RustValue.ASSIGNED, rust.contains("String") || records.values().stream().anyMatch(record -> record.layout().texts() && rust.matches(".*\\b" + record.layout().name() + "\\b.*")) ? RustValue.Access.OWNED : RustValue.Access.COPY);
+            if (rust.startsWith("RjcRef<")) return new RustValue(rust, RustValue.ASSIGNED);
+            if (rust.startsWith("RjcShared<")) return JavaShared.of(rust.substring("RjcShared<".length(), rust.length() - 1));
+            return new RustValue(rust, RustValue.ASSIGNED, rust.contains("String") || rust.contains("RjcShared<") || rust.contains("RjcRef<") || records.values().stream().anyMatch(record -> record.layout().texts() && rust.matches(".*\\b" + record.layout().name() + "\\b.*")) ? RustValue.Access.OWNED : RustValue.Access.COPY);
         }
 
         /** An expression as a box of its own type. */
@@ -5646,16 +6073,42 @@ public final class RustKernelEmitter {
         /** A part of a joined text: null is shown as Java shows it. */
         private Expr shown(ExpressionTree part, Map<Element, Local> names, Collection<ExecutableElement> callees) {
             if (typeOf(part) instanceof DeclaredType declared && JavaTexts.type(declared.asElement().toString()) != null) return shownBuilder(part, names, callees);
-            if (!holdsBox(part)) return scalar(part, names, callees);
+            if (!holdsBox(part)) {
+                return JavaCollections.type(String.valueOf(typeOf(part)).replaceFirst("<.*", "")) instanceof RustValue whole && JavaCollections.kind(whole) != null && JavaCollections.view(part, this::typeOf) == null
+                        ? JavaCollections.shown(collection(part, true, new java.util.HashMap<>(), names, callees)) : scalar(part, names, callees);
+            }
             var box = boxed(part, names, callees);
             if (!((RustValue) box.type()).owned()) return box;
             // The text of a record, or null.
-            if (record(typeOf(part)) != null) return box instanceof Read ? new StaticCall("__rjc_copied", new Signature(box.type(), List.of(box.type())), List.of(box)) : box;
+            if (record(typeOf(part)) != null || JavaShared.is(valueType(typeOf(part)))) return box instanceof Read ? new StaticCall("__rjc_copied", new Signature(box.type(), List.of(box.type())), List.of(box)) : box;
             if (!(box instanceof Read) && !(box instanceof StaticCall copy && copy.target().equals("__rjc_copied"))) {
                 return RustRegionSource.textOf(new StaticCall("__rjc_shown", new Signature(RustRegionSource.TEXT_RESULT, List.of(box.type())), List.of(box), false, StaticCall.Moves.ALL));
             }
             var local = box instanceof Read ? box : ((StaticCall) box).arguments().getFirst();
             return new StaticCall("__rjc_box_view", new Signature(new RustValue("RjcBox<&str>", "None"), List.of(box.type())), List.of(local));
+        }
+
+        /**
+         * A native object that is lent for a call: from a local, a parameter, a field, or this. Rust allows one exclusive reference, so it is not
+         * the receiver, not part of the receiver, and not passed twice.
+         */
+        private Expr lentObject(ExpressionTree given, TypeMirror declared, Expr receiver, List<Expr> before, Map<Element, Local> names, Collection<ExecutableElement> callees) {
+            while (given instanceof ParenthesizedTree grouped) given = grouped.getExpression();
+            boolean own = given instanceof IdentifierTree name && name.getName().contentEquals("this");
+            var local = own ? names.values().stream().filter(one -> one.name().equals("this")).findFirst().orElse(null)
+                    : given instanceof IdentifierTree || JavaScalarControlFlow.thisField(given) ? names.get(element(given)) : null;
+            // all.get(i) of a Columnar class: a copy without a name, which only this call sees.
+            boolean unnamed = local == null && columnar(declared) && (given instanceof NewClassTree || given instanceof MethodInvocationTree);
+            if (!unnamed && (local == null || !local.type().equals(valueType(declared)) && !local.type().equals(objectReference(declared)))) {
+                throw unsupported(given, "a native object is passed from a local, a parameter or a field that holds it");
+            }
+            var lent = new ArrayList<>(before);
+            if (receiver != null) lent.add(receiver);
+            if (!unnamed && lent.stream().anyMatch(other -> other instanceof Read read && (read.place().base().name().equals(local.name())
+                    || read.place().base().name().equals("this") && local.name().startsWith("this.") || own && read.place().base().name().startsWith("this.")))) {
+                throw unsupported(given, "one native object cannot be passed twice to a call, or be passed to a method of the object that holds it");
+            }
+            return unnamed ? scalar(given, names, callees) : new Read(local);
         }
 
         /** A call of a method of a native object, or null. */
@@ -5701,24 +6154,7 @@ public final class RustKernelEmitter {
                                     + "pass an array of a local, or make the method static");
                         }
                     } else if (objectReference(declared) != null) {
-                        // Another native object: lent for the call. Rust allows one exclusive reference, so it
-                        // is not the receiver, not part of the receiver, and not passed twice.
-                        ExpressionTree given = call.getArguments().get(index);
-                        while (given instanceof ParenthesizedTree grouped) given = grouped.getExpression();
-                        var local = given instanceof IdentifierTree || JavaScalarControlFlow.thisField(given) ? names.get(element(given)) : null;
-                        // all.get(i) of a Columnar class: a copy without a name, which only this call sees.
-                        boolean unnamed = local == null && columnar(declared) && (given instanceof NewClassTree || given instanceof MethodInvocationTree);
-                        if (!unnamed && (local == null || !local.type().equals(valueType(declared)) && !local.type().equals(objectReference(declared)))) {
-                            throw unsupported(given, "a native object is passed from a local, a parameter or a field that holds it");
-                        }
-                        String receiverName = receiver instanceof Read read ? read.place().base().name() : "";
-                        boolean overlaps = !unnamed && (local.name().equals(receiverName)
-                                || receiverName.equals("this") && local.name().startsWith("this.")
-                                || arguments.stream().anyMatch(other -> other instanceof Read read && read.place().base().name().equals(local.name())));
-                        if (overlaps) {
-                            throw unsupported(given, "one native object cannot be passed twice to a call, or be passed to a method of the object that holds it");
-                        }
-                        value = unnamed ? scalar(given, names, callees) : new Read(local);
+                        value = lentObject(call.getArguments().get(index), declared, receiver, arguments, names, callees);
                     } else if (bundle(declared) != null) {
                         // A record of shared arrays goes on in parts, as to a static helper.
                         var given = component(call.getArguments().get(index), names);
@@ -5785,7 +6221,7 @@ public final class RustKernelEmitter {
                 "java.util.function.BiConsumer", new int[] {0, 1, -2});
 
         /** {@code ? super T} and {@code ? extends T} of a function type: the T that javac inferred. */
-        private static TypeMirror bound(TypeMirror argument) {
+        static TypeMirror bound(TypeMirror argument) {
             if (!(argument instanceof javax.lang.model.type.WildcardType wildcard)) return argument;
             return wildcard.getSuperBound() != null ? wildcard.getSuperBound() : wildcard.getExtendsBound() != null ? wildcard.getExtendsBound() : argument;
         }
@@ -6112,7 +6548,10 @@ public final class RustKernelEmitter {
             } else if (local == null && wanted.element() instanceof Primitive element) {
                 value = arraySlice(argument, element, wanted, names, callees);
             } else {
-                throw unsupported(argument, "array helper must receive the current array directly");
+                // What another method made lives until the call returns.
+                var made = scalar(argument, names, callees);
+                if (!(made.type() instanceof OwnedArray owned)) throw unsupported(argument, "array helper must receive the current array directly");
+                value = new Borrow(made, owned.element().equals(wanted.element()) ? wanted : new Slice(owned.element(), true, wanted.mutable()));
             }
             if (!((Slice) value.type()).element().equals(wanted.element())) {
                 throw unsupported(argument, "borrowed array element layout does not match the helper");
@@ -6209,6 +6648,7 @@ public final class RustKernelEmitter {
 
         private boolean writesArray(VariableElement parameter, Set<Element> seen) {
             var file = files.get(parameter.getEnclosingElement());
+            if (parameter.getEnclosingElement().getEnclosingElement().toString().equals("dev.rjc.runtime.bridge.Fields")) return parameter.getEnclosingElement().getSimpleName().contentEquals("sort");
             if (file != null) return file.writes(((ExecutableElement) parameter.getEnclosingElement()).getParameters().indexOf(parameter));
             // A native method of another JAR: its list says it.
             if (parameter.getEnclosingElement() instanceof ExecutableElement other && other.getEnclosingElement() instanceof TypeElement type && trees.getPath(other) == null

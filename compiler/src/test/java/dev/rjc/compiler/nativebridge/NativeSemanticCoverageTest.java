@@ -654,7 +654,6 @@ class NativeSemanticCoverageTest {
         refused.put("VecI32 v = new VecI32(); return v == v ? 1 : 0;", "whether they are one object");
         refused.put("Option<Integer> x = Option.some(n); return x == Option.some(n) ? 1 : 0;", "whether they are one object");
         refused.put("Pair p = new Pair(n, 1); Pair q = p; return p == q ? 1 : 0;", "whether they are one object");
-        refused.put("VecI32 v = new VecI32(); return v == null ? 1 : 0;", "never null");
         // The operand would be evaluated though n <= 3, or before the assignment that changes it.
         refused.put("if (n > 3 && new Pair(n / 0, 1) instanceof Pair(int a, int b)) return a; return 1;", "a local variable of its own");
         refused.put("Pair p = new Pair(n, 2); while (p instanceof Pair(int a, int b) && a < 9) p = new Pair(a + 1, b); return 1;", "not in a loop's condition");

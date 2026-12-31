@@ -3,8 +3,8 @@ ok|static final computed constant|private static final double A = 1.0 / Integer.
 ok|static final String|private static final String A = "hi "; public static String f(int x) { return A + x; }
 ok|static final array|private static final int[] A = {1, 2, 3}; public static int f(int x) { return A[x]; }
 ok|static final array of arrays|private static final int[][] A = {{1, 2}, {3}}; public static int f(int x) { return A[x][0]; }
-no|static final List.of|private static final java.util.List<Integer> A = java.util.List.of(1, 2); public static int f(int x) { return A.get(x); }
-no|static mutable field|private static int n; public static int f(int x) { n += x; return n; }
+ok|static final List.of|private static final java.util.List<Integer> A = java.util.List.of(1, 2); public static int f(int x) { return A.get(x); }
+ok|static mutable field|private static int n; public static int f(int x) { n += x; return n; }
 ok|two fields in one declaration|private static final int A = 1, B = 2; public static int f(int x) { return A + B + x; }
 ok|enum switch|enum E { A, B, C } public static int f(int x) { E e = E.values()[x]; return switch (e) { case A -> 1; case B -> 2; default -> 3; }; }
 ok|enum constant compare|enum E { A, B } public static int f(int x) { E e = x > 0 ? E.A : E.B; return e == E.A ? 1 : 2; }
@@ -30,7 +30,7 @@ ok|compound narrowing|public static byte f(byte x) { x += 300; return x; }
 ok|bit operations|public static long f(long x) { return (x << 3 ^ x >>> 5) & ~x | 1; }
 ok|char arithmetic|public static char f(char x) { return (char) (x + 1); }
 ok|int cast from double|public static int f(double x) { return (int) x; }
-no|Math functions|public static double f(double x) { return Math.sqrt(x) + Math.sin(x) + Math.floor(x) + Math.pow(x, 2) + Math.hypot(x, 1) + Math.round(x) + Math.floorMod(-3, 5) + Math.clamp((long) x, 0, 9); }
+ok|Math functions|public static double f(double x) { return Math.sqrt(x) + Math.sin(x) + Math.floor(x) + Math.pow(x, 2) + Math.hypot(x, 1) + Math.round(x) + Math.floorMod(-3, 5) + Math.clamp((long) x, 0, 9); }
 ok|Integer statics|public static int f(int x) { return Integer.signum(x) + Integer.bitCount(x) + Integer.compare(x, 3) + Integer.parseInt("12") + Integer.MAX_VALUE; }
 ok|Integer toString hex|public static String f(int x) { return Integer.toString(x) + Integer.toHexString(x) + String.valueOf(x) + Long.toString(5L) + Double.toString(1.5); }
 ok|String methods|public static int f(String x) { return x.length() + x.charAt(0) + x.indexOf("a") + (x.isEmpty() ? 1 : 0) + (x.contains("b") ? 1 : 0) + (x.startsWith("c") ? 1 : 0) + (x.equals("d") ? 1 : 0); }
@@ -50,7 +50,7 @@ ok|list of records|record R(int a, int b) {} public static int f(int x) { java.u
 ok|list of strings|public static int f(int x) { java.util.List<String> l = new java.util.ArrayList<>(); l.add("a" + x); int s = 0; for (String t : l) s += t.length(); return s; }
 ok|HashMap|public static int f(int x) { java.util.HashMap<Integer, Integer> m = new java.util.HashMap<>(); m.put(1, x); m.merge(1, 5, Integer::sum); return m.get(1) + m.getOrDefault(2, 7) + (m.containsKey(3) ? 1 : 0); }
 ok|Map interface entries|public static int f(int x) { java.util.Map<Integer, Integer> m = new java.util.HashMap<>(); m.put(1, x); int s = 0; for (java.util.Map.Entry<Integer, Integer> e : m.entrySet()) s += e.getKey() * e.getValue(); return s; }
-no|map computeIfAbsent lists|public static int f(int x) { java.util.Map<Integer, java.util.List<Integer>> m = new java.util.HashMap<>(); m.computeIfAbsent(1, k -> new java.util.ArrayList<>()).add(x); return m.get(1).size(); }
+ok|map computeIfAbsent lists|public static int f(int x) { java.util.Map<Integer, java.util.List<Integer>> m = new java.util.HashMap<>(); m.computeIfAbsent(1, k -> new java.util.ArrayList<>()).add(x); return m.get(1).size(); }
 ok|TreeMap|public static int f(int x) { java.util.TreeMap<Integer, Integer> m = new java.util.TreeMap<>(); m.put(x, 2); return m.firstKey() + m.floorKey(100); }
 ok|String keyed map|public static int f(String x) { java.util.Map<String, Integer> m = new java.util.HashMap<>(); m.put(x, 2); return m.get(x) == null ? 0 : m.get(x); }
 ok|HashSet|public static int f(int x) { java.util.Set<Integer> m = new java.util.HashSet<>(); m.add(x); return m.contains(x) ? m.size() : 0; }
@@ -58,50 +58,50 @@ ok|record keys|record R(int a, int b) {} public static int f(int x) { java.util.
 ok|ArrayDeque|public static int f(int x) { java.util.ArrayDeque<Integer> q = new java.util.ArrayDeque<>(); q.add(x); q.push(2); return q.poll() + q.size() + q.peekFirst(); }
 ok|PriorityQueue|public static int f(int x) { java.util.PriorityQueue<Integer> q = new java.util.PriorityQueue<>(); q.add(x); q.add(2); return q.poll(); }
 ok|PriorityQueue comparator|record R(int a, int b) {} public static int f(int x) { java.util.PriorityQueue<R> q = new java.util.PriorityQueue<>((a, b) -> a.a() - b.a()); q.add(new R(x, 1)); return q.poll().b(); }
-no|Arrays helpers|public static int f(int x) { int[] a = {3, x, 1}; java.util.Arrays.sort(a); java.util.Arrays.fill(a, 0, 1, 7); int[] b = java.util.Arrays.copyOf(a, 5); return a[0] + b.length + java.util.Arrays.stream(a).sum(); }
-no|System.arraycopy|public static int f(int x) { int[] a = {1, x}, b = new int[2]; System.arraycopy(a, 0, b, 0, 2); return b[1]; }
+ok|Arrays helpers|public static int f(int x) { int[] a = {3, x, 1}; java.util.Arrays.sort(a); java.util.Arrays.fill(a, 0, 1, 7); int[] b = java.util.Arrays.copyOf(a, 5); return a[0] + b.length + java.util.Arrays.stream(a).sum(); }
+ok|System.arraycopy|public static int f(int x) { int[] a = {1, x}, b = new int[2]; System.arraycopy(a, 0, b, 0, 2); return b[1]; }
 ok|two-dimensional array|public static int f(int x) { int[][] a = new int[3][4]; a[1][2] = x; return a[1][2] + a.length + a[0].length; }
 ok|array of Strings|public static int f(int x) { String[] a = {"x", "yy"}; return a[x].length(); }
-no|int stream|public static int f(int x) { return java.util.stream.IntStream.range(0, x).filter(i -> i % 2 == 0).map(i -> i * i).sum(); }
-no|list stream|public static int f(int x) { java.util.List<Integer> l = new java.util.ArrayList<>(); l.add(x); return l.stream().filter(v -> v > 1).mapToInt(v -> v * 2).sum(); }
-no|stream to list|public static int f(int x) { java.util.List<Integer> l = java.util.stream.IntStream.range(0, x).boxed().toList(); return l.size(); }
-no|Optional|public static int f(int x) { java.util.Optional<Integer> o = x > 0 ? java.util.Optional.of(x) : java.util.Optional.empty(); return o.map(v -> v + 1).orElse(0); }
-no|null check of record|record R(int a) {} static R g(int x) { return x > 0 ? new R(x) : null; } public static int f(int x) { R r = g(x); return r == null ? 0 : r.a(); }
+ok|int stream|public static int f(int x) { return java.util.stream.IntStream.range(0, x).filter(i -> i % 2 == 0).map(i -> i * i).sum(); }
+ok|list stream|public static int f(int x) { java.util.List<Integer> l = new java.util.ArrayList<>(); l.add(x); return l.stream().filter(v -> v > 1).mapToInt(v -> v * 2).sum(); }
+ok|stream to list|public static int f(int x) { java.util.List<Integer> l = java.util.stream.IntStream.range(0, x).boxed().toList(); return l.size(); }
+ok|Optional|public static int f(int x) { java.util.Optional<Integer> o = x > 0 ? java.util.Optional.of(x) : java.util.Optional.empty(); return o.map(v -> v + 1).orElse(0); }
+ok|null check of record|record R(int a) {} static R g(int x) { return x > 0 ? new R(x) : null; } public static int f(int x) { R r = g(x); return r == null ? 0 : r.a(); }
 ok|Integer box null|public static int f(int x) { Integer b = x > 0 ? x : null; return b == null ? 0 : b; }
-no|lambda local|public static int f(int x) { java.util.function.IntUnaryOperator g = v -> v + 1; return g.applyAsInt(x); }
-no|lambda parameter|static int g(java.util.function.IntUnaryOperator o, int x) { return o.applyAsInt(x); } public static int f(int x) { return g(v -> v * 2, x); }
-no|own functional interface|interface Op { int of(int a); } public static int f(int x) { Op g = v -> v + 1; return g.of(x); }
+ok|lambda local|public static int f(int x) { java.util.function.IntUnaryOperator g = v -> v + 1; return g.applyAsInt(x); }
+ok|lambda parameter|static int g(java.util.function.IntUnaryOperator o, int x) { return o.applyAsInt(x); } public static int f(int x) { return g(v -> v * 2, x); }
+ok|own functional interface|interface Op { int of(int a); } public static int f(int x) { Op g = v -> v + 1; return g.of(x); }
 ok|try catch|public static int f(int x) { try { return 10 / x; } catch (ArithmeticException e) { return -1; } }
 ok|try finally|public static int f(int x) { int s = 0; try { s = 10 / x; } finally { s++; } return s; }
-no|throw own exception|static class Bad extends RuntimeException { Bad(String m) { super(m); } } public static int f(int x) { if (x < 0) throw new Bad("no"); return x; }
-no|throw checked|public static int f(int x) throws java.io.IOException { if (x < 0) throw new java.io.IOException("no"); return x; }
-no|System.out.println|public static int f(int x) { System.out.println("x " + x); return x; }
-no|Random|public static int f(int x) { java.util.Random r = new java.util.Random(x); return r.nextInt(10); }
-no|System.nanoTime|public static long f(int x) { return System.nanoTime() + System.currentTimeMillis(); }
+ok|throw own exception|static class Bad extends RuntimeException { Bad(String m) { super(m); } } public static int f(int x) { if (x < 0) throw new Bad("no"); return x; }
+ok|throw checked|public static int f(int x) throws java.io.IOException { if (x < 0) throw new java.io.IOException("no"); return x; }
+ok|System.out.println|public static int f(int x) { System.out.println("x " + x); return x; }
+ok|Random|public static int f(int x) { java.util.Random r = new java.util.Random(x); return r.nextInt(10); }
+ok|System.nanoTime|public static long f(int x) { return System.nanoTime() + System.currentTimeMillis(); }
 ok|instanceof pattern|sealed interface S permits A, B {} record A(int a) implements S {} record B(int b) implements S {} public static int f(int x) { S s = x > 0 ? new A(x) : new B(2); return s instanceof A a ? a.a() : 0; }
 ok|record pattern|sealed interface S permits A, B {} record A(int a) implements S {} record B(int b) implements S {} public static int f(int x) { S s = x > 0 ? new A(x) : new B(2); return switch (s) { case A(int a) -> a; case B(int b) -> b; }; }
-no|plain helper class|static class C { int n; C(int n) { this.n = n; } int twice() { return n * 2; } } public static int f(int x) { C c = new C(x); c.n++; return c.twice(); }
-no|class inheritance|static abstract class C { abstract int g(); } static class D extends C { int g() { return 4; } } public static int f(int x) { C c = new D(); return c.g(); }
+ok|plain helper class|static class C { int n; C(int n) { this.n = n; } int twice() { return n * 2; } } public static int f(int x) { C c = new C(x); c.n++; return c.twice(); }
+ok|class inheritance|static abstract class C { abstract int g(); } static class D extends C { int g() { return 4; } } public static int f(int x) { C c = new D(); return c.g(); }
 ok|recursion|public static long f(int n) { return n < 2 ? n : f(n - 1) + f(n - 2); }
-no|return List to Java|public static java.util.List<Integer> f(int x) { java.util.List<Integer> l = new java.util.ArrayList<>(); l.add(x); return l; }
-no|take List from Java|public static int f(java.util.List<Integer> l) { int s = 0; for (int v : l) s += v; return s; }
-no|return Map to Java|public static java.util.Map<Integer, Integer> f(int x) { java.util.Map<Integer, Integer> l = new java.util.HashMap<>(); l.put(x, 1); return l; }
-no|return Optional to Java|public static java.util.Optional<Integer> f(int x) { return java.util.Optional.of(x); }
-no|take String array|public static int f(String[] l) { return l.length; }
-no|return String array|public static String[] f(int x) { return new String[] {"a", "b"}; }
-no|take record array|record R(int a) {} public static int f(R[] l) { return l.length; }
-no|take 2D array|public static int f(int[][] l) { return l[0][0]; }
-no|take boolean array|public static int f(boolean[] l) { return l[0] ? 1 : 0; }
-no|threads parallel stream|public static int f(int x) { return java.util.stream.IntStream.range(0, x).parallel().sum(); }
+ok|return List to Java|public static java.util.List<Integer> f(int x) { java.util.List<Integer> l = new java.util.ArrayList<>(); l.add(x); return l; }
+ok|take List from Java|public static int f(java.util.List<Integer> l) { int s = 0; for (int v : l) s += v; return s; }
+ok|return Map to Java|public static java.util.Map<Integer, Integer> f(int x) { java.util.Map<Integer, Integer> l = new java.util.HashMap<>(); l.put(x, 1); return l; }
+ok|return Optional to Java|public static java.util.Optional<Integer> f(int x) { return java.util.Optional.of(x); }
+ok|take String array|public static int f(String[] l) { return l.length; }
+ok|return String array|public static String[] f(int x) { return new String[] {"a", "b"}; }
+ok|take record array|record R(int a) {} public static int f(R[] l) { return l.length; }
+ok|take 2D array|public static int f(int[][] l) { return l[0][0]; }
+ok|take boolean array|public static int f(boolean[] l) { return l[0] ? 1 : 0; }
+ok|threads parallel stream|public static int f(int x) { return java.util.stream.IntStream.range(0, x).parallel().sum(); }
 ok|long loop counter|public static long f(long n) { long s = 0; for (long i = 0; i < n; i++) s += i % 3; return s; }
 ok|instance iterator|public static int f(int x) { java.util.List<Integer> l = new java.util.ArrayList<>(); l.add(x); java.util.Iterator<Integer> i = l.iterator(); int s = 0; while (i.hasNext()) s += i.next(); return s; }
 ok|removeIf|public static int f(int x) { java.util.List<Integer> l = new java.util.ArrayList<>(); l.add(x); l.removeIf(v -> v > 2); return l.size(); }
-no|objects equals hash|public static int f(int x) { return java.util.Objects.hash(x, 2) + (java.util.Objects.equals(x, 2) ? 1 : 0); }
+ok|objects equals hash|public static int f(int x) { return java.util.Objects.hash(x, 2) + (java.util.Objects.equals(x, 2) ? 1 : 0); }
 ok|text block|public static String f(int x) { return """
  a
  b""" + x; }
-no|synchronized|private static final Object L = new Object(); public static int f(int x) { synchronized (L) { return x; } }
-no|assert|public static int f(int x) { assert x > 0; return x; }
+ok|synchronized|private static final Object L = new Object(); public static int f(int x) { synchronized (L) { return x; } }
+ok|assert|public static int f(int x) { assert x > 0; return x; }
 ok|record with a String|record P(String n, int s) {} public static String f(int x) { P p = new P("a" + x, x); return p.n() + p + p.equals(new P("a1", 1)); }
 ok|record with a String to Java|public record P(String n, int s) {} public static P f(int x) { return new P("a", x); }
 ok|record with a compact constructor|record P(String n, int s) { P { if (s < 0) throw new IllegalArgumentException("s"); n = n.trim(); } } public static String f(int x) { return "" + new P(" a", x); }

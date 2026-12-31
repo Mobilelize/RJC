@@ -42,7 +42,7 @@ final class NestedTypes {
     private NestedTypes() {}
 
     /** A first look without a parser. */
-    private static final Pattern FORM = Pattern.compile("\\{[^\"]*\\b(record|interface|enum|class)\\s+\\w+", Pattern.DOTALL);
+    private static final Pattern FORM = Pattern.compile("\\{[^\"]*\\b(record|interface|enum|class)\\s+\\w+|\\bRandom\\b|\\bThreadLocalRandom\\b|\\bEnum(?:Map|Set)\\b", Pattern.DOTALL);
 
     private record Edit(int start, int end, String text) {}
     private record Source(String text, List<String> places) {}
@@ -75,8 +75,11 @@ final class NestedTypes {
             sources.put(key, new Source(text, java.util.stream.IntStream.rangeClosed(1, (int) text.lines().count() + 1).mapToObj(line -> place + ":" + line).toList()));
             ordinary.put(key, path);
         }
+        boolean random = new Round(sources).random();
         // Each round takes one level out: a type within a nested type is in its file then.
-        boolean found = false;
+        new Round(sources).permits();
+        random |= new Round(sources).enums();
+        boolean found = random;
         for (boolean more = true; more; found |= more) {
             var round = new Round(sources);
             more = round.lift();
@@ -192,6 +195,145 @@ final class NestedTypes {
             return nested.getOrDefault(outer, Map.of()).get(type.getIdentifier().toString());
         }
 
+        /** An EnumMap is a TreeMap whose keys have the order of the constants, and so an EnumSet. */
+        boolean enums() {
+            boolean any = false;
+            for (int index = 0; index < units.size(); index++) {
+                if (keys.get(index).startsWith("ordinary/")) continue;
+                var unit = units.get(index);
+                String text = sources.get(keys.get(index)).text();
+                var edits = new ArrayList<Edit>();
+                new TreeScanner<Void, Void>() {
+                    private int start(Tree tree) { return (int) positions.getStartPosition(unit, tree); }
+                    private int end(Tree tree) { return (int) positions.getEndPosition(unit, tree); }
+
+                    @Override public Void visitImport(com.sun.source.tree.ImportTree one, Void ignored) {
+                        if (one.getQualifiedIdentifier().toString().matches("java\\.util\\.Enum(Map|Set)")) edits.add(new Edit(start(one), end(one), ""));
+                        return null;
+                    }
+
+                    @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
+                        if (name.getName().contentEquals("EnumMap")) edits.add(new Edit(start(name), end(name), "java.util.TreeMap"));
+                        if (name.getName().contentEquals("EnumSet")) edits.add(new Edit(start(name), end(name), "java.util.Set"));
+                        return null;
+                    }
+
+                    @Override public Void visitNewClass(com.sun.source.tree.NewClassTree made, Void ignored) {
+                        if (made.getIdentifier().toString().startsWith("EnumMap") && made.getArguments().size() == 1 && made.getArguments().getFirst().toString().endsWith(".class")) {
+                            edits.add(new Edit(start(made.getArguments().getFirst()), end(made.getArguments().getFirst()), ""));
+                            return scan(made.getIdentifier(), ignored);
+                        }
+                        return super.visitNewClass(made, ignored);
+                    }
+
+                    @Override public Void visitMethodInvocation(com.sun.source.tree.MethodInvocationTree call, Void ignored) {
+                        if (!(call.getMethodSelect() instanceof MemberSelectTree select) || !select.getExpression().toString().equals("EnumSet")) return super.visitMethodInvocation(call, ignored);
+                        var given = call.getArguments();
+                        String type = given.isEmpty() ? "" : text.substring(start(given.getFirst()), end(given.getFirst())).replaceFirst("\\.class$", "");
+                        int from = start(call), first = given.isEmpty() ? end(call) : start(given.getFirst()), last = given.isEmpty() ? end(call) : end(given.getLast());
+                        switch (select.getIdentifier().toString()) {
+                            case "noneOf" -> edits.add(new Edit(from, end(call), "new java.util.TreeSet<" + type + ">()"));
+                            case "allOf" -> edits.add(new Edit(from, end(call), "new java.util.TreeSet<" + type + ">(java.util.Arrays.asList(" + type + ".values()))"));
+                            case "of" -> {
+                                edits.add(new Edit(from, first, "new java.util.TreeSet<>(java.util.Arrays.asList("));
+                                edits.add(new Edit(last, end(call), "))"));
+                                given.forEach(argument -> scan(argument, ignored));
+                            }
+                            case "copyOf" -> {
+                                edits.add(new Edit(from, first, "new java.util.TreeSet<>("));
+                                edits.add(new Edit(last, end(call), ")"));
+                                given.forEach(argument -> scan(argument, ignored));
+                            }
+                            default -> throw new UnsupportedJava(place(unit, call) + ": native code has of, noneOf, allOf and copyOf of EnumSet, and not " + select.getIdentifier());
+                        }
+                        return null;
+                    }
+                }.scan(unit, null);
+                if (edits.isEmpty()) continue;
+                any = true;
+                sources.put(keys.get(index), new Source(apply(text, 0, text.length(), edits), sources.get(keys.get(index)).places()));
+            }
+            return any;
+        }
+
+        /** java.util.Random is a class of Java's library that native code has as a source of RJC: sources that name it get that one. */
+        boolean random() {
+            if (units.stream().flatMap(unit -> unit.getTypeDecls().stream()).anyMatch(type -> type.toString().matches("(?s).*\\b(class|record|interface|enum) (Random|ThreadLocalRandom)\\b.*"))) return false;
+            boolean[] found = {false};
+            for (int index = 0; index < units.size(); index++) {
+                if (keys.get(index).startsWith("ordinary/")) continue;
+                var unit = units.get(index);
+                var names = unit.getImports().stream().filter(one -> !one.isStatic()).map(one -> one.getQualifiedIdentifier().toString()).toList();
+                var edits = new ArrayList<Edit>();
+                new TreeScanner<Void, Void>() {
+                    @Override public Void visitImport(com.sun.source.tree.ImportTree tree, Void ignored) { return null; }
+
+                    @Override public Void visitIdentifier(IdentifierTree name, Void ignored) {
+                        if (name.getName().contentEquals("Random") && (names.contains("java.util.Random") || names.contains("java.util.*"))
+                                || name.getName().contentEquals("ThreadLocalRandom") && (names.contains("java.util.concurrent.ThreadLocalRandom") || names.contains("java.util.concurrent.*"))) put(name);
+                        return null;
+                    }
+
+                    @Override public Void visitMemberSelect(MemberSelectTree select, Void ignored) {
+                        if (!Set.of("java.util.Random", "java.util.concurrent.ThreadLocalRandom").contains(select.toString())) return super.visitMemberSelect(select, ignored);
+                        put(select);
+                        return null;
+                    }
+
+                    @Override public Void visitMethodInvocation(com.sun.source.tree.MethodInvocationTree call, Void ignored) {
+                        if (call.getArguments().size() != 2 || !Set.of("Collections.shuffle", "java.util.Collections.shuffle").contains(call.getMethodSelect().toString())) return super.visitMethodInvocation(call, ignored);
+                        int from = (int) positions.getStartPosition(unit, call.getMethodSelect());
+                        edits.add(new Edit(from, (int) positions.getEndPosition(unit, call.getMethodSelect()), "dev.rjc.lib.RjcRandom.shuffle"));
+                        call.getArguments().forEach(argument -> scan(argument, null));
+                        return null;
+                    }
+
+                    private void put(Tree name) { edits.add(new Edit((int) positions.getStartPosition(unit, name), (int) positions.getEndPosition(unit, name), "dev.rjc.lib.RjcRandom")); }
+                }.scan(unit, null);
+                if (edits.isEmpty()) continue;
+                found[0] = true;
+                var source = sources.get(keys.get(index));
+                sources.put(keys.get(index), new Source(apply(source.text(), 0, source.text().length(), edits), source.places()));
+            }
+            if (found[0]) {
+                String text = RustSources.java("RjcRandom");
+                sources.put("RjcRandom.java", new Source(text, java.util.stream.IntStream.rangeClosed(0, (int) text.lines().count()).mapToObj(line -> "java.util.Random:" + (line + 1)).toList()));
+            }
+            return found[0];
+        }
+
+        /** A sealed type without a permits clause has the classes of its file, which are in files of their own after this. */
+        void permits() {
+            for (int index = 0; index < units.size(); index++) {
+                if (keys.get(index).startsWith("ordinary/")) continue;
+                var unit = units.get(index);
+                var types = new LinkedHashMap<ClassTree, String>();
+                new TreeScanner<Void, String>() {
+                    @Override public Void visitClass(ClassTree type, String around) {
+                        String name = around + type.getSimpleName();
+                        if (!type.getSimpleName().isEmpty()) types.put(type, name);
+                        return super.visitClass(type, name + ".");
+                    }
+
+                    @Override public Void visitMethod(com.sun.source.tree.MethodTree method, String around) { return null; }
+                }.scan(unit.getTypeDecls(), "");
+                String text = sources.get(keys.get(index)).text();
+                var edits = new ArrayList<Edit>();
+                for (var type : types.keySet()) {
+                    if (!type.getModifiers().getFlags().contains(Modifier.SEALED) || !type.getPermitsClause().isEmpty()) continue;
+                    var below = types.entrySet().stream().filter(entry -> java.util.stream.Stream.concat(entry.getKey().getImplementsClause().stream(), java.util.stream.Stream.ofNullable(entry.getKey().getExtendsClause()))
+                            .anyMatch(above -> above.toString().replaceFirst("<.*", "").replaceFirst(".*\\.", "").contentEquals(type.getSimpleName()))).map(Map.Entry::getValue).toList();
+                    if (below.isEmpty()) continue;
+                    int at = (int) positions.getEndPosition(unit, type.getModifiers());
+                    for (Tree part : type.getImplementsClause()) at = Math.max(at, (int) positions.getEndPosition(unit, part));
+                    if (type.getExtendsClause() != null) at = Math.max(at, (int) positions.getEndPosition(unit, type.getExtendsClause()));
+                    at = text.indexOf('{', at);
+                    edits.add(new Edit(at, at, "permits " + String.join(", ", below) + " "));
+                }
+                if (!edits.isEmpty()) sources.put(keys.get(index), new Source(apply(text, 0, text.length(), edits), sources.get(keys.get(index)).places()));
+            }
+        }
+
         boolean lift() {
             // Outer class -> its nested types by the name they have in the source.
             var nested = new HashMap<String, Map<String, String>>();
@@ -272,7 +414,25 @@ final class NestedTypes {
                     return null;
                 }
 
+                /** Types that stood in one class see each other's private members: in files of their own they have no word for it. */
+                private void open(Tree member, com.sun.source.tree.ModifiersTree modifiers, String name) {
+                    if (!modifiers.getFlags().contains(Modifier.PRIVATE) || own.isEmpty() || start(modifiers) < 0 || positions.getEndPosition(unit, member) < 0) return;
+                    if (!(unit.getTypeDecls().getFirst() instanceof ClassTree outer)) return;
+                    String text = sources.get(keys.get(units.indexOf(unit))).text();
+                    // Nothing outside of a native object has its fields.
+                    var around = outer.getMembers().stream().map(type -> (Tree) type).filter(type -> lifted(type) && start(type) <= start(member) && end(member) <= end(type)).findFirst().orElse(outer);
+                    if (member instanceof VariableTree && around instanceof ClassTree type && type.getImplementsClause().stream().anyMatch(above -> above.toString().endsWith("NativeObject"))) return;
+                    // A static method has its own name or that of its class before it: text.length() is not one named length.
+                    var used = Pattern.compile((member instanceof com.sun.source.tree.MethodTree && modifiers.getFlags().contains(Modifier.STATIC)
+                            ? "(?:(?<![.\\w$])|\\b" + Pattern.quote(outer.getSimpleName().toString()) + "\\s*(?:\\.|::)\\s*)" : "\\b") + Pattern.quote(name) + "\\b");
+                    boolean inside = outer.getMembers().stream().anyMatch(type -> lifted(type) && start(type) <= start(member) && end(member) <= end(type));
+                    if (!inside && outer.getMembers().stream().noneMatch(type -> lifted(type) && used.matcher(text.substring(start(type), end(type))).find())) return;
+                    var word = Pattern.compile("\\bprivate\\b").matcher(text);
+                    if (word.find(start(modifiers)) && word.end() <= end(modifiers)) edits.add(new Edit(word.start(), word.end(), ""));
+                }
+
                 @Override public Void visitVariable(VariableTree variable, Void ignored) {
+                    open(variable, variable.getModifiers(), variable.getName().toString());
                     refuse(variable, variable.getName().toString());
                     return super.visitVariable(variable, ignored);
                 }
@@ -308,6 +468,7 @@ final class NestedTypes {
                 }
 
                 @Override public Void visitMethod(com.sun.source.tree.MethodTree method, Void ignored) {
+                    open(method, method.getModifiers(), method.getName().toString());
                     // A constructor of a nested type has the type's name; the canonical one of a record may be compact.
                     if (method.getReturnType() == null && method.getName().contentEquals("<init>") && positions.getEndPosition(unit, method) >= 0) {
                         String text = sources.get(keys.get(units.indexOf(unit))).text();

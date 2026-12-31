@@ -60,6 +60,174 @@
 6	bridge.ChunkResults.refresh()Ljava/util/List;
 6	bridge.ChunkResults.reuses()Z
 6	bridge.ChunkResults.rows(Ldev/rjc/runtime/bridge/SharedStore;Ldev/rjc/runtime/bridge/ChunkResults$ChunkWork;)Ldev/rjc/runtime/bridge/ChunkResults; static
+9	bridge.Crossing
+9	bridge.Crossing$Get
+9	bridge.Crossing$Get.get(Ldev/rjc/runtime/bridge/RustBytes;)Ljava/lang/Object;
+9	bridge.Crossing$Put
+9	bridge.Crossing$Put.put(Ldev/rjc/runtime/bridge/RustBytes;Ljava/lang/Object;)V
+9	bridge.Crossing.again(Ljava/lang/Object;Ljava/lang/Object;)V static
+9	bridge.Crossing.bytes(Ljava/lang/Object;Ldev/rjc/runtime/bridge/Crossing$Put;)[B static
+9	bridge.Crossing.constant(Ldev/rjc/runtime/bridge/RustBytes;[Ljava/lang/Object;)Ljava/lang/Object; static
+9	bridge.Crossing.getArray(Ldev/rjc/runtime/bridge/RustBytes;[Ljava/lang/Object;Ldev/rjc/runtime/bridge/Crossing$Get;)[Ljava/lang/Object; static
+9	bridge.Crossing.getList(Ldev/rjc/runtime/bridge/RustBytes;Ldev/rjc/runtime/bridge/Crossing$Get;)Ljava/util/List; static
+9	bridge.Crossing.getMap(Ldev/rjc/runtime/bridge/RustBytes;Ldev/rjc/runtime/bridge/Crossing$Get;Ldev/rjc/runtime/bridge/Crossing$Get;)Ljava/util/Map; static
+9	bridge.Crossing.getMaybe(Ldev/rjc/runtime/bridge/RustBytes;Ldev/rjc/runtime/bridge/Crossing$Get;)Ljava/lang/Object; static
+9	bridge.Crossing.getQueue(Ldev/rjc/runtime/bridge/RustBytes;Ldev/rjc/runtime/bridge/Crossing$Get;)Ljava/util/Queue; static
+9	bridge.Crossing.getSet(Ldev/rjc/runtime/bridge/RustBytes;Ldev/rjc/runtime/bridge/Crossing$Get;)Ljava/util/Set; static
+9	bridge.Crossing.given([B)Ljava/lang/Object; static
+9	bridge.Crossing.none()[B static
+9	bridge.Crossing.put([BLjava/lang/Object;)[B static
+9	bridge.Crossing.putArray(Ldev/rjc/runtime/bridge/RustBytes;[Ljava/lang/Object;Ldev/rjc/runtime/bridge/Crossing$Put;)V static
+9	bridge.Crossing.putList(Ldev/rjc/runtime/bridge/RustBytes;Ljava/util/List;Ldev/rjc/runtime/bridge/Crossing$Put;)V static
+9	bridge.Crossing.putMap(Ldev/rjc/runtime/bridge/RustBytes;Ljava/util/Map;Ldev/rjc/runtime/bridge/Crossing$Put;Ldev/rjc/runtime/bridge/Crossing$Put;)V static
+9	bridge.Crossing.putMaybe(Ldev/rjc/runtime/bridge/RustBytes;Ljava/lang/Object;Ldev/rjc/runtime/bridge/Crossing$Put;)V static
+9	bridge.Crossing.putQueue(Ldev/rjc/runtime/bridge/RustBytes;Ljava/util/Queue;Ldev/rjc/runtime/bridge/Crossing$Put;)V static
+9	bridge.Crossing.putSet(Ldev/rjc/runtime/bridge/RustBytes;Ljava/util/Set;Ldev/rjc/runtime/bridge/Crossing$Put;)V static
+9	bridge.Crossing.there([BZ)[B static
+9	bridge.Fields
+9	bridge.Fields.as(Ljava/lang/Object;)Ljava/lang/Object; static
+9	bridge.Fields.at(Ljava/lang/Object;Ljava/lang/String;I)Ljava/lang/Object; static
+9	bridge.Fields.at2(Ljava/lang/Object;Ljava/lang/String;II)Ljava/lang/Object; static
+9	bridge.Fields.atBoolean(Ljava/lang/Object;Ljava/lang/String;I)Z static
+9	bridge.Fields.atBoolean2(Ljava/lang/Object;Ljava/lang/String;II)Z static
+9	bridge.Fields.atByte(Ljava/lang/Object;Ljava/lang/String;I)B static
+9	bridge.Fields.atByte2(Ljava/lang/Object;Ljava/lang/String;II)B static
+9	bridge.Fields.atChar(Ljava/lang/Object;Ljava/lang/String;I)C static
+9	bridge.Fields.atChar2(Ljava/lang/Object;Ljava/lang/String;II)C static
+9	bridge.Fields.atDouble(Ljava/lang/Object;Ljava/lang/String;I)D static
+9	bridge.Fields.atDouble2(Ljava/lang/Object;Ljava/lang/String;II)D static
+9	bridge.Fields.atFloat(Ljava/lang/Object;Ljava/lang/String;I)F static
+9	bridge.Fields.atFloat2(Ljava/lang/Object;Ljava/lang/String;II)F static
+9	bridge.Fields.atInt(Ljava/lang/Object;Ljava/lang/String;I)I static
+9	bridge.Fields.atInt2(Ljava/lang/Object;Ljava/lang/String;II)I static
+9	bridge.Fields.atLong(Ljava/lang/Object;Ljava/lang/String;I)J static
+9	bridge.Fields.atLong2(Ljava/lang/Object;Ljava/lang/String;II)J static
+9	bridge.Fields.atShort(Ljava/lang/Object;Ljava/lang/String;I)S static
+9	bridge.Fields.atShort2(Ljava/lang/Object;Ljava/lang/String;II)S static
+9	bridge.Fields.back(Ljava/lang/Object;Ljava/lang/String;[Ljava/lang/Object;)V static
+9	bridge.Fields.backBoolean(Ljava/lang/Object;Ljava/lang/String;[Z)V static
+9	bridge.Fields.backByte(Ljava/lang/Object;Ljava/lang/String;[B)V static
+9	bridge.Fields.backChar(Ljava/lang/Object;Ljava/lang/String;[C)V static
+9	bridge.Fields.backDouble(Ljava/lang/Object;Ljava/lang/String;[D)V static
+9	bridge.Fields.backFloat(Ljava/lang/Object;Ljava/lang/String;[F)V static
+9	bridge.Fields.backInt(Ljava/lang/Object;Ljava/lang/String;[I)V static
+9	bridge.Fields.backLong(Ljava/lang/Object;Ljava/lang/String;[J)V static
+9	bridge.Fields.backShort(Ljava/lang/Object;Ljava/lang/String;[S)V static
+9	bridge.Fields.constant(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object; static
+9	bridge.Fields.copy(Ljava/lang/Object;Ljava/lang/String;)[Ljava/lang/Object; static
+9	bridge.Fields.copy2(Ljava/lang/Object;Ljava/lang/String;I)[Ljava/lang/Object; static
+9	bridge.Fields.copyBoolean(Ljava/lang/Object;Ljava/lang/String;)[Z static
+9	bridge.Fields.copyBoolean2(Ljava/lang/Object;Ljava/lang/String;I)[Z static
+9	bridge.Fields.copyByte(Ljava/lang/Object;Ljava/lang/String;)[B static
+9	bridge.Fields.copyByte2(Ljava/lang/Object;Ljava/lang/String;I)[B static
+9	bridge.Fields.copyChar(Ljava/lang/Object;Ljava/lang/String;)[C static
+9	bridge.Fields.copyChar2(Ljava/lang/Object;Ljava/lang/String;I)[C static
+9	bridge.Fields.copyDouble(Ljava/lang/Object;Ljava/lang/String;)[D static
+9	bridge.Fields.copyDouble2(Ljava/lang/Object;Ljava/lang/String;I)[D static
+9	bridge.Fields.copyFloat(Ljava/lang/Object;Ljava/lang/String;)[F static
+9	bridge.Fields.copyFloat2(Ljava/lang/Object;Ljava/lang/String;I)[F static
+9	bridge.Fields.copyInt(Ljava/lang/Object;Ljava/lang/String;)[I static
+9	bridge.Fields.copyInt2(Ljava/lang/Object;Ljava/lang/String;I)[I static
+9	bridge.Fields.copyLong(Ljava/lang/Object;Ljava/lang/String;)[J static
+9	bridge.Fields.copyLong2(Ljava/lang/Object;Ljava/lang/String;I)[J static
+9	bridge.Fields.copyShort(Ljava/lang/Object;Ljava/lang/String;)[S static
+9	bridge.Fields.copyShort2(Ljava/lang/Object;Ljava/lang/String;I)[S static
+9	bridge.Fields.fill(Ljava/lang/Object;Ljava/lang/String;[Ljava/lang/Object;)V static
+9	bridge.Fields.fill2(Ljava/lang/Object;Ljava/lang/String;I[Ljava/lang/Object;)V static
+9	bridge.Fields.fillBoolean(Ljava/lang/Object;Ljava/lang/String;[Z)V static
+9	bridge.Fields.fillBoolean2(Ljava/lang/Object;Ljava/lang/String;I[Z)V static
+9	bridge.Fields.fillByte(Ljava/lang/Object;Ljava/lang/String;[B)V static
+9	bridge.Fields.fillByte2(Ljava/lang/Object;Ljava/lang/String;I[B)V static
+9	bridge.Fields.fillChar(Ljava/lang/Object;Ljava/lang/String;[C)V static
+9	bridge.Fields.fillChar2(Ljava/lang/Object;Ljava/lang/String;I[C)V static
+9	bridge.Fields.fillDouble(Ljava/lang/Object;Ljava/lang/String;[D)V static
+9	bridge.Fields.fillDouble2(Ljava/lang/Object;Ljava/lang/String;I[D)V static
+9	bridge.Fields.fillFloat(Ljava/lang/Object;Ljava/lang/String;[F)V static
+9	bridge.Fields.fillFloat2(Ljava/lang/Object;Ljava/lang/String;I[F)V static
+9	bridge.Fields.fillInt(Ljava/lang/Object;Ljava/lang/String;[I)V static
+9	bridge.Fields.fillInt2(Ljava/lang/Object;Ljava/lang/String;I[I)V static
+9	bridge.Fields.fillLong(Ljava/lang/Object;Ljava/lang/String;[J)V static
+9	bridge.Fields.fillLong2(Ljava/lang/Object;Ljava/lang/String;I[J)V static
+9	bridge.Fields.fillShort(Ljava/lang/Object;Ljava/lang/String;[S)V static
+9	bridge.Fields.fillShort2(Ljava/lang/Object;Ljava/lang/String;I[S)V static
+9	bridge.Fields.fresh(Ljava/lang/Object;Ljava/lang/String;I)V static
+9	bridge.Fields.fresh2(Ljava/lang/Object;Ljava/lang/String;II)V static
+9	bridge.Fields.freshBoolean(Ljava/lang/Object;Ljava/lang/String;I)V static
+9	bridge.Fields.freshBoolean2(Ljava/lang/Object;Ljava/lang/String;II)V static
+9	bridge.Fields.freshByte(Ljava/lang/Object;Ljava/lang/String;I)V static
+9	bridge.Fields.freshByte2(Ljava/lang/Object;Ljava/lang/String;II)V static
+9	bridge.Fields.freshChar(Ljava/lang/Object;Ljava/lang/String;I)V static
+9	bridge.Fields.freshChar2(Ljava/lang/Object;Ljava/lang/String;II)V static
+9	bridge.Fields.freshDouble(Ljava/lang/Object;Ljava/lang/String;I)V static
+9	bridge.Fields.freshDouble2(Ljava/lang/Object;Ljava/lang/String;II)V static
+9	bridge.Fields.freshFloat(Ljava/lang/Object;Ljava/lang/String;I)V static
+9	bridge.Fields.freshFloat2(Ljava/lang/Object;Ljava/lang/String;II)V static
+9	bridge.Fields.freshInt(Ljava/lang/Object;Ljava/lang/String;I)V static
+9	bridge.Fields.freshInt2(Ljava/lang/Object;Ljava/lang/String;II)V static
+9	bridge.Fields.freshLong(Ljava/lang/Object;Ljava/lang/String;I)V static
+9	bridge.Fields.freshLong2(Ljava/lang/Object;Ljava/lang/String;II)V static
+9	bridge.Fields.freshShort(Ljava/lang/Object;Ljava/lang/String;I)V static
+9	bridge.Fields.freshShort2(Ljava/lang/Object;Ljava/lang/String;II)V static
+9	bridge.Fields.get(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object; static
+9	bridge.Fields.getBoolean(Ljava/lang/Object;Ljava/lang/String;)Z static
+9	bridge.Fields.getByte(Ljava/lang/Object;Ljava/lang/String;)B static
+9	bridge.Fields.getChar(Ljava/lang/Object;Ljava/lang/String;)C static
+9	bridge.Fields.getDouble(Ljava/lang/Object;Ljava/lang/String;)D static
+9	bridge.Fields.getFloat(Ljava/lang/Object;Ljava/lang/String;)F static
+9	bridge.Fields.getInt(Ljava/lang/Object;Ljava/lang/String;)I static
+9	bridge.Fields.getLong(Ljava/lang/Object;Ljava/lang/String;)J static
+9	bridge.Fields.getShort(Ljava/lang/Object;Ljava/lang/String;)S static
+9	bridge.Fields.kind(Ljava/lang/Object;)I static
+9	bridge.Fields.length(Ljava/lang/Object;Ljava/lang/String;[I)I static
+9	bridge.Fields.list(Ljava/util/ArrayList;)Ljava/util/List; static
+9	bridge.Fields.lock(Z)V static
+9	bridge.Fields.lockOf(Ljava/lang/Object;Z)V static
+9	bridge.Fields.make(I)Ljava/lang/Object; static
+9	bridge.Fields.only(Ljava/lang/Object;)Ljava/lang/Object; static
+9	bridge.Fields.put(Ljava/lang/Object;Ljava/lang/String;ILjava/lang/Object;)V static
+9	bridge.Fields.put2(Ljava/lang/Object;Ljava/lang/String;IILjava/lang/Object;)V static
+9	bridge.Fields.putBoolean(Ljava/lang/Object;Ljava/lang/String;IZ)V static
+9	bridge.Fields.putBoolean2(Ljava/lang/Object;Ljava/lang/String;IIZ)V static
+9	bridge.Fields.putByte(Ljava/lang/Object;Ljava/lang/String;IB)V static
+9	bridge.Fields.putByte2(Ljava/lang/Object;Ljava/lang/String;IIB)V static
+9	bridge.Fields.putChar(Ljava/lang/Object;Ljava/lang/String;IC)V static
+9	bridge.Fields.putChar2(Ljava/lang/Object;Ljava/lang/String;IIC)V static
+9	bridge.Fields.putDouble(Ljava/lang/Object;Ljava/lang/String;ID)V static
+9	bridge.Fields.putDouble2(Ljava/lang/Object;Ljava/lang/String;IID)V static
+9	bridge.Fields.putFloat(Ljava/lang/Object;Ljava/lang/String;IF)V static
+9	bridge.Fields.putFloat2(Ljava/lang/Object;Ljava/lang/String;IIF)V static
+9	bridge.Fields.putInt(Ljava/lang/Object;Ljava/lang/String;II)V static
+9	bridge.Fields.putInt2(Ljava/lang/Object;Ljava/lang/String;III)V static
+9	bridge.Fields.putLong(Ljava/lang/Object;Ljava/lang/String;IJ)V static
+9	bridge.Fields.putLong2(Ljava/lang/Object;Ljava/lang/String;IIJ)V static
+9	bridge.Fields.putShort(Ljava/lang/Object;Ljava/lang/String;IS)V static
+9	bridge.Fields.putShort2(Ljava/lang/Object;Ljava/lang/String;IIS)V static
+9	bridge.Fields.set(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;)V static
+9	bridge.Fields.setBoolean(Ljava/lang/Object;Ljava/lang/String;Z)V static
+9	bridge.Fields.setByte(Ljava/lang/Object;Ljava/lang/String;B)V static
+9	bridge.Fields.setChar(Ljava/lang/Object;Ljava/lang/String;C)V static
+9	bridge.Fields.setConstant(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;)V static
+9	bridge.Fields.setDouble(Ljava/lang/Object;Ljava/lang/String;D)V static
+9	bridge.Fields.setFloat(Ljava/lang/Object;Ljava/lang/String;F)V static
+9	bridge.Fields.setInt(Ljava/lang/Object;Ljava/lang/String;I)V static
+9	bridge.Fields.setLong(Ljava/lang/Object;Ljava/lang/String;J)V static
+9	bridge.Fields.setShort(Ljava/lang/Object;Ljava/lang/String;S)V static
+9	bridge.Fields.shared(ZLjava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; static
+9	bridge.Fields.sharedBoolean(ZZZ)Z static
+9	bridge.Fields.sharedByte(ZBB)B static
+9	bridge.Fields.sharedChar(ZCC)C static
+9	bridge.Fields.sharedDouble(ZDD)D static
+9	bridge.Fields.sharedFloat(ZFF)F static
+9	bridge.Fields.sharedInt(ZII)I static
+9	bridge.Fields.sharedLong(ZJJ)J static
+9	bridge.Fields.sharedShort(ZSS)S static
+9	bridge.Fields.sort([BII)V static
+9	bridge.Fields.sort([CII)V static
+9	bridge.Fields.sort([DII)V static
+9	bridge.Fields.sort([FII)V static
+9	bridge.Fields.sort([III)V static
+9	bridge.Fields.sort([JII)V static
+9	bridge.Fields.sort([SII)V static
 6	bridge.Groups
 6	bridge.Groups.byKey(Ldev/rjc/runtime/bridge/Selection;Ldev/rjc/runtime/bridge/SharedArray;I)Ldev/rjc/runtime/bridge/Groups; static
 6	bridge.Groups.close()V
@@ -228,6 +396,13 @@
 6	bridge.PackagedNative.invokeOwnedArray(Ljava/lang/invoke/MethodHandle;II)I static
 6	bridge.PackagedNative.open(Ljava/lang/Class;)Ljava/lang/foreign/SymbolLookup; static
 6	bridge.PackagedNative.result(Ljava/lang/foreign/MemorySegment;)J static
+9	bridge.ProgramError
+9	bridge.ProgramError$Reader
+9	bridge.ProgramError$Reader.<init>(Ldev/rjc/runtime/bridge/ProgramError;)V
+9	bridge.ProgramError$Reader.text()Ljava/lang/String;
+9	bridge.ProgramError$Reader.word()Ljava/lang/String;
+9	bridge.ProgramError.<init>(Ljava/lang/String;)V
+9	bridge.ProgramError.again(Ljava/lang/Throwable;)Ljava/lang/RuntimeException; static
 7	bridge.RuntimeVersion
 7	bridge.RuntimeVersion.ABI J static
 7	bridge.RuntimeVersion.OLDEST J static
@@ -235,6 +410,7 @@
 6	bridge.RustBytes
 6	bridge.RustBytes.<init>()V
 6	bridge.RustBytes.<init>([B)V
+9	bridge.RustBytes.bytes()[B
 6	bridge.RustBytes.expect(II)V
 6	bridge.RustBytes.getBoolean()Z
 6	bridge.RustBytes.getBooleans()[Z
@@ -448,6 +624,7 @@
 6	bridge.Thrown.NULL_POINTER Ldev/rjc/runtime/bridge/Thrown; = 10
 6	bridge.Thrown.NUMBER_FORMAT Ldev/rjc/runtime/bridge/Thrown; = 9
 6	bridge.Thrown.PANIC Ldev/rjc/runtime/bridge/Thrown; = 16
+9	bridge.Thrown.PROGRAM Ldev/rjc/runtime/bridge/Thrown; = 20
 6	bridge.Thrown.RUNTIME Ldev/rjc/runtime/bridge/Thrown; = 0
 8	bridge.Thrown.STACK_OVERFLOW Ldev/rjc/runtime/bridge/Thrown; = 19
 6	bridge.Thrown.STRING_INDEX_OUT_OF_BOUNDS Ldev/rjc/runtime/bridge/Thrown; = 6

@@ -71,7 +71,6 @@ class JavaFormsTest {
             whether they are one object       | public static boolean run(int n) { Shape s = new Dot(n); Shape t = s; return s == t; }
             finds no single native type       | static <T> T f(T a, T b) { return a; } public static void run(int n) { f(new Circle(n), new Dot(n)); }
             with instanceof or a switch       | public static int run(int n) { Shape s = new Dot(n); return ((Dot) s).id(); }
-            native code has no null           | public static void run(int n) { Shape s = null; }
             write it as an if                 | public static int run(int n) { Shape s = new Dot(n); return switch (s) { case Dot d when n > 1 -> 1; default -> 0; }; }
             no toString of an interface       | public static int run(int n) { Shape s = new Dot(n); return s.toString().length(); }
             that is assigned once             | public static int run(int n) { Shape s = new Dot(n); s = new Circle(n); if (s instanceof Dot d) n = d.id(); return n; }

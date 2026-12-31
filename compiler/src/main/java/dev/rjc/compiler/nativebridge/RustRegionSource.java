@@ -705,6 +705,7 @@ final class RustRegionSource {
             case Constant constant -> literal(constant);
             case Text text -> text(text.value());
             case Read read when read.type() instanceof ValueRecord record && record.texts() -> place(read.place(), checkedCalls) + ".clone()";
+            case Read read when JavaShared.is(read.type()) -> place(read.place(), checkedCalls) + ".clone()";
             // A view of the text where the record is.
             case NativeIr.StaticCall view when view.target().equals("RjcText::view") && view.arguments().getFirst() instanceof Read read ->
                     "RjcText::view(&" + place(read.place(), checkedCalls) + ")";
@@ -814,6 +815,29 @@ final class RustRegionSource {
             // The parts are values and views: a new String without a name lives to the end of the statement.
             return call.target() + "(" + call.arguments().stream().map(part -> part.type().equals(TEXT_RESULT) ? argument(false, part, checkedCalls) : expression(part, checkedCalls))
                     .collect(Collectors.joining(", ")) + ")?";
+        }
+        if (call.target().startsWith(JavaShared.FIELD)) {
+            var object = call.arguments().getFirst();
+            return JavaShared.field(call, index -> argument(true, call.arguments().get(index), checkedCalls),
+                    object instanceof Read read ? place(read.place(), checkedCalls).replaceFirst("^&(mut )?", "") : expression(object, checkedCalls));
+        }
+        if (call.target().startsWith("__rjc_static ")) {
+            // A static field: a cell for the program, made at the first use.
+            var parts = call.target().split(" ", 4);
+            String first = parts[2].equals("-") ? "Default::default()" : checkedCalls != null && checkedCalls.contains(parts[2]) ? "__rjc_raise(" + parts[2] + "())" : parts[2] + "()";
+            if (parts[1].equals("only")) return "{ static CELL: std::sync::LazyLock<" + parts[3] + "> = std::sync::LazyLock::new(|| " + first + "); CELL.clone() }";
+            return "{ static CELL: std::sync::LazyLock<<" + parts[3] + " as RjcHold>::Cell> = std::sync::LazyLock::new(|| { let cell = Default::default(); <" + parts[3] + " as RjcHold>::write(&cell, " + first + "); cell }); if "
+                    + argument(true, call.arguments().get(0), checkedCalls) + " { let given = " + argument(true, call.arguments().get(1), checkedCalls) + "; RjcHold::write(&*CELL, given" + (call.type() instanceof Primitive ? "" : ".clone()") + "); given } else { RjcHold::read(&*CELL) } }";
+        }
+        if (call.target().startsWith(JavaShared.CALL)) {
+            return JavaShared.write(call, index -> argument(true, call.arguments().get(index), checkedCalls), index -> {
+                var collection = call.arguments().get(index);
+                if (!(collection instanceof Read read)) return expression(collection, checkedCalls);
+                String name = place(read.place(), checkedCalls);
+                if (name.startsWith("&")) return name.replaceFirst("^&(mut )?", "");
+                // this.names.add(next()): the method has the whole object.
+                return member(read.place().base()) && call.arguments().stream().anyMatch(other -> other != collection && reads(other, new Local("this", read.type()))) ? name + ".clone()" : name;
+            });
         }
         String suffix = call.fallible() || checkedCalls != null && checkedCalls.contains(call.target()) ? "?" : "";
         var arguments = call.arguments();
@@ -1328,7 +1352,7 @@ final class RustRegionSource {
     }
 
     private static boolean hashes(ValueRecord record) {
-        return record.fields().stream().allMatch(field -> field instanceof ValueRecord nested ? hashes(nested) : field != Primitive.F32 && field != Primitive.F64);
+        return record.fields().stream().allMatch(field -> field instanceof ValueRecord nested ? hashes(nested) : !JavaShared.is(field) && field != Primitive.F32 && field != Primitive.F64);
     }
 
     /** {@code impl Debug} (and Hash) of a record's struct, with the names of the Java record and its components. */
@@ -1336,11 +1360,11 @@ final class RustRegionSource {
         var debug = new StringBuilder("impl std::fmt::Debug for ").append(record.name())
                 .append(" {\n    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {\n        f.debug_struct(\"").append(name).append("\")");
         for (int index = 0; index < components.size(); index++) {
-            debug.append(".field(\"").append(components.get(index)).append("\", &self.field").append(index).append(")");
+            debug.append(".field(\"").append(components.get(index)).append("\", &").append(JavaShared.is(record.fields().get(index)) ? "\"a collection\"" : "self.field" + index).append(")");
         }
         debug.append(".finish()\n    }\n}\n");
         // Hash too, the fields in order; Rust hashes no float, so a record with one has none.
-        if (record.fields().stream().noneMatch(field -> field == Primitive.F32 || field == Primitive.F64
+        if (record.fields().stream().noneMatch(field -> JavaShared.is(field) || field == Primitive.F32 || field == Primitive.F64
                 || field instanceof ValueRecord nested && !hashes(nested))) {
             debug.append("impl core::hash::Hash for ").append(record.name()).append(" {\n    fn hash<H: core::hash::Hasher>(&self, state: &mut H) {\n");
             for (int index = 0; index < components.size(); index++) debug.append("        self.field").append(index).append(".hash(state);\n");
@@ -1349,7 +1373,37 @@ final class RustRegionSource {
         return debug.toString();
     }
 
+    private static boolean inner(ValueRecord record) {
+        return record.fields().stream().anyMatch(field -> field instanceof ValueRecord nested ? inner(nested) : field instanceof RustValue value && value.rust().contains("RjcRef<"));
+    }
+
+    /** A record as bytes, component after component. */
+    static String recordCross(ValueRecord record) {
+        // Java has no objects of plain classes, so that a record with one stays in native code.
+        if (inner(record)) return "";
+        var fields = IntStream.range(0, record.fields().size()).mapToObj(index -> "field" + index).toList();
+        return "\nimpl RjcCross for " + record.name() + " {\n    fn cross_put(&self, " + (fields.isEmpty() ? "_" : "out") + ": &mut Vec<i8>) {" + fields.stream().map(field -> " self." + field + ".cross_put(out);").collect(Collectors.joining())
+                + " }\n    fn cross_take(" + (fields.isEmpty() ? "_" : "input") + ": &mut &[i8]) -> Self {\n        " + record.name() + " { " + fields.stream().map(field -> field + ": RjcCross::cross_take(input)").collect(Collectors.joining(", ")) + " }\n    }\n}\n";
+    }
+
     /** The text that Java's toString gives a record: {@code Player[name=ann, score=3]}. */
+    /** The text of a value of a sealed interface: field 0 says which record it is. */
+    static String kindJoin(ValueRecord record, String kinds) {
+        var join = new StringBuilder("\nimpl RjcJoined for ").append(record.name()).append(" {\n    fn most(&self) -> usize {\n        0\n    }\n    fn join(&self, text: &mut String) {\n        match self.field0 {\n");
+        var all = kinds.split(";");
+        for (int kind = 0; kind < all.length; kind++) {
+            var parts = all[kind].split(" ");
+            join.append("            ").append(kind == all.length - 1 ? "_" : kind).append(" => {\n");
+            for (int index = 1; index < parts.length; index++) {
+                var part = parts[index].split(":");
+                join.append("                text.push_str(").append(text((index == 1 ? parts[0] + "[" : ", ") + part[0] + "=")).append(");\n                self.field").append(Integer.parseInt(part[1]) + 1).append(".join(text);\n");
+            }
+            if (parts.length == 1) join.append("                text.push_str(").append(text(parts[0] + "[")).append(");\n");
+            join.append("                text.push(']');\n            }\n");
+        }
+        return join.append("        }\n    }\n}\n").toString();
+    }
+
     static String recordJoin(ValueRecord record, String name, List<String> components) {
         var join = new StringBuilder("\nimpl RjcJoined for ").append(record.name())
                 .append(" {\n    fn most(&self) -> usize {\n        0\n    }\n    fn join(&self, text: &mut String) {\n");

@@ -34,6 +34,9 @@ public final class RustBytes {
         return SliceU8.of(buffer.array()).splitAt(buffer.position())._0();
     }
 
+    /** A copy of what was written. */
+    public byte[] bytes() { return Arrays.copyOf(buffer.array(), buffer.position()); }
+
     private ByteBuffer room(long bytes) {
         long needed = buffer.position() + bytes;
         if (needed > buffer.capacity()) {

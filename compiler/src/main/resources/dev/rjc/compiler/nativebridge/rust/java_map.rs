@@ -16,6 +16,7 @@ impl RjcElement for () {
     const TWICE: &'static str = "duplicate element: ";
 }
 
+#[derive(Clone)]
 struct RjcNode<K, V> {
     hash: u32,
     /** The next node of the same place in the table, or -1; of a free node the next free one. */
@@ -25,6 +26,7 @@ struct RjcNode<K, V> {
 }
 
 /** A HashMap: the table and its growth as in OpenJDK, whose order programs see. The nodes are in one array, not one object each. */
+#[derive(Clone)]
 struct RjcTable<K, V> {
     heads: Vec<i32>,
     nodes: Vec<RjcNode<K, V>>,
@@ -303,6 +305,7 @@ impl<K: RjcElement, V: RjcElement> RjcTable<K, V> {
 }
 
 /** A TreeMap: sorted blocks of up to 64 mappings, where a search reads few lines of memory. A place is a block and an index in it. */
+#[derive(Clone)]
 struct RjcTree<K, V> {
     blocks: Vec<Vec<(K, V)>>,
     size: i32,
@@ -420,6 +423,7 @@ impl<K: RjcElement, V: RjcElement> RjcTree<K, V> {
     }
 }
 
+#[derive(Clone)]
 enum RjcForm<K, V> {
     Hash(RjcTable<K, V>),
     Tree(RjcTree<K, V>),
@@ -427,6 +431,7 @@ enum RjcForm<K, V> {
 
 /** A Java map, and with V = () a Java set. */
 #[allow(dead_code)]
+#[derive(Clone)]
 struct RjcMap<K, V> {
     form: RjcForm<K, V>,
     /** modCount: a loop over the map compares it. */
@@ -447,6 +452,9 @@ struct RjcEntry<K, V> {
 impl<K: RjcElement, V: RjcElement> RjcEntry<K, V> {
     fn of(key: K, value: V) -> Self {
         RjcEntry { key, value }
+    }
+    fn whole(&self) -> Self {
+        self.clone()
     }
     fn key(&self) -> K {
         self.key.clone()
@@ -1112,6 +1120,21 @@ impl<K: RjcElement, V: RjcElement> RjcMap<K, V> {
 
     // SortedMap, NavigableMap and the ends of a LinkedHashMap.
 
+    /** The mapping of a loop as a value. */
+    fn entry_at(&self, at: RjcAt) -> Result<RjcEntry<K, V>, JavaFault> {
+        let (key, value) = self.at(at);
+        Ok(RjcEntry { key: key.clone(), value: value.clone() })
+    }
+
+    #[inline]
+    fn whole(&self) -> &Self {
+        self
+    }
+
+    fn entries(&self) -> RjcEntries<'_, K, V> {
+        RjcEntries(self)
+    }
+
     fn entry(&self, place: i64) -> RjcBox<RjcEntry<K, V>> {
         if place < 0 {
             return None;
@@ -1336,6 +1359,26 @@ impl<K: RjcElement, V: RjcElement> RjcSource<K> for RjcKeys<'_, K, V> {
 }
 
 /** values() where a function takes a collection. */
+#[allow(dead_code)]
+struct RjcEntries<'a, K, V>(&'a RjcMap<K, V>);
+
+impl<K: RjcElement, V: RjcElement> RjcSource<RjcEntry<K, V>> for RjcEntries<'_, K, V> {
+    fn count(&self) -> usize {
+        self.0.size() as usize
+    }
+    fn each(&self, mut work: impl FnMut(&RjcEntry<K, V>)) {
+        for place in self.0.places() {
+            let (key, value) = self.0.pair(place);
+            work(&RjcEntry { key: key.clone(), value: value.clone() });
+        }
+    }
+    fn holds(&self, item: &RjcEntry<K, V>) -> bool {
+        let place = self.0.find(&item.key);
+        place >= 0 && self.0.pair(place).1.same(&item.value)
+    }
+}
+
+/** The values of a map, where something only reads them. */
 #[allow(dead_code)]
 struct RjcValues<'a, K, V>(&'a RjcMap<K, V>);
 

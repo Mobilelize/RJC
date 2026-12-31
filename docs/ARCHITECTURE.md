@@ -333,6 +333,36 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-31-13 — Ordinary Java classes, functions, streams and exceptions
+
+One batch, written first and tested at the end, as the owner asked. RJC finds these forms in ordinary Java and compiles them; Rust types and `.rs` files stay, and nothing is forced.
+
+- **Passes:** `NestedTypes`, `OpenTypes` (new), `JavaIdioms` (new), `JavaForms`, then `RustKernelEmitter`. Each writes plain Java for the next one, so rustc still checks everything. What has no form fails the build with a reason.
+- **Classes:** plain classes with inheritance, abstract methods, interfaces, several constructors, generic classes and methods, anonymous and local classes, own iterators, enums with fields and methods. An object of a plain class is counted (`java_ref.rs`), so two names mean one object, as in Java.
+- **Native objects in static methods:** `static int run(World world, int ticks)`. Native code lends the object to the method. Java has no such call, so the object gets a method that does it (`OpenTypes.lent`). One object is not passed twice; the build refuses that.
+- **Sealed types:** a value may be null, and a default method may ask which record `this` is.
+- **Functions:** all interfaces of `java.util.function` and own ones, handed on, returned or kept in fields and collections. A function that is only handed on becomes a static call; one that is kept is a counted object.
+- **Collections:** lists, maps, sets and queues in each other, in records and in fields, with a second name for the same one; views, streams, collectors, `Optional`, `Arrays`, `Collections`, `Objects`, text of every collection.
+- **Other:** own and checked exceptions, `try` with resources, `String.format` with widths from variables, `Random`, `System.out`, `System.nanoTime`, `assert`, `synchronized`, static fields that change.
+- **Between Java and native code:** collections, `Optional`, arrays of records, Strings and booleans, and exceptions, as bytes (`Crossing`, `RustBytes`, `ProgramError`). Runtime ABI 9.
+
+Limits, by design:
+
+- A collection that goes between Java and native code is a copy. When native code changes one that Java gave, Java's gets the changes after a normal return, not after an exception.
+- Objects that point at each other in a circle are never freed.
+- An object of a plain class stays in native code: Java cannot receive one.
+- An iterator that a method gives notices a change of its collection only by the size. `EnumMap` and `EnumSet` become sorted maps and sets, with the same order.
+- A record with a `null` String from Java gives `NullPointerException`. Exceptions that `close()` throws beside another one are lost.
+- A cast of a generic value that Java would refuse later with `ClassCastException`, after a wrong unchecked cast, is not noticed.
+
+Refused with a reason: `new Thread`, a class that extends a library collection, `BitSet`, `c ? new int[1] : new int[2]`, a reflective or dynamic class, a constructor of a record that may give another value a second time.
+
+`Random` is `dev.rjc.lib.RjcRandom`, written for RJC from the documented algorithm; the `log` in `nextGaussian` follows FDLIBM 5.3, whose notice is in the file and in `THIRD-PARTY.md`.
+
+- **Checked:** `EverydayProgramsTest` (273 small programs in four libraries, each compared with plain Java for four inputs), `JavaCollectionsTest`, `JavaTextsTest`; `everyday-java.txt` has no line left that is refused.
+- **A whole program:** `examples/world`, a small game of eight Java files and one Rust file, gives the lines that plain Java gives, except the line that the Rust file makes.
+- **Not measured:** speed of the counted objects, of kept functions and of the copies at the border. No claim is made about them.
+
 ### D-2026-12-28-12 — Constructors of records, objects made with Strings, null in private methods
 
 - **Records:** compact constructors, constructors that assign `this.name`, and others that start with `this(...)`, also in records with enums. Each becomes a static method of `RjcForms` (`JavaForms.constructor`), which native code calls for `new`.

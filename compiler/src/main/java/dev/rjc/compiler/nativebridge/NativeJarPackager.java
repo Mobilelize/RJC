@@ -300,18 +300,28 @@ public final class NativeJarPackager {
             additional = java.util.stream.Stream.concat(additional.stream().filter(input -> !RustFile.is(input)), plain.stream()).toList();
         }
         var nested = NestedTypes.of(source, helpers, additional, output);
-        JavaForms.Result forms;
+        JavaForms.Result closed, idioms, forms;
         try {
-            forms = JavaForms.of(nested.source(), nested.helpers(), nested.additional(), jars, files.values(), output);
+            closed = OpenTypes.of(nested.source(), nested.helpers(), nested.additional(), jars, output);
         } catch (UnsupportedJava unsupported) {
-            throw nested.lines().isEmpty() ? unsupported : new UnsupportedJava(nested.original(unsupported.getMessage()));
+            throw new UnsupportedJava(nested.original(unsupported.getMessage()));
+        }
+        try {
+            idioms = JavaIdioms.of(closed.source(), closed.helpers(), closed.additional(), jars, files.values(), output);
+        } catch (UnsupportedJava unsupported) {
+            throw nested.lines().isEmpty() && closed.lines().isEmpty() ? unsupported : new UnsupportedJava(nested.original(closed.original(unsupported.getMessage())));
+        }
+        try {
+            forms = JavaForms.of(idioms.source(), idioms.helpers(), idioms.additional(), jars, files.values(), output);
+        } catch (UnsupportedJava unsupported) {
+            throw new UnsupportedJava(nested.original(closed.original(idioms.original(unsupported.getMessage()))));
         }
         source = forms.source();
         RustKernelEmitter.Translation translation;
         try {
             translation = RustKernelEmitter.translate(source, true, forms.helpers(), forms.additional(), files, linked.jars(), linked.optional(), linked.everyClass());
         } catch (UnsupportedJava unsupported) {
-            throw forms.lines().isEmpty() && nested.lines().isEmpty() ? unsupported : new UnsupportedJava(nested.original(forms.original(unsupported.getMessage())));
+            throw forms.lines().isEmpty() && idioms.lines().isEmpty() && closed.lines().isEmpty() && nested.lines().isEmpty() ? unsupported : new UnsupportedJava(nested.original(closed.original(idioms.original(forms.original(unsupported.getMessage())))));
         }
         additional = forms.additional();
         String binding = "__RjcNative_" + translation.className();
@@ -1129,6 +1139,11 @@ public final class NativeJarPackager {
             var cleaner = Class.forName("dev.rjc.runtime.bridge.NativeCleaner");
             classes.add(cleaner);
             classes.add(dev.rjc.runtime.bridge.RustBytes.class);
+            classes.add(dev.rjc.runtime.bridge.Crossing.class);
+            classes.add(dev.rjc.runtime.bridge.Fields.class);
+            classes.add(dev.rjc.runtime.bridge.ProgramError.class);
+            classes.addAll(List.of(dev.rjc.runtime.bridge.ProgramError.class.getDeclaredClasses()));
+            classes.addAll(List.of(dev.rjc.runtime.bridge.Crossing.class.getDeclaredClasses()));
             classes.addAll(List.of(cleaner.getDeclaredClasses()));
             for (String name : List.of("CommandLine", "Programs", "Relay")) classes.add(Class.forName("dev.rjc.runtime.support.process." + name));
             var errors = Class.forName("dev.rjc.runtime.support.net.NetErrors");

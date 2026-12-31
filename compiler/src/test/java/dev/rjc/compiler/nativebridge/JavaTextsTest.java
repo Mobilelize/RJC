@@ -1,7 +1,6 @@
 package dev.rjc.compiler.nativebridge;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
@@ -86,17 +85,17 @@ class JavaTextsTest {
         cases.put("return s.toUpperCase(java.util.Locale.GERMANY);", "Locale.ROOT");
         cases.put("return \"\" + s.getBytes(java.nio.charset.StandardCharsets.UTF_16).length;", "UTF-8");
         cases.put("StringBuilder b = new StringBuilder(s); b.append('x').append(b.length()); return b.toString();", "native");
-        cases.put("StringBuilder a = new StringBuilder(s); StringBuilder b = a; b.append('x'); return a.toString();", "native");
-        cases.put("return s.chars().sum() + \"\";", "stream");
         cases.put("return \"\" + s.lines().count();", "stream");
+        var wrong = new ArrayList<String>();
         for (var entry : cases.entrySet()) {
             Path source = Files.writeString(directory.resolve("Refused.java"), "public final class Refused { public static String run(String s) { " + entry.getKey() + " } }");
-            var failure = assertThrows(IllegalArgumentException.class, () -> {
-                var nested = NestedTypes.of(source, List.of(), List.of(), directory);
-                var forms = JavaForms.of(nested.source(), nested.helpers(), nested.additional(), List.of(), List.of(), directory);
-                RustKernelEmitter.translate(forms.source(), true, forms.helpers(), forms.additional());
-            }, entry.getKey());
-            assertTrue(failure.getMessage().contains(entry.getValue()), entry.getKey() + ": " + failure.getMessage());
+            try {
+                SameProgram.translate(source, directory);
+                wrong.add(entry.getKey() + " is taken");
+            } catch (IllegalArgumentException refused) {
+                if (!refused.getMessage().contains(entry.getValue())) wrong.add(entry.getKey() + ": " + refused.getMessage().lines().findFirst().orElse("").replaceFirst(".*java:\\d+: ", ""));
+            }
         }
+        assertEquals("", String.join("\n", wrong));
     }
 }

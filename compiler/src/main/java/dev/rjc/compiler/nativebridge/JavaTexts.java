@@ -41,7 +41,9 @@ final class JavaTexts {
 
     static RustValue type(String javaClass) {
         return switch (javaClass) {
-            case "java.lang.StringBuilder", "java.lang.StringBuffer" -> BUILDER;
+            case "java.lang.StringBuilder" -> BUILDER;
+            // A builder with several names: the source passes give this class to those that a field or a collection holds.
+            case "java.lang.StringBuffer" -> JavaShared.of(BUILDER.rust());
             case "java.util.StringJoiner" -> JOINER;
             default -> null;
         };

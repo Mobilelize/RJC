@@ -138,9 +138,7 @@ class JavaCollectionsTest {
             try {
                 Path folder = Files.createDirectories(directory.resolve(parts[1].replaceAll("\\W", "_")));
                 Path file = Files.writeString(folder.resolve("K.java"), "package k; public final class K { " + parts[2] + " }\n");
-                var nested = NestedTypes.of(file, List.of(), List.of(), folder);
-                var forms = JavaForms.of(nested.source(), nested.helpers(), nested.additional(), List.of(), List.of(), folder);
-                RustKernelEmitter.translate(forms.source(), true, forms.helpers(), forms.additional());
+                SameProgram.translate(file, folder);
                 return parts[0].equals("ok") ? "" : parts[1] + " is taken now";
             } catch (UnsupportedJava refused) {
                 return parts[0].equals("no") ? "" : parts[1] + ": " + refused.getMessage();
@@ -195,21 +193,16 @@ class JavaCollectionsTest {
     /** What native code cannot do as Java does is an error of the build, never another result. */
     @Test void whatHasNoNativeFormFailsTheBuildWithTheReason() throws Exception {
         var cases = new LinkedHashMap<String, String>();
-        cases.put("List<Integer> a = new ArrayList<>(); return (int) a.stream().count();", "no streams in native code yet");
         cases.put("List<Integer> a = new ArrayList<>(); return a.subList(0, 0).size();", "a second view of one list");
         cases.put("List<Integer> a = new ArrayList<>(); return a.contains(5L) ? 1 : 0;", "another type than the elements");
         cases.put("List<Integer> a = List.of(300, 300); return a.get(0) == a.get(1) ? 1 : 0;", "native operators require primitive operands");
         cases.put("List<Integer> a = new ArrayList<>(); a.addAll(a); return 1;", "one list is given twice");
         cases.put("List<Integer> a = new ArrayList<>(); a.add(null); return 1;", "never null");
-        cases.put("Map<Integer, Integer> m = new TreeMap<>(); int n = 0; for (Map.Entry<Integer, Integer> e : m.entrySet()) { Map.Entry<Integer, Integer> k = e; n += k.getKey(); } return n;", "not kept or given away");
         cases.put("TreeMap<Integer, Integer> m = new TreeMap<>(); return m.headMap(3).size();", "a second view of one collection");
         cases.put("Map<Integer, Integer> m = new HashMap<>(); Set<Integer> k = m.keySet(); return k.size();", "a view of the map");
         cases.put("PriorityQueue<Integer> q = new PriorityQueue<>((a, b) -> (a - b) * x); q.add(1); return q.size();", "keeps this comparator");
-        cases.put("Map<Integer, List<Integer>> m = new HashMap<>(); return m.size();", "numbers, booleans, chars, Strings and records");
-        cases.put("Deque<Integer> q = new ArrayDeque<>(); return q.stream().mapToInt(i -> i).sum();", "no streams in native code yet");
         cases.put("Map<Integer, Integer> m = new LinkedHashMap<>(4, 0.75f, true); return m.size();", "put it again");
         cases.put("N n = new N(null); return n.s().length();", "is never null in native code");
-        cases.put("return (\"\" + new M(1)).length();", "a toString of its own");
         cases.put("return new N(\"a\").equals(new R(1)) ? 1 : 0;", "is another type than");
         // Java would run these constructors a second time for the result.
         cases.put("return 1; } public record T(String s) { public T { s = s + 1; } } public static T give(int x) { return new T(\"a\");", "Java runs it again");
@@ -217,16 +210,18 @@ class JavaCollectionsTest {
         cases.put("return new T(x).a(); } record T(int a) { T { a = twice(a); } int twice(int b) { return b * 2; }", "calls no method of the record that it makes");
         cases.put("return 1; } record T(int a) { T { if (a < 0) throw new RuntimeException(); } } public static int give(dev.rjc.runtime.bridge.SharedArray<T> all) { return all.get(0).a();", "");
         cases.put("Set<R> s = new TreeSet<>(); s.add(new R(x)); return s.size();", "no compareTo in native code");
+        var wrong = new ArrayList<String>();
         for (var entry : cases.entrySet()) {
             Path source = Files.writeString(directory.resolve("Refused.java"), "import java.util.*;\n"
                     + "public final class Refused { record R(int a) {} public record N(String s) {} record M(int a) { @Override public String toString() { return \"m\"; } } public static int run(int x) { " + entry.getKey() + " } }");
-            var failure = assertThrows(IllegalArgumentException.class, () -> {
-                var nested = NestedTypes.of(source, List.of(), List.of(), directory);
-                var forms = JavaForms.of(nested.source(), nested.helpers(), nested.additional(), List.of(), List.of(), directory);
-                RustKernelEmitter.translate(forms.source(), true, forms.helpers(), forms.additional());
-            }, entry.getKey());
-            assertTrue(failure.getMessage().contains(entry.getValue()), entry.getKey() + ": " + failure.getMessage());
+            try {
+                SameProgram.translate(source, directory);
+                wrong.add(entry.getKey() + " is taken");
+            } catch (IllegalArgumentException refused) {
+                if (!refused.getMessage().contains(entry.getValue())) wrong.add(entry.getKey() + ": " + refused.getMessage().lines().findFirst().orElse("").replaceFirst(".*java:\\d+: ", ""));
+            }
         }
+        assertEquals("", String.join("\n", wrong));
     }
 
     /** Enums, constant arrays and assignments that native code cannot have as Java has them. */
@@ -241,23 +236,17 @@ class JavaCollectionsTest {
         cases.put("private static final int[] T = {1}; @dev.rjc.runtime.Jvm static int[] get() { return T; } public static int run(int x) { return T[0]; }", "Java's array of that name is another one");
         cases.put("private static final long[] T = {System.nanoTime()}; public static int run(int x) { return (int) T[0]; }", "native");
         cases.put("public static int run(int x) { String s = \"\"; s += x; return (s = \"y\").length() + s.length(); }", "one owner in native code");
+        var wrong = new ArrayList<String>();
         for (var entry : cases.entrySet()) {
             Path source = Files.writeString(directory.resolve("Refused.java"), "public final class Refused { " + entry.getKey() + " }");
-            var failure = assertThrows(IllegalArgumentException.class, () -> {
-                var nested = NestedTypes.of(source, List.of(), List.of(), directory);
-                var forms = JavaForms.of(nested.source(), nested.helpers(), nested.additional(), List.of(), List.of(), directory);
-                RustKernelEmitter.translate(forms.source(), true, forms.helpers(), forms.additional());
-            }, entry.getKey());
-            assertTrue(failure.getMessage().contains(entry.getValue()), entry.getKey() + ": " + failure.getMessage());
+            try {
+                SameProgram.translate(source, directory);
+                wrong.add(entry.getKey() + " is taken");
+            } catch (IllegalArgumentException refused) {
+                if (!refused.getMessage().contains(entry.getValue())) wrong.add(entry.getKey() + ": " + refused.getMessage().lines().findFirst().orElse("").replaceFirst(".*java:\\d+: ", ""));
+            }
         }
-    }
-
-    /** A second name for a list: in Java a change through one is seen through the other, so native code must not copy or move it silently. */
-    @Test void aSecondNameForAListFailsTheBuild() throws Exception {
-        assumeFalse(Boolean.getBoolean("rjc.skipNative"), "native execution skipped by -PrjcSkipNative=true");
-        Path source = Files.writeString(directory.resolve("Second.java"), "import java.util.ArrayList;\nimport java.util.List;\n"
-                + "public final class Second { public static int run(int x) { List<Integer> a = new ArrayList<>(); List<Integer> b = a; b.add(x); return a.size(); } }");
-        assertThrows(RuntimeException.class, () -> build(source, "Second"));
+        assertEquals("", String.join("\n", wrong));
     }
 
     private Path build(Path source, String name) throws Exception { return SameProgram.build(directory, source, name); }

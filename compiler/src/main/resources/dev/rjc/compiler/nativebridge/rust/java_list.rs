@@ -305,18 +305,21 @@ fn __rjc_list_place(index: i32, size: i32) -> JavaFault {
 
 /** A Java list. The elements are values, so that two lists never share one that can change. */
 #[allow(dead_code)]
+#[derive(Clone)]
 struct RjcList<T> {
     items: Vec<T>,
     /** ArrayList.modCount: a loop over the list compares it. */
     changes: i32,
     /** Made by List.of, List.copyOf or Collections.nCopies: every change throws. */
     fixed: bool,
+    /** Made by Arrays.asList: its elements change, its size does not. */
+    sized: bool,
 }
 
 #[allow(dead_code)]
 impl<T: RjcElement> RjcList<T> {
     fn new() -> Self {
-        RjcList { items: Vec::new(), changes: 0, fixed: false }
+        RjcList { items: Vec::new(), changes: 0, fixed: false, sized: false }
     }
 
     fn sized(capacity: i32) -> Result<Self, JavaFault> {
@@ -326,6 +329,12 @@ impl<T: RjcElement> RjcList<T> {
         let mut list = Self::new();
         list.room(capacity as usize)?;
         Ok(list)
+    }
+
+    /** The list, where a text is made of it. */
+    #[inline]
+    fn whole(&self) -> &Self {
+        self
     }
 
     /** new ArrayList<>(other). */
@@ -381,6 +390,15 @@ impl<T: RjcElement> RjcList<T> {
     }
 
     /** Before every change. */
+    #[inline]
+    fn resizable(&self) -> Result<(), JavaFault> {
+        if self.fixed || self.sized {
+            Err(__rjc_thrown(RJC_UNSUPPORTED, None))
+        } else {
+            Ok(())
+        }
+    }
+
     #[inline]
     fn writable(&self) -> Result<(), JavaFault> {
         if self.fixed {
@@ -452,7 +470,7 @@ impl<T: RjcElement> RjcList<T> {
 
     #[inline]
     fn add(&mut self, item: T) -> Result<bool, JavaFault> {
-        self.writable()?;
+        self.resizable()?;
         self.room(1)?;
         self.changed();
         self.items.push(item);
@@ -460,7 +478,7 @@ impl<T: RjcElement> RjcList<T> {
     }
 
     fn insert(&mut self, index: i32, item: T) -> Result<(), JavaFault> {
-        self.writable()?;
+        self.resizable()?;
         let at = self.place(index)?;
         self.room(1)?;
         self.changed();
@@ -478,6 +496,9 @@ impl<T: RjcElement> RjcList<T> {
 
     fn add_all(&mut self, other: &impl RjcSource<T>) -> Result<bool, JavaFault> {
         self.writable()?;
+        if self.sized && other.count() != 0 {
+            self.resizable()?;
+        }
         self.room(other.count())?;
         self.changed();
         other.each(|item| self.items.push(item.clone()));
@@ -486,6 +507,9 @@ impl<T: RjcElement> RjcList<T> {
 
     fn insert_all(&mut self, index: i32, other: &impl RjcSource<T>) -> Result<bool, JavaFault> {
         self.writable()?;
+        if self.sized && other.count() != 0 {
+            self.resizable()?;
+        }
         let at = self.place(index)?;
         self.room(other.count())?;
         self.changed();
@@ -496,7 +520,7 @@ impl<T: RjcElement> RjcList<T> {
     }
 
     fn remove_at(&mut self, index: i32) -> Result<T, JavaFault> {
-        self.writable()?;
+        self.resizable()?;
         let at = self.at(index)?;
         self.changed();
         Ok(self.items.remove(at))
@@ -506,6 +530,7 @@ impl<T: RjcElement> RjcList<T> {
         self.writable()?;
         let found = self.items.iter().position(|one| one.same(&item));
         if let Some(at) = found {
+            self.resizable()?;
             self.changed();
             self.items.remove(at);
         }
@@ -538,6 +563,9 @@ impl<T: RjcElement> RjcList<T> {
 
     fn clear(&mut self) -> Result<(), JavaFault> {
         self.writable()?;
+        if !self.items.is_empty() {
+            self.resizable()?;
+        }
         self.changed();
         self.items.clear();
         Ok(())
@@ -570,33 +598,34 @@ impl<T: RjcElement> RjcList<T> {
     }
 
     /** Keeps what the test wants kept. The test sees every element before one is removed, so a throw of it changes nothing. */
-    fn keep(&mut self, mut wanted: impl FnMut(&T) -> bool) -> bool {
+    fn keep(&mut self, mut wanted: impl FnMut(&T) -> bool) -> Result<bool, JavaFault> {
         let kept: Vec<bool> = self.items.iter().map(&mut wanted).collect();
         if kept.iter().all(|kept| *kept) {
-            return false;
+            return Ok(false);
         }
+        self.resizable()?;
         let mut at = 0;
         self.items.retain(|_| {
             at += 1;
             kept[at - 1]
         });
         self.changed();
-        true
+        Ok(true)
     }
 
     fn remove_all(&mut self, other: &impl RjcSource<T>) -> Result<bool, JavaFault> {
         self.writable()?;
-        Ok(self.keep(|item| !other.holds(item)))
+        self.keep(|item| !other.holds(item))
     }
 
     fn retain_all(&mut self, other: &impl RjcSource<T>) -> Result<bool, JavaFault> {
         self.writable()?;
-        Ok(self.keep(|item| other.holds(item)))
+        self.keep(|item| other.holds(item))
     }
 
     fn remove_if(&mut self, mut test: impl FnMut(T) -> bool) -> Result<bool, JavaFault> {
         self.writable()?;
-        __rjc_guard(|| Ok(self.keep(|item| !test(item.clone()))))
+        __rjc_guard(|| self.keep(|item| !test(item.clone())))
     }
 
     fn replace_all(&mut self, mut change: impl FnMut(T) -> T) -> Result<(), JavaFault> {

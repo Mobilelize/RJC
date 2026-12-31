@@ -13,6 +13,7 @@ enum RjcKind {
 }
 
 #[allow(dead_code)]
+#[derive(Clone)]
 struct RjcQueue<T> {
     /** Of a heap always one piece from its start, as it only grows and shrinks at the end. */
     items: std::collections::VecDeque<T>,
@@ -27,6 +28,11 @@ struct RjcQueue<T> {
 impl<T: RjcElement> RjcQueue<T> {
     fn made(kind: RjcKind, order: RjcOrder<T>) -> Self {
         RjcQueue { items: std::collections::VecDeque::new(), kind, order, changes: 0, front: 0 }
+    }
+
+    #[inline]
+    fn whole(&self) -> &Self {
+        self
     }
 
     fn array() -> Self {

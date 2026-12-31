@@ -602,15 +602,6 @@ class NativeExecutionTest {
         assertTrue(failure.getMessage().contains("reads the array seen and may run later"), failure::getMessage);
     }
 
-    /** A function held in a variable has no native form: native code has no function values. */
-    @org.junit.jupiter.api.Test
-    void aFunctionHeldInAVariableFailsTheBuild(@TempDir Path directory) {
-        var failure = iteratorBuildFailure(directory, """
-                java.util.function.Predicate<Integer> wanted = v -> v > 0;
-                return values.asSlice().iter().filter(wanted).count();""");
-        assertTrue(failure.getMessage().contains("could not be compiled to native code"), failure::getMessage);
-    }
-
     /** A method reference to a method that is neither of the program nor of a library with native forms has none. */
     @org.junit.jupiter.api.Test
     void aMethodReferenceToAJdkMethodFailsTheBuild(@TempDir Path directory) {

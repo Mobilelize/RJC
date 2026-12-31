@@ -35,6 +35,17 @@ final class RustSources {
         }
     }
 
+    /** The text of {@code java/<name>.java}: a class of Java's library as a source that native code has compiled. */
+    static String java(String name) {
+        String path = "java/" + name + ".java";
+        try (InputStream in = RustSources.class.getResourceAsStream(path)) {
+            if (in == null) throw new IllegalStateException("missing compiler resource " + path);
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        } catch (IOException failed) {
+            throw new UncheckedIOException(path, failed);
+        }
+    }
+
     /**
      * {@code const RJC_STATUS_OK: i64 = 0;} and the others: every {@code STATUS_} constant of {@link NativeSignature},
      * their one definition, in the order of their values. result.rs and jni_result.rs use them by name.
