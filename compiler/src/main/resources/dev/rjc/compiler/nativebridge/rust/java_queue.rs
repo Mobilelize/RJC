@@ -75,12 +75,12 @@ impl<T: RjcElement> RjcQueue<T> {
     }
 
     fn heap_with(order: impl Fn(T, T) -> i32 + Send + Sync + 'static) -> Result<Self, JavaFault> {
-        Ok(Self::made(RjcKind::Heap, Some(std::sync::Arc::new(order))))
+        Ok(Self::made(RjcKind::Heap, Some(rjc_sync::Arc::new(order))))
     }
 
     fn heap_sized_with(capacity: i32, order: impl Fn(T, T) -> i32 + Send + Sync + 'static) -> Result<Self, JavaFault> {
         let mut queue = Self::heap_sized(capacity)?;
-        queue.order = Some(std::sync::Arc::new(order));
+        queue.order = Some(rjc_sync::Arc::new(order));
         Ok(queue)
     }
 

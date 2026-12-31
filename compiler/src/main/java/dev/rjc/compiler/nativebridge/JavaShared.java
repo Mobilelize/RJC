@@ -162,7 +162,7 @@ final class JavaShared {
 
     /** The cell of a field that holds values of a Rust type. */
     static String cell(NativeIr.Type type) {
-        return !(type instanceof Primitive primitive) ? "std::sync::RwLock<" + RustRegionSource.type(type) + ">" : "std::sync::atomic::Atomic" + switch (primitive) {
+        return !(type instanceof Primitive primitive) ? "rjc_sync::RjcSlot<" + RustRegionSource.type(type) + ">" : "rjc_sync::atomic::Atomic" + switch (primitive) {
             case BOOL -> "Bool";
             case F32 -> "U32";
             case F64 -> "U64";
@@ -194,7 +194,10 @@ final class JavaShared {
             generated.append("}\n");
             var held = members.entrySet().stream().filter(field -> field.getValue().contains("RjcRef<") || field.getValue().contains("RjcShared<")).map(java.util.Map.Entry::getKey).toList();
             if (held.isEmpty()) return;
-            generated.append("impl Drop for ").append(name).append(" {\n    fn drop(&mut self) {\n        __rjc_last(Box::new((").append(held.stream().map(field -> "std::mem::take(&mut self." + field + "),").collect(Collectors.joining(" "))).append(")));\n    }\n}\n");
+            generated.append("impl Drop for ").append(name).append(" {\n    fn drop(&mut self) {\n")
+                    // A leaf ends here, without the list of those that wait.
+                    .append(held.stream().allMatch(field -> members.get(field).startsWith("rjc_sync::RjcSlot<")) ? "        if " + held.stream().map(field -> "self." + field + ".empty()").collect(Collectors.joining(" && ")) + " {\n            return;\n        }\n" : "")
+                    .append("        __rjc_last(Box::new((").append(held.stream().map(field -> "std::mem::take(&mut self." + field + "),").collect(Collectors.joining(" "))).append(")));\n    }\n}\n");
         });
     }
 

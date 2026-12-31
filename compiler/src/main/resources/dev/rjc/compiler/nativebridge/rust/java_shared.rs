@@ -12,12 +12,12 @@ trait RjcWhole: Clone + 'static {
 
 /** The lock is for collections that several threads read; it is never waited for. */
 #[allow(dead_code)]
-struct RjcShared<C>(std::sync::Arc<std::sync::RwLock<C>>);
+struct RjcShared<C>(rjc_sync::Arc<rjc_sync::RwLock<C>>);
 
 impl<C> Clone for RjcShared<C> {
     #[inline]
     fn clone(&self) -> Self {
-        RjcShared(std::sync::Arc::clone(&self.0))
+        RjcShared(rjc_sync::Arc::clone(&self.0))
     }
 }
 
@@ -32,34 +32,34 @@ fn __rjc_in_use() -> JavaFault {
 impl<C> RjcShared<C> {
     #[inline]
     fn of(whole: C) -> Self {
-        RjcShared(std::sync::Arc::new(std::sync::RwLock::new(whole)))
+        RjcShared(rjc_sync::Arc::new(rjc_sync::RwLock::new(whole)))
     }
 
     #[inline]
-    fn look(&self) -> Result<std::sync::RwLockReadGuard<'_, C>, JavaFault> {
+    fn look(&self) -> Result<rjc_sync::RwLockReadGuard<'_, C>, JavaFault> {
         match self.0.try_read() {
             Ok(guard) => Ok(guard),
             // A lambda ended a method of the collection with an exception: the collection itself is whole.
-            Err(std::sync::TryLockError::Poisoned(guard)) => Ok(guard.into_inner()),
-            Err(std::sync::TryLockError::WouldBlock) => {
+            Err(rjc_sync::TryLockError::Poisoned(guard)) => Ok(guard.into_inner()),
+            Err(rjc_sync::TryLockError::WouldBlock) => {
                 panic!("a lambda given to a method that changes a collection reads that collection, which native code does not do")
             }
         }
     }
 
     #[inline]
-    fn change(&self) -> Result<std::sync::RwLockWriteGuard<'_, C>, JavaFault> {
+    fn change(&self) -> Result<rjc_sync::RwLockWriteGuard<'_, C>, JavaFault> {
         match self.0.try_write() {
             Ok(guard) => Ok(guard),
-            Err(std::sync::TryLockError::Poisoned(guard)) => Ok(guard.into_inner()),
-            Err(std::sync::TryLockError::WouldBlock) => Err(__rjc_in_use()),
+            Err(rjc_sync::TryLockError::Poisoned(guard)) => Ok(guard.into_inner()),
+            Err(rjc_sync::TryLockError::WouldBlock) => Err(__rjc_in_use()),
         }
     }
 
     /** Java's == of two references. */
     #[inline]
     fn is(&self, other: &Self) -> bool {
-        std::sync::Arc::ptr_eq(&self.0, &other.0)
+        rjc_sync::Arc::ptr_eq(&self.0, &other.0)
     }
 }
 

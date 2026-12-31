@@ -2424,6 +2424,58 @@ their numbers are not compared across languages. The fixture also does not measu
 allocation, cleanup cost, memory footprint, contention, cold startup, or application
 workloads. No performance improvement is established.
 
+## Ordinary Java as native code (2026-12-31)
+
+`python benchmarks/everyday/measure.py` runs the same source as plain Java and as native code, in turns, three new JVMs each. A value is the median of the three runs' medians (41 calls after 0.7 s of warm-up).
+One laptop (Ryzen 9 7940HS, Windows 11, JDK 25.0.3, rustc 1.94.1) with an IDE open, so small differences mean nothing. Both sides gave the same results.
+
+| Work | Java, us | Native, us | Native is |
+| --- | ---: | ---: | --- |
+| sorting records | 9783 | 1101 | 8.9x faster |
+| counting in a map | 3304 | 1464 | 2.3x faster |
+| loop over an array | 300 | 202 | 1.5x faster |
+| map of lists | 3914 | 4300 | about the same |
+| building text | 1672 | 2306 | 1.4x slower |
+| stream over a list | 1628 | 4243 | 2.6x slower |
+| list to Java | 399 | 1407 | 3.5x slower |
+| functions kept in a list | 4080 | 27434 | 6.7x slower |
+| objects with methods | 3685 | 24715 | 6.7x slower |
+| tree of small objects | 2912 | 21116 | 7.3x slower |
+| list from Java | 136 | 2212 | 16x slower |
+
+The generated Rust shows why objects are slow: every call that gets an object raises and lowers an atomic counter, and every read of a reference field takes a lock. `benchmarks/everyday/counters` has the same two
+pieces of work as small Rust programs, with the counters as now (`Arc`, `RwLock`), lent to calls, single-thread (`Rc`, `RefCell`), and both. Two runs, us:
+
+| Form | objects | tree |
+| --- | --- | --- |
+| as now | 33939, 33396 | 23081, 23935 |
+| lent to calls | 16402, 7715 | 31378, 19678 |
+| single-thread | 9160, 8232 | 12408, 9467 |
+| single-thread and lent | 5464, 5474 | 12017, 9894 |
+
+So single-thread counters that are lent may make objects about 6x and trees about 2x faster. That is an expectation from these programs, not a result of RJC; trees would still be slower than in Java. It is safe only where
+no other thread can reach the objects: rustc refuses `Rc` in statics and threads, but native objects that several Java threads call need a check by RJC.
+
+### After single-thread counters and lending (2026-12-31)
+
+The same program after D-2026-12-31-14, three runs, on the same laptop. Java was also faster in this run, for an unknown reason (the load of the computer changes), so compare the last column with "Before", not the times with the table above.
+
+| Work | Java, us | Native, us | Native is | Before |
+| --- | ---: | ---: | --- | --- |
+| sorting records | 5962 | 786 | 7.6x faster | 8.9x faster |
+| counting in a map | 2298 | 611 | 3.8x faster | 2.3x faster |
+| map of lists | 2696 | 1285 | 2.1x faster | about the same |
+| loop over an array | 171 | 96 | 1.8x faster | 1.5x faster |
+| stream over a list | 1328 | 932 | 1.4x faster | 2.6x slower |
+| functions kept in a list | 2918 | 2793 | about the same | 6.7x slower |
+| building text | 1284 | 1750 | 1.4x slower | 1.4x slower |
+| list to Java | 378 | 570 | 1.5x slower | 3.5x slower |
+| objects with methods | 1881 | 3132 | 1.7x slower | 6.7x slower |
+| tree of small objects | 1643 | 5123 | 3.1x slower | 7.3x slower |
+| list from Java | 94 | 677 | 7.2x slower | 16x slower |
+
+Trees stay slow because each step to a child counts, and each node is freed by itself. A program that keeps objects in a static field or in a native object has the thread-safe counters and does not get all of this.
+
 ## Raw data
 
 - [JMH run A JSON](../benchmarks/results/2026-12-04/jmh.json)

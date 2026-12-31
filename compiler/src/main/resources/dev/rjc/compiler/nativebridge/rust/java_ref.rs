@@ -3,12 +3,12 @@
 //! relaxed, which is a plain load and store. Objects that refer to each other in a circle are not freed. Appended when native code uses it.
 
 #[allow(dead_code)]
-struct RjcRef<C>(std::sync::Arc<C>);
+struct RjcRef<C>(rjc_sync::Arc<C>);
 
 impl<C> Clone for RjcRef<C> {
     #[inline]
     fn clone(&self) -> Self {
-        RjcRef(std::sync::Arc::clone(&self.0))
+        RjcRef(rjc_sync::Arc::clone(&self.0))
     }
 }
 
@@ -20,7 +20,7 @@ trait RjcClass: Sized + Send + Sync + 'static {
     }
     fn hash(one: &RjcRef<Self>) -> i32 {
         // Any number, as Object.hashCode: the place of the object.
-        (std::sync::Arc::as_ptr(&one.0) as usize >> 4) as i32
+        (rjc_sync::Arc::as_ptr(&one.0) as usize >> 4) as i32
     }
     fn order(_: &RjcRef<Self>, _: &RjcRef<Self>) -> std::cmp::Ordering {
         std::cmp::Ordering::Equal
@@ -34,12 +34,12 @@ trait RjcClass: Sized + Send + Sync + 'static {
 impl<C> RjcRef<C> {
     #[inline]
     fn of(object: C) -> Self {
-        RjcRef(std::sync::Arc::new(object))
+        RjcRef(rjc_sync::Arc::new(object))
     }
     /** Java's == of two references. */
     #[inline]
     fn is(&self, other: &Self) -> bool {
-        std::sync::Arc::ptr_eq(&self.0, &other.0)
+        rjc_sync::Arc::ptr_eq(&self.0, &other.0)
     }
 }
 
@@ -66,14 +66,14 @@ trait RjcHold: Sized {
 macro_rules! rjc_hold {
     ($($value:ty, $cell:ident, $to:expr, $from:expr;)*) => {$(
         impl RjcHold for $value {
-            type Cell = std::sync::atomic::$cell;
+            type Cell = rjc_sync::atomic::$cell;
             #[inline(always)]
             fn read(cell: &Self::Cell) -> Self {
-                $from(cell.load(std::sync::atomic::Ordering::Relaxed))
+                $from(cell.load(rjc_sync::atomic::Ordering::Relaxed))
             }
             #[inline(always)]
             fn write(cell: &Self::Cell, value: Self) {
-                cell.store($to(value), std::sync::atomic::Ordering::Relaxed)
+                cell.store($to(value), rjc_sync::atomic::Ordering::Relaxed)
             }
         }
     )*};
@@ -89,32 +89,31 @@ rjc_hold! {
     f64, AtomicU64, f64::to_bits, f64::from_bits;
 }
 
-/** A reference: null at first. Nothing panics while it is locked. */
+/** A reference: null at first. */
 impl<T: Clone + Send + Sync> RjcHold for Option<T> {
-    type Cell = std::sync::RwLock<Option<T>>;
+    type Cell = rjc_sync::RjcSlot<Option<T>>;
     #[inline]
     fn read(cell: &Self::Cell) -> Self {
-        cell.read().unwrap_or_else(|error| error.into_inner()).clone()
+        cell.get()
     }
     #[inline]
     fn write(cell: &Self::Cell, value: Self) {
-        // The old value goes when the lock is open again: its end may read this field.
-        let old = std::mem::replace(&mut *cell.write().unwrap_or_else(|error| error.into_inner()), value);
-        drop(old);
+        // The old value goes when the slot has the new one: its end may read this field.
+        drop(cell.put(value));
     }
 }
 
 /** An array in a field. Most fields get one array for their whole life: it is reached without a lock. */
 #[allow(dead_code)]
 struct RjcRow<E> {
-    once: std::sync::OnceLock<Box<[E]>>,
-    moved: std::sync::atomic::AtomicBool,
-    now: std::sync::RwLock<Option<Box<[E]>>>,
+    once: rjc_sync::OnceLock<Box<[E]>>,
+    moved: rjc_sync::atomic::AtomicBool,
+    now: rjc_sync::RwLock<Option<Box<[E]>>>,
 }
 
 impl<E> Default for RjcRow<E> {
     fn default() -> Self {
-        RjcRow { once: std::sync::OnceLock::new(), moved: std::sync::atomic::AtomicBool::new(false), now: std::sync::RwLock::new(None) }
+        RjcRow { once: rjc_sync::OnceLock::new(), moved: rjc_sync::atomic::AtomicBool::new(false), now: rjc_sync::RwLock::new(None) }
     }
 }
 
@@ -128,7 +127,7 @@ fn __rjc_row_index(index: i32, length: usize) -> JavaFault {
 impl<E: Default> RjcRow<E> {
     #[inline(always)]
     fn with<R>(&self, work: impl FnOnce(&[E]) -> Result<R, JavaFault>) -> Result<R, JavaFault> {
-        if self.moved.load(std::sync::atomic::Ordering::Acquire) {
+        if self.moved.load(rjc_sync::atomic::Ordering::Acquire) {
             return match &*self.now.read().unwrap_or_else(|error| error.into_inner()) {
                 Some(items) => work(items),
                 None => Err(__rjc_thrown(RJC_NULL, None)),
@@ -151,7 +150,7 @@ impl<E: Default> RjcRow<E> {
     fn give(&self, items: Box<[E]>) {
         if let Err(items) = self.once.set(items) {
             *self.now.write().unwrap_or_else(|error| error.into_inner()) = Some(items);
-            self.moved.store(true, std::sync::atomic::Ordering::Release);
+            self.moved.store(true, rjc_sync::atomic::Ordering::Release);
         }
     }
 

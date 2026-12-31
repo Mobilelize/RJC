@@ -554,7 +554,7 @@ impl<K: RjcElement, V: RjcElement> RjcMap<K, V> {
     }
 
     fn tree_with(order: impl Fn(K, K) -> i32 + Send + Sync + 'static) -> Result<Self, JavaFault> {
-        Ok(Self::over(RjcForm::Tree(RjcTree::new(Some(std::sync::Arc::new(order))))))
+        Ok(Self::over(RjcForm::Tree(RjcTree::new(Some(rjc_sync::Arc::new(order))))))
     }
 
     fn hash_copy(other: &Self) -> Result<Self, JavaFault> {

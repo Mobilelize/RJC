@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.lang.model.element.Element;
@@ -1056,6 +1057,26 @@ final class OpenTypes {
             return functions(kept);
         }
 
+        /** The default methods that the program names, and those that they call: any other would add classes to the choice of each call. */
+        private String used(String members) {
+            var all = Pattern.compile("(?=(?<= |^)(?:default|static) )").splitAsStream(members).filter(one -> !one.isBlank()).toList();
+            var names = new ArrayList<Pattern>();
+            for (String member : all) {
+                var name = Pattern.compile("([\\w$]+)\\(").matcher(member);
+                if (!name.find()) return members;
+                names.add(Pattern.compile("\\b" + Pattern.quote(name.group(1)) + "\\b"));
+            }
+            var taken = new TreeSet<Integer>();
+            for (int before = -1; before < taken.size(); ) {
+                before = taken.size();
+                for (int index = 0; index < all.size(); index++) {
+                    var name = names.get(index);
+                    if (units.stream().anyMatch(unit -> name.matcher(unit.text).find()) || taken.stream().anyMatch(other -> name.matcher(all.get(other)).find())) taken.add(index);
+                }
+            }
+            return taken.stream().map(all::get).collect(Collectors.joining());
+        }
+
         private int lends;
 
         /**
@@ -1649,7 +1670,7 @@ final class OpenTypes {
                 for (var parameter : given.getParameterTypes()) parameters.add(name(parameter) + " a" + parameters.size());
                 String generics = type.getTypeParameters().isEmpty() ? "" : type.getTypeParameters().stream().map(one -> one.getSimpleName().toString()).collect(Collectors.joining(", ", "<", ">"));
                 put(TWIN + type.getSimpleName(), new Source((units.getFirst().tree.getPackageName() == null ? "" : "package " + units.getFirst().tree.getPackageName() + "; ") + "public interface " + TWIN + type.getSimpleName() + generics + " { " + name(given.getReturnType()) + " " + method.getSimpleName() + "(" + String.join(", ", parameters) + "); "
-                        + MORE.getOrDefault(type.getQualifiedName().toString(), "") + " }\n", List.of(type.getQualifiedName() + ":1", type.getQualifiedName() + ":1")));
+                        + used(MORE.getOrDefault(type.getQualifiedName().toString(), "")) + " }\n", List.of(type.getQualifiedName() + ":1", type.getQualifiedName() + ":1")));
             }
             return true;
         }

@@ -16,11 +16,15 @@ final class SameProgram {
 
     /** Runs the passes over one source and writes its Rust, without rustc. */
     static void translate(Path source, Path output) throws Exception {
+        translated(source, output);
+    }
+
+    static String translated(Path source, Path output) throws Exception {
         var nested = NestedTypes.of(source, List.of(), List.of(), output);
         var closed = OpenTypes.of(nested.source(), nested.helpers(), nested.additional(), List.of(), output);
         var idioms = JavaIdioms.of(closed.source(), closed.helpers(), closed.additional(), List.of(), List.of(), output);
         var forms = JavaForms.of(idioms.source(), idioms.helpers(), idioms.additional(), List.of(), List.of(), output);
-        RustKernelEmitter.translate(forms.source(), true, forms.helpers(), forms.additional());
+        return RustKernelEmitter.translate(forms.source(), true, forms.helpers(), forms.additional()).rust();
     }
 
     static Path build(Path directory, Path source, String name) throws Exception {

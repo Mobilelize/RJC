@@ -333,6 +333,17 @@ equivalent enough to support performance claims.
 
 ## Decision log
 
+### D-2026-12-31-14 — Single-thread counters and lent objects
+
+The owner asked for objects without tests at run time: what the compiler knows, the program does not check again. Both choices are made when the program is compiled.
+
+- **Counting** (`Counting`): native Java code starts no thread. So an object can only reach a second thread through something that outlives the call: a static field, or a field of a native object, which Java may use in several threads. A program that keeps nothing counted there uses `java_alone.rs` (`Rc`, `Cell`, `RefCell`), any other `java_sync.rs` (`Arc`, atomics, `RwLock`). The support code is the same for both. The choice is for the whole program: one such field gives all of it the thread-safe form.
+- **Proof:** the single-thread types are not `Send`, so rustc refuses them in a static field or a thread. It cannot see native objects, which Java holds as a number. There `Counting` reads the fields, and only names known to hold no counter are taken for plain; a new or unread form gets the thread-safe one.
+- **Static numbers** are atomics of 64 bits in both forms, so a static counter alone does not make a program thread-safe and slow.
+- **Lending** (`Lending`): a method that only reads through a parameter, or copies it, takes `&RjcRef` and not a counted one. A method that assigns the parameter keeps its own. A test for null looks at the place without a copy. rustc checks every borrow.
+- **Default methods** of a functional interface (`andThen`, `negate`) are only written when the program names them: each one added classes to the choice that every call makes.
+- **Rejected:** a test at run time of whether a second thread is there (it costs on every use); counters chosen per class (one class can hold another, and the support code would be needed twice).
+
 ### D-2026-12-31-13 — Ordinary Java classes, functions, streams and exceptions
 
 One batch, written first and tested at the end, as the owner asked. RJC finds these forms in ordinary Java and compiles them; Rust types and `.rs` files stay, and nothing is forced.
@@ -361,7 +372,7 @@ Refused with a reason: `new Thread`, a class that extends a library collection, 
 
 - **Checked:** `EverydayProgramsTest` (273 small programs in four libraries, each compared with plain Java for four inputs), `JavaCollectionsTest`, `JavaTextsTest`; `everyday-java.txt` has no line left that is refused.
 - **A whole program:** `examples/world`, a small game of eight Java files and one Rust file, gives the lines that plain Java gives, except the line that the Rust file makes.
-- **Not measured:** speed of the counted objects, of kept functions and of the copies at the border. No claim is made about them.
+- **Speed:** measured on 2026-12-31 (BENCHMARK-RESULTS.md, "Ordinary Java as native code"). Sorting and maps are faster than Java; objects of plain classes, kept functions, streams and lists across the border were slower, objects about 7x; D-2026-12-31-14 changed that.
 
 ### D-2026-12-28-12 — Constructors of records, objects made with Strings, null in private methods
 

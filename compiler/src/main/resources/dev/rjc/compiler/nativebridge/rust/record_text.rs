@@ -3,7 +3,7 @@
 /** An unchangeable text that all copies of a record share, also those on other threads. */
 #[allow(dead_code)]
 #[derive(Clone, PartialEq, Eq, Hash)]
-struct RjcText(std::sync::Arc<str>);
+struct RjcText(rjc_sync::Arc<str>);
 
 #[allow(dead_code)]
 impl RjcText {
@@ -15,14 +15,14 @@ impl RjcText {
 
 impl Default for RjcText {
     fn default() -> Self {
-        RjcText(std::sync::Arc::from(""))
+        RjcText(rjc_sync::Arc::from(""))
     }
 }
 
 impl From<&str> for RjcText {
     #[inline]
     fn from(text: &str) -> Self {
-        RjcText(std::sync::Arc::from(text))
+        RjcText(rjc_sync::Arc::from(text))
     }
 }
 

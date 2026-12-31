@@ -579,7 +579,6 @@ _pthread_introspection_setspecific_np	both
 _pthread_jit_write_freeze_callbacks_np	both
 _pthread_jit_write_protect_np	both
 _pthread_jit_write_protect_supported_np	both
-_pthread_jit_write_with_callback_np	both
 _pthread_join	both
 _pthread_key_create	both
 _pthread_key_delete	both

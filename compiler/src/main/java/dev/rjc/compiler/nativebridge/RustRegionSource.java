@@ -826,6 +826,14 @@ final class RustRegionSource {
             var parts = call.target().split(" ", 4);
             String first = parts[2].equals("-") ? "Default::default()" : checkedCalls != null && checkedCalls.contains(parts[2]) ? "__rjc_raise(" + parts[2] + "())" : parts[2] + "()";
             if (parts[1].equals("only")) return "{ static CELL: std::sync::LazyLock<" + parts[3] + "> = std::sync::LazyLock::new(|| " + first + "); CELL.clone() }";
+            if (call.type() instanceof Primitive primitive) {
+                // The bits of a number, for all threads: such a field alone makes no object one of several threads.
+                String bits = switch (primitive) { case F32, F64 -> ".to_bits() as u64"; default -> " as u64"; };
+                String back = switch (primitive) { case BOOL -> "(bits != 0)"; case F32 -> "f32::from_bits(bits as u32)"; case F64 -> "f64::from_bits(bits)"; default -> "(bits as " + parts[3] + ")"; };
+                String cell = "std::sync::atomic::AtomicU64", start = parts[2].equals("-") ? cell + " = " + cell + "::new(0)" : "std::sync::LazyLock<" + cell + "> = std::sync::LazyLock::new(|| " + cell + "::new((" + first + ")" + bits + "))";
+                return "{ static CELL: " + start + "; if " + argument(true, call.arguments().get(0), checkedCalls) + " { let given: " + parts[3] + " = " + argument(true, call.arguments().get(1), checkedCalls)
+                        + "; CELL.store(given" + bits + ", std::sync::atomic::Ordering::Relaxed); given } else { let bits = CELL.load(std::sync::atomic::Ordering::Relaxed); " + back + " } }";
+            }
             return "{ static CELL: std::sync::LazyLock<<" + parts[3] + " as RjcHold>::Cell> = std::sync::LazyLock::new(|| { let cell = Default::default(); <" + parts[3] + " as RjcHold>::write(&cell, " + first + "); cell }); if "
                     + argument(true, call.arguments().get(0), checkedCalls) + " { let given = " + argument(true, call.arguments().get(1), checkedCalls) + "; RjcHold::write(&*CELL, given" + (call.type() instanceof Primitive ? "" : ".clone()") + "); given } else { RjcHold::read(&*CELL) } }";
         }

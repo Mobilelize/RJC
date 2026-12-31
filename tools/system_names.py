@@ -70,7 +70,7 @@ def mac(crate, need):
 
 
 # In libiconv and libresolv, in no library, or newer than the macOS that Rust's std supports. SystemPartsTest finds such names on a Mac.
-ELSEWHERE = {"_iconv", "_iconv_close", "_iconv_open", "_res_9_init", "_lgamma_rf", "_os_sync_wait_on_address",
+ELSEWHERE = {"_iconv", "_iconv_close", "_iconv_open", "_res_9_init", "_lgamma_rf", "_pthread_jit_write_with_callback_np", "_os_sync_wait_on_address",
              "_os_sync_wait_on_address_with_deadline", "_os_sync_wait_on_address_with_timeout", "_os_sync_wake_by_address_all", "_os_sync_wake_by_address_any"}
 
 if __name__ == "__main__":

@@ -824,8 +824,10 @@ public final class RustKernelEmitter {
                         String call = emitter.rustNames().get(compare) + "(self.clone(), " + (emitter.nulls().contains(compare.getParameters().getLast()) ? "Some(other.clone())" : "other.clone()") + ")";
                         return JavaCollections.item(record.layout(), checkedNames.contains(emitter.rustNames().get(compare)) ? "__rjc_raise(" + call + ")" : call);
                     }).toList());
+            Lending.apply(generated);
             SharedSlices.write(generated, called);
             for (var columns : emitter.columnLayouts().values()) columns.write(generated, called);
+            Counting.write(generated);
             // JVM code may enter native code only through a generated binding. A call to any other
             // native method would run its authored body on the JVM, so it is an error.
             var bound = new HashSet<ExecutableElement>(packaged ? exports : nativeMethods.keySet());

@@ -38,6 +38,13 @@ fn __rjc_held<T>(value: &RjcBox<T>) -> Result<&T, JavaFault> {
     value.as_ref().ok_or_else(|| __rjc_thrown(RJC_NULL, None))
 }
 
+/** The same for a parameter that is lent (Lending): it holds a reference to the caller's. */
+#[allow(dead_code)]
+#[inline]
+fn __rjc_lent<T>(value: RjcBox<&T>) -> Result<&T, JavaFault> {
+    value.ok_or_else(|| __rjc_thrown(RJC_NULL, None))
+}
+
 /** The record behind one: its copies are one value, as a record does not change. */
 #[allow(dead_code)]
 fn __rjc_held_copy<T: Clone>(value: &RjcBox<T>) -> Result<T, JavaFault> {
@@ -105,7 +112,7 @@ trait RjcSource<T> {
 }
 
 /** The order that a TreeMap or a PriorityQueue was given; without one its elements are Comparable. */
-type RjcOrder<T> = Option<std::sync::Arc<dyn Fn(T, T) -> i32 + Send + Sync>>;
+type RjcOrder<T> = Option<rjc_sync::Arc<dyn Fn(T, T) -> i32 + Send + Sync>>;
 
 #[allow(dead_code)]
 #[inline]

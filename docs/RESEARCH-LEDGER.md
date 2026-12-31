@@ -3264,3 +3264,8 @@ says the class in RJC's record needs no test. Both were read for their method; n
 No upstream code is copied. `java.util.Random`: the generator and the methods follow the algorithm that its Java documentation states; the `log` in `nextGaussian` follows `e_log.c` of FDLIBM 5.3 with its notice (`THIRD-PARTY.md`), and
 `EverydayProgramsTest` compares the numbers with the JDK's. An object of a plain class is an `Arc` of rust-lang/rust 1.94.1 with cells for its fields, so circles of objects are not freed, as with `Arc` in Rust. JDK 22's javac leaves inference variables
 in the type of a generic method whose argument is a call with a lambda; JDK 25's does not, and `OpenTypes` takes the types from the call and its arguments then. D-2026-12-31-13.
+
+## Counters for one thread (2026-12-31)
+
+rust-lang/rust 1.94.1: `library/alloc/src/rc.rs` has `impl !Send for Rc` and `impl !Sync for Rc`, `library/core/src/cell.rs` has `!Sync` for `Cell` and `RefCell`. So rustc refuses these types
+in a static field or a thread; a raw pointer that Java keeps as a number is outside of that check, and RJC looks at the fields of native objects itself. No code is copied. D-2026-12-31-14.
